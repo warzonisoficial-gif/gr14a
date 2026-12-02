@@ -1085,7 +1085,10 @@
           • <strong>Limpar Financeiro / Tudo:</strong> <strong style="color:#c084fc">f</strong> + <code>FIN</code> (em x⇄y) ou <strong style="color:#c084fc">f</strong> + <code>REG</code> (em CLx).<br/>
           • <strong>Alternar RPN / Algébrico:</strong> tecla <code>R/S</code>.<br/>
           • <strong>Alternar Vírgula / Ponto:</strong> tecla <code>ON</code> seguida de <code>•</code>.<br/>
-          • <strong>Abrir este painel rápido:</strong> toque no emblema roxo <strong>GR 14A</strong> ou <strong style="color:#38bdf8">g</strong> + <code>MEM</code>.
+          • <strong>Abrir este painel rápido:</strong> toque no ícone de histórico ou no brasão <strong>GR 14A</strong>.
+        </div>
+        <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); font-size:0.66rem; color:#9ca3af;">
+          <strong>GR14A — Graminho (v2.8.0)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
         </div>
       `;
 
@@ -1107,7 +1110,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 13;
+  const LOCAL_APK_VERSION_CODE = 14;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {

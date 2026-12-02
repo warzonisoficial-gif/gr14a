@@ -1,9 +1,9 @@
 {
-  "versionCode": 13,
-  "versionName": "2.7.1",
+  "versionCode": 14,
+  "versionName": "2.8.0",
   "apkUrl": "https://github.com/warzonisoficial-gif/gr14a/raw/main/GR14A.apk",
   "forceUpdateBelowVersion": 1,
-  "updateMessage": "Nova atualização da GR14A disponível com melhorias!",
+  "updateMessage": "Nova versão 2.8.0 com o novo brasão oficial GR14A - Graminho disponível!",
   "accessMode": "FREE",
   "lockTitle": "GR14A — Acesso Restrito",
   "lockMessage": "Para continuar utilizando a calculadora GR14A - Graminho, insira sua chave de liberação ou fale conosco no WhatsApp.",

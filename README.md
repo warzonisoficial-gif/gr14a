@@ -22,3 +22,6 @@ Calculadora financeira profissional em formato horizontal clássico (**Edição 
   - **Dólar Hoje & Inflação IPCA (12m e mensal)** atualizados automaticamente via API oficial do Banco Central do Brasil.
   - **Margem de Peça ao vivo:** `(Venda - Custo) / Venda`.
   - **Histórico das 10 últimas contas** com 1 toque para reutilizar no visor ou enviar no WhatsApp.
+
+---
+*Aviso Legal: **GR14A — Graminho** é um aplicativo financeiro independente com marca, identidade visual e código-fonte 100% próprios, sem qualquer vínculo, afiliação ou endosso de terceiros.*
