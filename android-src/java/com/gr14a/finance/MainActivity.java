@@ -239,6 +239,28 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public int getAppVersionCode() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (Exception e) {
+                return 12;
+            }
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(final String urlStr) {
+            runOnUiThread(() -> {
+                try {
+                    if (urlStr != null && urlStr.startsWith("https://")) {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(urlStr));
+                        startActivity(intent);
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void fetchUrl(final String reqId, final String urlStr) {
             if (urlStr == null || (
                 !urlStr.startsWith("https://servicodados.ibge.gov.br/")
@@ -246,6 +268,7 @@ public class MainActivity extends Activity {
                 && !urlStr.startsWith("https://economia.awesomeapi.com.br/")
                 && !urlStr.startsWith("https://api.bcb.gov.br/")
                 && !urlStr.startsWith("https://warzonisoficial-gif.github.io/")
+                && !urlStr.startsWith("https://raw.githubusercontent.com/warzonisoficial-gif/gr14a/")
             )) {
                 deliverHttpResult(reqId, "");
                 return;

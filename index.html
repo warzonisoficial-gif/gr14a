@@ -417,6 +417,30 @@
     </div>
   </div>
 
+  <!-- Remote Control Gate Overlay (Mandatory Update / Subscription Lock) -->
+  <div id="remoteGateOverlay" class="gate-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="gate-card">
+      <div class="gate-badge">GR14A • GRAMINHO</div>
+      <h2 id="gateTitle" class="gate-title">Acesso Restrito</h2>
+      <p id="gateMessage" class="gate-msg"></p>
+
+      <div id="gateLicenseBox" class="gate-license-box hidden">
+        <input id="gateCodeInput" class="gate-input" type="text" placeholder="Digite sua chave de liberação" autocomplete="off" />
+        <button id="gateUnlockBtn" class="m-btn" type="button">Liberar Acesso</button>
+      </div>
+      <div id="gateErrorMsg" class="gate-err hidden">Chave inválida ou expirada.</div>
+
+      <div class="gate-actions">
+        <button id="gatePrimaryActionBtn" class="m-btn wa" type="button">Falar no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional Update Toast Pill -->
+  <button id="updateToastBtn" class="update-toast-pill hidden" type="button">
+    ⬆ Nova versão disponível — Atualizar
+  </button>
+
   <script src="./js/engine.js"></script>
   <script src="./js/app.js"></script>
 </body>

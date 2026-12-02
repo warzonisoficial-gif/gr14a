@@ -208,6 +208,10 @@
 
   // Physical Keyboard Support
   window.addEventListener("keydown", (e) => {
+    const gateEl = document.getElementById("remoteGateOverlay");
+    if (gateEl && !gateEl.classList.contains("hidden")) {
+      return;
+    }
     if (!modalBackdrop.classList.contains("hidden")) {
       if (e.key === "Escape") closeModal();
       return;
@@ -934,6 +938,236 @@
     }
   }
 
+  // ===========================================================================
+  // Remote Auto-Update & Subscription / Lock Control (app-control.json)
+  // ===========================================================================
+  const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
+  const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
+  const LOCAL_APK_VERSION_CODE = 12;
+
+  // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
+  function sha256Hex(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+    const mathPow = Math.pow;
+    const maxWord = mathPow(2, 32);
+    let result = "";
+    const words = [];
+    const bytes = unescape(encodeURIComponent(ascii));
+    const asciiBitLength = bytes.length * 8;
+
+    const hash = [];
+    const k = [];
+    let primeCounter = 0;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+
+    let padded = bytes + "\x80";
+    while ((padded.length % 64) - 56) padded += "\x00";
+    for (let i = 0; i < padded.length; i++) {
+      const j = padded.charCodeAt(i);
+      words[i >> 2] |= j << (((3 - i) % 4) * 8);
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+
+    for (let j = 0; j < words.length; ) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = hash.slice(0);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const temp1 =
+          hash[7] +
+          (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+          ((e & hash[5]) ^ (~e & hash[6])) +
+          k[i] +
+          (w[i] =
+            i < 16
+              ? w[i]
+              : (w[i - 16] +
+                  (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                  w[i - 7] +
+                  (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                0);
+        const temp2 =
+          (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+          ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash.unshift((temp1 + temp2) | 0);
+        hash[4] = (hash[4] + temp1) | 0;
+        hash.pop();
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += (b < 16 ? "0" : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  window.__gr14aHashLicense = function (code) {
+    return sha256Hex("GR14A_SALT:" + String(code || "").trim().toUpperCase());
+  };
+
+  function openExternalLink(url) {
+    if (!url) return;
+    if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === "function") {
+      window.AndroidBridge.openExternalUrl(url);
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function applyRemoteControl(ctrl) {
+    if (!ctrl || typeof ctrl !== "object") return;
+    const gateOverlay = document.getElementById("remoteGateOverlay");
+    const gateTitle = document.getElementById("gateTitle");
+    const gateMsg = document.getElementById("gateMessage");
+    const gateLicBox = document.getElementById("gateLicenseBox");
+    const gateCodeInput = document.getElementById("gateCodeInput");
+    const gateUnlockBtn = document.getElementById("gateUnlockBtn");
+    const gateErr = document.getElementById("gateErrorMsg");
+    const gatePrimaryBtn = document.getElementById("gatePrimaryActionBtn");
+    const updatePill = document.getElementById("updateToastBtn");
+    if (!gateOverlay) return;
+
+    const isNativeApk = Boolean(
+      window.AndroidBridge &&
+        typeof window.AndroidBridge.isNativeApk === "function" &&
+        window.AndroidBridge.isNativeApk()
+    );
+    const localVer =
+      isNativeApk && typeof window.AndroidBridge.getAppVersionCode === "function"
+        ? window.AndroidBridge.getAppVersionCode()
+        : LOCAL_APK_VERSION_CODE;
+
+    const remoteVer = Number(ctrl.versionCode) || LOCAL_APK_VERSION_CODE;
+    const minForcedVer = Number(ctrl.forceUpdateBelowVersion) || 0;
+    const apkUrl = ctrl.apkUrl || "https://github.com/warzonisoficial-gif/gr14a/raw/main/GR14A.apk";
+    const waUrl = ctrl.whatsappSupportUrl || "https://wa.me/55";
+    const mode = String(ctrl.accessMode || "FREE").toUpperCase();
+    const allowedHashes = Array.isArray(ctrl.allowedCodeHashes) ? ctrl.allowedCodeHashes : [];
+
+    // 1. Check mandatory APK update
+    if (isNativeApk && localVer < minForcedVer) {
+      gateTitle.textContent = `Atualização Obrigatória (${ctrl.versionName || "Nova Versão"})`;
+      gateMsg.textContent = ctrl.updateMessage || "Baixe a nova versão para continuar utilizando a GR14A.";
+      gateLicBox.classList.add("hidden");
+      gateErr.classList.add("hidden");
+      gatePrimaryBtn.textContent = "⬇ Baixar Nova Versão (APK)";
+      gatePrimaryBtn.onclick = () => openExternalLink(apkUrl);
+      gateOverlay.classList.remove("hidden");
+      return;
+    }
+
+    // 2. Check optional APK update banner
+    if (isNativeApk && remoteVer > localVer && updatePill) {
+      updatePill.textContent = `⬆ Atualização GR14A ${ctrl.versionName || ""} disponível — Baixar`;
+      updatePill.classList.remove("hidden");
+      updatePill.onclick = () => openExternalLink(apkUrl);
+    } else if (updatePill) {
+      updatePill.classList.add("hidden");
+    }
+
+    // 3. Check Access Mode: FREE | LOCKED | LICENSE
+    if (mode === "FREE") {
+      gateOverlay.classList.add("hidden");
+      return;
+    }
+
+    if (mode === "LOCKED") {
+      gateTitle.textContent = ctrl.lockTitle || "GR14A — Acesso Bloqueado";
+      gateMsg.textContent = ctrl.lockMessage || "Entre em contato para liberar o acesso ao aplicativo.";
+      gateLicBox.classList.add("hidden");
+      gateErr.classList.add("hidden");
+      gatePrimaryBtn.textContent = "Falar no WhatsApp";
+      gatePrimaryBtn.onclick = () => openExternalLink(waUrl);
+      gateOverlay.classList.remove("hidden");
+      return;
+    }
+
+    if (mode === "LICENSE") {
+      let savedHash = "";
+      try {
+        savedHash = localStorage.getItem(SAVED_LICENSE_KEY) || "";
+      } catch (_) {}
+
+      if (savedHash && allowedHashes.includes(savedHash)) {
+        gateOverlay.classList.add("hidden");
+        return;
+      }
+
+      gateTitle.textContent = ctrl.lockTitle || "GR14A — Chave de Assinante";
+      gateMsg.textContent =
+        ctrl.lockMessage || "Insira sua chave de liberação ou fale no WhatsApp para adquirir seu acesso.";
+      gateLicBox.classList.remove("hidden");
+      gateErr.classList.add("hidden");
+      gatePrimaryBtn.textContent = "Adquirir Chave no WhatsApp";
+      gatePrimaryBtn.onclick = () => openExternalLink(waUrl);
+      gateOverlay.classList.remove("hidden");
+
+      gateUnlockBtn.onclick = () => {
+        const candidateHash = window.__gr14aHashLicense(gateCodeInput.value);
+        if (allowedHashes.includes(candidateHash)) {
+          try {
+            localStorage.setItem(SAVED_LICENSE_KEY, candidateHash);
+          } catch (_) {}
+          haptic();
+          gateErr.classList.add("hidden");
+          gateOverlay.classList.add("hidden");
+        } else {
+          gateErr.classList.remove("hidden");
+        }
+      };
+    }
+  }
+
+  async function checkRemoteControl() {
+    // Apply last known cached policy immediately (prevents airplane-mode bypass once locked)
+    try {
+      const cached = JSON.parse(localStorage.getItem(CTRL_CACHE_KEY) || "null");
+      if (cached) applyRemoteControl(cached);
+    } catch (_) {}
+
+    if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
+      try {
+        const localCtrl = await fetch("./app-control.json?t=" + Date.now()).then((r) => r.json());
+        applyRemoteControl(localCtrl);
+      } catch (_) {}
+      return;
+    }
+
+    const ts = Date.now();
+    const urls = [
+      "https://raw.githubusercontent.com/warzonisoficial-gif/gr14a/main/app-control.json?t=" + ts,
+      "https://warzonisoficial-gif.github.io/gr14a/app-control.json?t=" + ts,
+    ];
+
+    for (const u of urls) {
+      try {
+        const ctrl = await fetchJson(u);
+        if (ctrl && typeof ctrl.accessMode === "string") {
+          try {
+            localStorage.setItem(CTRL_CACHE_KEY, JSON.stringify(ctrl));
+          } catch (_) {}
+          applyRemoteControl(ctrl);
+          return;
+        }
+      } catch (_) {}
+    }
+  }
+
   if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -942,4 +1176,5 @@
 
   render();
   refreshMarketIndicators(false);
+  checkRemoteControl();
 })();

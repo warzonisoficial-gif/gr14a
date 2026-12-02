@@ -1,4 +1,4 @@
-const CACHE_NAME = "gr14a-pwa-v14";
+const CACHE_NAME = "gr14a-pwa-v15";
 const ASSETS = [
   "./",
   "./index.html",
@@ -34,6 +34,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (!event.request.url.startsWith(self.location.origin)) return;
+  if (event.request.url.includes("app-control.json")) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

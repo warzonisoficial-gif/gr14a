@@ -903,3 +903,119 @@ body {
   color: #ffffff;
   white-space: nowrap;
 }
+
+/* Remote Control Gate Overlay (Lock / Subscription / Force Update) */
+.gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 30%, #1d1333 0%, #07050c 80%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.gate-overlay.hidden,
+.update-toast-pill.hidden,
+.gate-license-box.hidden,
+.gate-err.hidden {
+  display: none !important;
+}
+
+.gate-card {
+  width: min(92vw, 460px);
+  background: #130f1e;
+  border: 1.5px solid #9333ea;
+  border-radius: 14px;
+  padding: 20px 22px;
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95);
+  color: #f3e8ff;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .gate-card {
+    transform: rotate(90deg);
+    width: min(86dvh, 440px);
+  }
+}
+
+.gate-badge {
+  display: inline-block;
+  background: rgba(147, 51, 234, 0.25);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #d8b4fe;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+}
+
+.gate-title {
+  margin: 0 0 8px 0;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.gate-msg {
+  margin: 0 0 14px 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.gate-license-box {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.gate-input {
+  flex: 1;
+  background: #08060d;
+  border: 1px solid #6b21a8;
+  border-radius: 7px;
+  color: #ffffff;
+  padding: 8px 10px;
+  font-family: monospace;
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.gate-err {
+  color: #fb7185;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.gate-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+/* Non-blocking Update Available Pill */
+.update-toast-pill {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  background: linear-gradient(90deg, #7e22ce 0%, #9333ea 100%);
+  border: 1px solid #d8b4fe;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 5px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+}

@@ -1,6 +1,8 @@
-# Never commit signing keystores or temporary local preview caches
+# Never commit signing keystores, admin scripts, or temporary local preview caches
 *.jks
 *.keystore
+gerar_chave_cliente.py
+COMO-BLOQUEAR-E-COBRAR.md
 local-market.json
 GR14A-PWA-Site.zip
 .DS_Store
