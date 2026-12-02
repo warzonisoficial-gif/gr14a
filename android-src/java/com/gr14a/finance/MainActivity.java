@@ -240,7 +240,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void fetchUrl(final String reqId, final String urlStr) {
-            if (urlStr == null || (!urlStr.startsWith("https://api.bcb.gov.br/") && !urlStr.startsWith("https://economia.awesomeapi.com.br/"))) {
+            if (urlStr == null || (
+                !urlStr.startsWith("https://servicodados.ibge.gov.br/")
+                && !urlStr.startsWith("https://brasilapi.com.br/")
+                && !urlStr.startsWith("https://economia.awesomeapi.com.br/")
+                && !urlStr.startsWith("https://api.bcb.gov.br/")
+                && !urlStr.startsWith("https://warzonisoficial-gif.github.io/")
+            )) {
                 deliverHttpResult(reqId, "");
                 return;
             }

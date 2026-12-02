@@ -3503,7 +3503,7 @@ body {
         window.AndroidBridge.fetchUrl(id, url);
       });
     }
-    return fetch(url, { cache: "no-store" }).then((r) => {
+    return fetch(url).then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     });
@@ -3571,32 +3571,82 @@ body {
       } catch (_) {}
     }
 
-    // 2. Fetch Official IPCA (Banco Central sgs.433 — last 12 months)
+    // 2. Fetch Official IPCA:
+    // Primary: Official IBGE SIDRA CDN API (Cloudflare 200 OK, monthly id=63 + 12m id=2265)
+    // Fallback 1: BrasilAPI CDN (Cloudflare 200 OK)
+    // Fallback 2: Banco Central SGS 433
+    let gotIpca = false;
     try {
-      const bcbIpca = await fetchJson(
-        "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/12?formato=json"
+      const ibge = await fetchJson(
+        "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/-1/variaveis/63%7C2265?localidades=N1%5Ball%5D"
       );
-      if (Array.isArray(bcbIpca) && bcbIpca.length > 0) {
-        let acc = 1;
-        for (const row of bcbIpca) {
-          const mRate = parseFloat(String(row.valor).replace(",", "."));
-          if (Number.isFinite(mRate)) {
-            acc *= 1 + mRate / 100;
+      if (Array.isArray(ibge) && ibge.length > 0) {
+        for (const item of ibge) {
+          const serieObj =
+            item &&
+            item.resultados &&
+            item.resultados[0] &&
+            item.resultados[0].series &&
+            item.resultados[0].series[0] &&
+            item.resultados[0].series[0].serie;
+          if (!serieObj) continue;
+          const periodKey = Object.keys(serieObj)[0]; // e.g. "202610"
+          const val = parseFloat(String(serieObj[periodKey]).replace(",", "."));
+          if (!Number.isFinite(val)) continue;
+          if (periodKey && periodKey.length === 6) {
+            marketData.ipcaMonthRef = `${periodKey.slice(4, 6)}/${periodKey.slice(0, 4)}`;
+          }
+          if (String(item.id) === "63") {
+            marketData.ipcaMonth = val;
+          } else if (String(item.id) === "2265") {
+            marketData.ipca12m = val;
+            gotIpca = true;
           }
         }
-        const lastRow = bcbIpca[bcbIpca.length - 1];
-        const lastVal = parseFloat(String(lastRow.valor).replace(",", "."));
-        marketData.ipca12m = (acc - 1) * 100;
-        marketData.ipcaMonth = Number.isFinite(lastVal) ? lastVal : null;
-        // "01/10/2026" -> "10/2026"
-        marketData.ipcaMonthRef = String(lastRow.data || "").slice(3, 10);
-        gotAny = true;
+        if (gotIpca) gotAny = true;
       }
     } catch (_) {}
 
+    if (!gotIpca) {
+      try {
+        const brApi = await fetchJson("https://brasilapi.com.br/api/taxas/v1/IPCA");
+        const val12 = brApi && brApi.valor !== undefined ? parseFloat(String(brApi.valor).replace(",", ".")) : NaN;
+        if (Number.isFinite(val12)) {
+          marketData.ipca12m = val12;
+          gotIpca = true;
+          gotAny = true;
+        }
+      } catch (_) {}
+    }
+
+    if (!gotIpca) {
+      try {
+        const bcbIpca = await fetchJson(
+          "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/12?formato=json"
+        );
+        if (Array.isArray(bcbIpca) && bcbIpca.length > 0) {
+          let acc = 1;
+          for (const row of bcbIpca) {
+            const mRate = parseFloat(String(row.valor).replace(",", "."));
+            if (Number.isFinite(mRate)) {
+              acc *= 1 + mRate / 100;
+            }
+          }
+          const lastRow = bcbIpca[bcbIpca.length - 1];
+          const lastVal = parseFloat(String(lastRow.valor).replace(",", "."));
+          marketData.ipca12m = (acc - 1) * 100;
+          marketData.ipcaMonth = Number.isFinite(lastVal) ? lastVal : null;
+          marketData.ipcaMonthRef = String(lastRow.data || "").slice(3, 10);
+          gotAny = true;
+        }
+      } catch (_) {}
+    }
+
     marketData.loading = false;
     if (gotAny) {
-      marketData.updatedDay = today;
+      if (marketData.usd && marketData.ipca12m !== null) {
+        marketData.updatedDay = today;
+      }
       try {
         localStorage.setItem(
           MARKET_KEY,
