@@ -213,7 +213,31 @@
       return;
     }
     if (!modalBackdrop.classList.contains("hidden")) {
-      if (e.key === "Escape") closeModal();
+      if (e.key === "Escape") {
+        closeModal();
+        return;
+      }
+      if (activePadController) {
+        if (/^[0-9]$/.test(e.key)) {
+          e.preventDefault();
+          activePadController.press(e.key);
+        } else if (e.key === "," || e.key === ".") {
+          e.preventDefault();
+          activePadController.press(",");
+        } else if (e.key === "Backspace") {
+          e.preventDefault();
+          activePadController.press("BACK");
+        } else if (e.key === "Delete") {
+          e.preventDefault();
+          activePadController.press("CLR");
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          activePadController.press("NEXT");
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          activePadController.press("OK");
+        }
+      }
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -309,9 +333,128 @@
     renderModalContent();
   }
 
+  let activePadController = null;
+
   function closeModal() {
+    activePadController = null;
     modalBackdrop.classList.add("hidden");
     render();
+  }
+
+  function setupInlineNumpad(inputs, padEl, onChange, onOk) {
+    let currentIdx = 0;
+    let replaceOnNextDigit = true;
+
+    const padHtml = [
+      { k: "1", lbl: "1" },
+      { k: "2", lbl: "2" },
+      { k: "3", lbl: "3" },
+      { k: "4", lbl: "4" },
+      { k: "5", lbl: "5" },
+      { k: "BACK", lbl: "⌫", cls: "fn" },
+      { k: "CLR", lbl: "Limpar", cls: "fn" },
+      { k: "6", lbl: "6" },
+      { k: "7", lbl: "7" },
+      { k: "8", lbl: "8" },
+      { k: "9", lbl: "9" },
+      { k: "0", lbl: "0" },
+      { k: ",", lbl: "," },
+      { k: "NEXT", lbl: "Próx ⇥", cls: "ok" },
+    ]
+      .map(
+        (b) =>
+          `<button type="button" class="inpad-btn ${b.cls || ""}" data-padk="${b.k}">${b.lbl}</button>`
+      )
+      .join("");
+
+    padEl.innerHTML = padHtml;
+
+    function highlightActive() {
+      inputs.forEach((inp, i) => {
+        inp.classList.toggle("active-pad-input", i === currentIdx && !padEl.classList.contains("hidden"));
+      });
+      const nextBtn = padEl.querySelector('[data-padk="NEXT"]');
+      if (nextBtn) {
+        nextBtn.textContent = currentIdx < inputs.length - 1 ? "Próx ⇥" : "✓ Pronto";
+      }
+    }
+
+    function activateInput(idx) {
+      currentIdx = idx;
+      replaceOnNextDigit = true;
+      padEl.classList.remove("hidden");
+      highlightActive();
+    }
+
+    function press(k) {
+      const inp = inputs[currentIdx];
+      if (!inp) return;
+      haptic();
+
+      if (k === "CLR") {
+        inp.value = "";
+        replaceOnNextDigit = false;
+        if (onChange) onChange();
+        return;
+      }
+      if (k === "BACK") {
+        inp.value = inp.value.slice(0, -1);
+        replaceOnNextDigit = false;
+        if (onChange) onChange();
+        return;
+      }
+      if (k === "NEXT") {
+        if (currentIdx < inputs.length - 1) {
+          activateInput(currentIdx + 1);
+        } else {
+          padEl.classList.add("hidden");
+          highlightActive();
+          if (onOk) onOk();
+        }
+        return;
+      }
+      if (k === "OK") {
+        padEl.classList.add("hidden");
+        highlightActive();
+        if (onOk) onOk();
+        return;
+      }
+
+      // Digit or comma
+      const integerOnly = inp.dataset.intonly === "1";
+      if (k === "," && integerOnly) return;
+
+      if (replaceOnNextDigit) {
+        inp.value = k === "," ? "0," : k;
+        replaceOnNextDigit = false;
+      } else {
+        if (k === "," && (inp.value.includes(",") || inp.value.includes("."))) return;
+        if (inp.value === "0" && k !== ",") {
+          inp.value = k;
+        } else if (inp.value.length < 12) {
+          inp.value += k;
+        }
+      }
+      if (onChange) onChange();
+    }
+
+    inputs.forEach((inp, idx) => {
+      inp.setAttribute("readonly", "readonly");
+      inp.setAttribute("inputmode", "none");
+      inp.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        inp.blur();
+        haptic();
+        activateInput(idx);
+      });
+    });
+
+    padEl.querySelectorAll("[data-padk]").forEach((btn) => {
+      btn.addEventListener("click", () => press(btn.dataset.padk));
+    });
+
+    activePadController = { press, activateInput };
+    return activePadController;
   }
 
   window.gr14aHandleBack = function () {
@@ -677,11 +820,11 @@
           <div class="margin-controls">
             <div class="margin-field">
               <label for="mPieceCost">Custo (R$)</label>
-              <input id="mPieceCost" class="margin-input" type="text" inputmode="decimal" placeholder="Ex: 60,00" value="${marginCostDraft}" />
+              <input id="mPieceCost" class="margin-input" type="text" readonly inputmode="none" placeholder="Toque p/ digitar" value="${marginCostDraft}" />
             </div>
             <div class="margin-field">
               <label for="mPieceSale">Valor Venda (R$)</label>
-              <input id="mPieceSale" class="margin-input" type="text" inputmode="decimal" placeholder="Ex: 100,00" value="${marginSaleDraft}" />
+              <input id="mPieceSale" class="margin-input" type="text" readonly inputmode="none" placeholder="Toque p/ digitar" value="${marginSaleDraft}" />
             </div>
             <div class="margin-result-box">
               <div id="mPieceMarginVal" class="margin-res-main">Margem: —</div>
@@ -689,6 +832,7 @@
             </div>
             <button id="mSaveMarginBtn" class="m-btn" type="button" title="Gravar esta margem no histórico">+ Gravar</button>
           </div>
+          <div id="marginInlinePad" class="inline-numpad hidden"></div>
         </div>
         ${listSectionHtml}
       `;
@@ -754,6 +898,11 @@
       costEl.addEventListener("input", computeLiveMargin);
       saleEl.addEventListener("input", computeLiveMargin);
       computeLiveMargin();
+      setupInlineNumpad(
+        [costEl, saleEl],
+        document.getElementById("marginInlinePad"),
+        computeLiveMargin
+      );
 
       saveMarginBtn.addEventListener("click", () => {
         const res = computeLiveMargin();
@@ -824,11 +973,12 @@
         <div class="m-row">
           <button class="m-tab ${amortSystem === "PRICE" ? "active" : ""}" data-sys="PRICE">PRICE</button>
           <button class="m-tab ${amortSystem === "SAC" ? "active" : ""}" data-sys="SAC">SAC</button>
-          <span>PV:</span><input id="mPv" class="m-input" value="${engine.formatNumber(pvVal, 2)}" />
-          <span>i%:</span><input id="mRate" class="m-input" style="width:70px" value="${engine.formatNumber(iVal, 2)}" />
-          <span>n:</span><input id="mN" class="m-input" style="width:60px" type="number" value="${nVal}" />
+          <span>PV:</span><input id="mPv" class="m-input" type="text" readonly inputmode="none" value="${engine.formatNumber(pvVal, 2)}" />
+          <span>i%:</span><input id="mRate" class="m-input" style="width:70px" type="text" readonly inputmode="none" value="${engine.formatNumber(iVal, 2)}" />
+          <span>n:</span><input id="mN" class="m-input" style="width:60px" type="text" readonly inputmode="none" data-intonly="1" value="${nVal}" />
           <button id="mCalcAmort" class="m-btn">Simular</button>
         </div>
+        <div id="amortInlinePad" class="inline-numpad hidden" style="margin-bottom:8px;"></div>
         ${
           sched
             ? `<div class="m-table-wrap">
@@ -867,6 +1017,20 @@
         syncAmort();
         renderModalContent();
       });
+
+      setupInlineNumpad(
+        [
+          document.getElementById("mPv"),
+          document.getElementById("mRate"),
+          document.getElementById("mN"),
+        ],
+        document.getElementById("amortInlinePad"),
+        null,
+        () => {
+          syncAmort();
+          renderModalContent();
+        }
+      );
 
       const waBtn = document.getElementById("mWaAmort");
       if (waBtn && sched) {
@@ -943,7 +1107,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 12;
+  const LOCAL_APK_VERSION_CODE = 13;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {

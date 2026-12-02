@@ -797,10 +797,64 @@ body {
   -webkit-user-select: text;
 }
 
-.margin-input:focus {
+.margin-input:focus,
+.margin-input.active-pad-input,
+.m-input.active-pad-input {
   outline: none;
+  border-color: #d8b4fe;
+  background: #160f29;
+  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.42);
+}
+
+/* Built-in Landscape Numeric Keypad (prevents OS keyboard covering inputs) */
+.inline-numpad {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(168, 85, 247, 0.28);
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.inline-numpad.hidden {
+  display: none;
+}
+
+.inpad-btn {
+  appearance: none;
+  background: linear-gradient(180deg, #2d2544 0%, #1b162b 100%);
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  border-radius: 6px;
+  color: #ffffff;
+  font-family: monospace;
+  font-size: 0.95rem;
+  font-weight: 800;
+  height: 35px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+.inpad-btn:active {
+  transform: scale(0.94);
+  background: #9333ea;
+}
+
+.inpad-btn.fn {
+  background: #23193a;
+  color: #d8b4fe;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.72rem;
+}
+
+.inpad-btn.ok {
+  background: #7e22ce;
   border-color: #c084fc;
-  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.25);
+  color: #ffffff;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.74rem;
 }
 
 .margin-result-box {
