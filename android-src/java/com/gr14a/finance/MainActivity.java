@@ -1,0 +1,289 @@
+package com.gr14a.finance;
+
+import android.app.Activity;
+import android.content.pm.ActivityInfo;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+
+    private WebView webView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+
+        Window window = getWindow();
+        if (window != null) {
+            window.setStatusBarColor(Color.parseColor("#0B0A10"));
+            window.setNavigationBarColor(Color.parseColor("#0B0A10"));
+        }
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#0B0A10"));
+        root.setFitsSystemWindows(false);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#0B0A10"));
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        settings.setTextZoom(100);
+
+        webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (uri == null) return false;
+                String url = uri.toString();
+                if (url.startsWith("file:///android_asset/")) {
+                    return false;
+                }
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                }
+                return true;
+            }
+        });
+
+        root.addView(
+            webView,
+            new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        );
+        setContentView(root);
+        applyImmersiveMode();
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                new OnBackInvokedCallback() {
+                    @Override
+                    public void onBackInvoked() {
+                        handleBackNavigation();
+                    }
+                }
+            );
+        }
+
+        webView.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            applyImmersiveMode();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyImmersiveMode() {
+        Window window = getWindow();
+        if (window == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController ctrl = window.getInsetsController();
+            if (ctrl != null) {
+                ctrl.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                ctrl.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            View decor = window.getDecorView();
+            decor.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            );
+        }
+    }
+
+    private void handleBackNavigation() {
+        if (webView == null) {
+            finish();
+            return;
+        }
+        webView.evaluateJavascript(
+            "(function(){ return window.gr14aHandleBack ? window.gr14aHandleBack() : false; })()",
+            value -> {
+                if (!"true".equals(value)) {
+                    finish();
+                }
+            }
+        );
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        handleBackNavigation();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
+    public class Bridge {
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                if (v != null && v.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        v.vibrate(VibrationEffect.createOneShot(Math.max(5, ms), VibrationEffect.DEFAULT_AMPLITUDE));
+                    } else {
+                        v.vibrate(Math.max(5, ms));
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void copyText(final String text) {
+            runOnUiThread(() -> {
+                try {
+                    ClipboardManager cb = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cb != null) {
+                        cb.setPrimaryClip(ClipData.newPlainText("GR14A", text));
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareWhatsApp(final String text) {
+            runOnUiThread(() -> {
+                try {
+                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                    sendIntent.setType("text/plain");
+                    sendIntent.putExtra(Intent.EXTRA_TEXT, text);
+                    sendIntent.setPackage("com.whatsapp");
+                    startActivity(sendIntent);
+                } catch (Exception e1) {
+                    try {
+                        Intent sendBiz = new Intent(Intent.ACTION_SEND);
+                        sendBiz.setType("text/plain");
+                        sendBiz.putExtra(Intent.EXTRA_TEXT, text);
+                        sendBiz.setPackage("com.whatsapp.w4b");
+                        startActivity(sendBiz);
+                    } catch (Exception e2) {
+                        try {
+                            Intent chooser = new Intent(Intent.ACTION_SEND);
+                            chooser.setType("text/plain");
+                            chooser.putExtra(Intent.EXTRA_TEXT, text);
+                            startActivity(Intent.createChooser(chooser, "Compartilhar GR14A"));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isNativeApk() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public void fetchUrl(final String reqId, final String urlStr) {
+            if (urlStr == null || (!urlStr.startsWith("https://api.bcb.gov.br/") && !urlStr.startsWith("https://economia.awesomeapi.com.br/"))) {
+                deliverHttpResult(reqId, "");
+                return;
+            }
+            new Thread(() -> {
+                String result = "";
+                HttpURLConnection conn = null;
+                try {
+                    URL url = new URL(urlStr);
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("GET");
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
+                    conn.setRequestProperty("Accept", "application/json");
+                    conn.setRequestProperty("User-Agent", "GR14A-Android/2.6");
+                    int code = conn.getResponseCode();
+                    if (code >= 200 && code < 300) {
+                        StringBuilder sb = new StringBuilder();
+                        try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                            String line;
+                            while ((line = br.readLine()) != null) {
+                                sb.append(line);
+                            }
+                        }
+                        result = sb.toString();
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+                deliverHttpResult(reqId, result);
+            }).start();
+        }
+
+        private void deliverHttpResult(final String reqId, final String body) {
+            runOnUiThread(() -> {
+                if (webView == null) return;
+                String safeId = JSONObject.quote(reqId);
+                String safeBody = JSONObject.quote(body != null ? body : "");
+                webView.evaluateJavascript(
+                    "window.__gr14aNativeHttpCb && window.__gr14aNativeHttpCb(" + safeId + "," + safeBody + ");",
+                    null
+                );
+            });
+        }
+    }
+}

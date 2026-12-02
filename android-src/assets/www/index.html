@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a10" />
+  <meta name="description" content="GR14A — Calculadora Financeira Profissional RPN & Algébrica" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GR14A" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/favicon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>GR14A - Graminho</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="calc-chassis" aria-label="Calculadora Financeira GR14A">
+    <!-- Upper Brushed Champagne-Silver Faceplate -->
+    <header class="upper-plate">
+      <!-- Minimal Clean History Icon Button -->
+      <button id="histPlateBtn" class="hist-icon-only-btn" type="button" aria-label="Histórico" title="Histórico">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3.2 2" />
+        </svg>
+      </button>
+
+      <div class="lcd-gold-bezel">
+        <div id="lcdGlass" class="lcd-glass" title="Toque para copiar o valor do visor">
+          <div id="lcdDigitsArea" class="lcd-digits-area"></div>
+          <div class="lcd-annunciators">
+            <span id="annAlg" class="lcd-ann">ALG</span>
+            <span id="annF" class="lcd-ann">f</span>
+            <span id="annG" class="lcd-ann">g</span>
+            <span id="annBegin" class="lcd-ann">BEGIN</span>
+            <span id="annDmy" class="lcd-ann">D.MY</span>
+            <span id="annC" class="lcd-ann">C</span>
+            <span id="annPrefix" class="lcd-ann">STO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Original GR 14A Classic Geometric Emblem (tapping opens Price/SAC & WhatsApp Menu) -->
+      <div id="grBadgeBtn" class="gr-badge" role="button" tabindex="0" title="Abrir Tabela Price/SAC e Ferramentas GR14A">
+        <svg class="gr-badge-svg" viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg" aria-label="GR 14A">
+          <defs>
+            <linearGradient id="grMetalPurple" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d8b4fe" />
+              <stop offset="48%" stop-color="#b47cff" />
+              <stop offset="100%" stop-color="#9333ea" />
+            </linearGradient>
+          </defs>
+          <!-- Outer recessed black frame -->
+          <rect x="0" y="0" width="120" height="116" rx="9" fill="#09070f" stroke="#581c87" stroke-width="2" />
+
+          <!-- Upper metallic block -->
+          <rect x="7" y="7" width="106" height="63" rx="9" fill="url(#grMetalPurple)" />
+
+          <!-- Large center black circle touching top/bottom margins -->
+          <circle cx="60" cy="38.5" r="31" fill="#09070f" />
+
+          <!-- Large bold slanted geometric GR inside circle -->
+          <g transform="translate(60, 38.5) skewX(-17)">
+            <!-- Bold Geometric G -->
+            <path
+              d="M -2.5,-11 L -2.5,-15 Q -2.5,-19.2 -6.8,-19.2 L -12.5,-19.2 Q -16.8,-19.2 -16.8,-15 L -16.8,15 Q -16.8,19.2 -12.5,19.2 L -6.8,19.2 Q -2.5,19.2 -2.5,15 L -2.5,1.5 L -10.2,1.5"
+              fill="none"
+              stroke="url(#grMetalPurple)"
+              stroke-width="6.4"
+              stroke-linecap="butt"
+              stroke-linejoin="round"
+            />
+            <!-- Bold Geometric R -->
+            <path
+              d="M 4,22 L 4,-19.2 L 13.2,-19.2 Q 17.5,-19.2 17.5,-14.8 L 17.5,-4.2 Q 17.5,0.2 13.2,0.2 L 4,0.2 M 11.2,0.2 Q 16.8,0.2 16.8,5.8 L 16.8,22"
+              fill="none"
+              stroke="url(#grMetalPurple)"
+              stroke-width="6.4"
+              stroke-linecap="butt"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <!-- Lower metallic pill with blocky industrial 14A cutout -->
+          <rect x="7" y="75" width="106" height="34" rx="8" fill="url(#grMetalPurple)" />
+          <g fill="#09070f" fill-rule="evenodd">
+            <!-- Blocky '1' with classic angled flag -->
+            <path d="M 23.5,79.5 L 32.5,79.5 L 32.5,104.5 L 23.5,104.5 L 23.5,87.8 L 16.8,92.5 L 13.2,86.8 Z" />
+            <!-- Wide Microgramma '4' -->
+            <path d="M 55.5,79.5 L 64.5,79.5 L 64.5,93.5 L 69.8,93.5 L 69.8,99.2 L 64.5,99.2 L 64.5,104.5 L 56.2,104.5 L 56.2,99.2 L 38.2,99.2 L 38.2,93.0 Z M 56.2,85.2 L 45.8,93.5 L 56.2,93.5 Z" />
+            <!-- Wide Microgramma 'A' -->
+            <path d="M 84.5,79.5 L 95.8,79.5 L 106.8,104.5 L 97.6,104.5 L 95.3,99.0 L 85.0,99.0 L 82.7,104.5 L 73.5,104.5 Z M 90.15,85.0 L 86.8,93.5 L 93.5,93.5 Z" />
+          </g>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Lower Recessed Matte-Black Keyboard Deck -->
+    <section class="deck-frame">
+      <div id="keypadGrid" class="keypad-grid">
+        <!-- ROW 1 -->
+        <div class="key-slot">
+          <div class="f-legend">AMORT</div>
+          <button class="keycap" type="button" data-k="N">
+            <span class="key-face">n</span>
+            <span class="key-skirt">12×</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend">INT</div>
+          <button class="keycap" type="button" data-k="I">
+            <span class="key-face">i</span>
+            <span class="key-skirt">12÷</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend">NPV</div>
+          <button class="keycap" type="button" data-k="PV">
+            <span class="key-face">PV</span>
+            <span class="key-skirt">CFo</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend">RND</div>
+          <button class="keycap" type="button" data-k="PMT">
+            <span class="key-face">PMT</span>
+            <span class="key-skirt">CFj</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend">IRR</div>
+          <button class="keycap" type="button" data-k="FV">
+            <span class="key-face">FV</span>
+            <span class="key-skirt">Nj</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap" type="button" data-k="CHS">
+            <span class="key-face">CHS</span>
+            <span class="key-skirt">DATE</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap key-num" type="button" data-k="D7">
+            <span class="key-face">7</span>
+            <span class="key-skirt">BEG</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap key-num" type="button" data-k="D8">
+            <span class="key-face">8</span>
+            <span class="key-skirt">END</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap key-num" type="button" data-k="D9">
+            <span class="key-face">9</span>
+            <span class="key-skirt">MEM</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap key-op" type="button" data-k="DIV">
+            <span class="key-face">÷</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+
+        <!-- ROW 2 -->
+        <div class="key-slot" id="slotBondStart">
+          <div class="group-bracket" style="left:0; width: calc(200% + clamp(3px, 0.75vw, 8px));"><span>BOND</span></div>
+          <div class="f-legend row-tall">PRICE</div>
+          <button class="keycap" type="button" data-k="POW">
+            <span class="key-face">yˣ</span>
+            <span class="key-skirt">√x</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">YTM</div>
+          <button class="keycap" type="button" data-k="INV">
+            <span class="key-face">1/x</span>
+            <span class="key-skirt">eˣ</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="group-bracket" style="left:0; width: calc(300% + 2 * clamp(3px, 0.75vw, 8px));"><span>DEPRECIATION</span></div>
+          <div class="f-legend row-tall">SL</div>
+          <button class="keycap" type="button" data-k="PCT_TOTAL">
+            <span class="key-face">%T</span>
+            <span class="key-skirt">LN</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">SOYD</div>
+          <button class="keycap" type="button" data-k="DELTA_PCT">
+            <span class="key-face">Δ%</span>
+            <span class="key-skirt">FRAC</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">DB</div>
+          <button class="keycap" type="button" data-k="PCT">
+            <span class="key-face">%</span>
+            <span class="key-skirt">INTG</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap" type="button" data-k="EEX">
+            <span class="key-face">EEX</span>
+            <span class="key-skirt">ΔDYS</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D4">
+            <span class="key-face">4</span>
+            <span class="key-skirt">D.MY</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D5">
+            <span class="key-face">5</span>
+            <span class="key-skirt">M.DY</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D6">
+            <span class="key-face">6</span>
+            <span class="key-skirt">x̄w</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-op" type="button" data-k="MUL">
+            <span class="key-face">×</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+
+        <!-- ROW 3 -->
+        <div class="key-slot">
+          <div class="f-legend row-tall">P/R</div>
+          <button class="keycap" type="button" data-k="RS" title="Alternar RPN / ALG">
+            <span class="key-face">R/S</span>
+            <span class="key-skirt">PSE</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="group-bracket" style="left:0; width: calc(500% + 4 * clamp(3px, 0.75vw, 8px));"><span>CLEAR</span></div>
+          <div class="f-legend row-tall">Σ</div>
+          <button class="keycap" type="button" data-k="SST">
+            <span class="key-face">SST</span>
+            <span class="key-skirt">BST</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">PRGM</div>
+          <button class="keycap" type="button" data-k="ROLL">
+            <span class="key-face">R↓</span>
+            <span class="key-skirt">GTO</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">FIN</div>
+          <button class="keycap" type="button" data-k="SWAP">
+            <span class="key-face">x⇄y</span>
+            <span class="key-skirt">x≤y</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">REG</div>
+          <button class="keycap" type="button" data-k="CLX">
+            <span class="key-face">CLx</span>
+            <span class="key-skirt">x=0</span>
+          </button>
+        </div>
+
+        <!-- Tall Vertical ENTER Key spanning Row 3 & Row 4 in Column 6 -->
+        <div class="key-slot enter-slot">
+          <div class="f-legend row-tall">PREFIX</div>
+          <button class="keycap" type="button" data-k="ENTER">
+            <span class="key-face">
+              <span>E</span><span>N</span><span>T</span><span>E</span><span>R</span>
+            </span>
+            <span class="key-skirt">LSTx</span>
+          </button>
+        </div>
+
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D1">
+            <span class="key-face">1</span>
+            <span class="key-skirt">x̂,r</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D2">
+            <span class="key-face">2</span>
+            <span class="key-skirt">ŷ,r</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D3">
+            <span class="key-face">3</span>
+            <span class="key-skirt">n!</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-op" type="button" data-k="SUB">
+            <span class="key-face">−</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+
+        <!-- ROW 4 (Columns 1..5 and 7..10; Column 6 is ENTER) -->
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap" type="button" data-k="ON">
+            <span class="key-face">ON</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button id="btnF" class="keycap key-f" type="button" data-k="F">
+            <span class="key-face">f</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button id="btnG" class="keycap key-g" type="button" data-k="G">
+            <span class="key-face">g</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap" type="button" data-k="STO">
+            <span class="key-face">STO</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap" type="button" data-k="RCL">
+            <span class="key-face">RCL</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap key-num" type="button" data-k="D0">
+            <span class="key-face">0</span>
+            <span class="key-skirt">x̄</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap key-num" type="button" data-k="DOT">
+            <span class="key-face">•</span>
+            <span class="key-skirt">s</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap" type="button" data-k="SIGMA_PLUS">
+            <span class="key-face">Σ+</span>
+            <span class="key-skirt">Σ−</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap key-op" type="button" data-k="ADD">
+            <span class="key-face">+</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Engraved Nameplate -->
+    <footer class="bottom-strip">
+      <div class="bottom-rail left-rail"></div>
+      <div id="bottomBrandBtn" class="bottom-brand-text" title="Ferramentas GR14A - Graminho">GR14A - GRAMINHO</div>
+      <div class="bottom-rail"></div>
+    </footer>
+  </main>
+
+  <!-- Bonus Executive Tools Modal (Price / SAC / Cash Flow / WhatsApp) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">GR14A</h3>
+        <div class="modal-tabs">
+          <button class="m-tab active" data-tab="HIST" type="button">Histórico</button>
+          <button class="m-tab" data-tab="AMORT" type="button">Price/SAC</button>
+          <button class="m-tab" data-tab="CF" type="button">Fluxo</button>
+          <button class="m-tab" data-tab="INFO" type="button">Modos</button>
+        </div>
+        <button id="modalCloseBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./js/engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

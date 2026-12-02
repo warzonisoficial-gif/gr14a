@@ -1,0 +1,7 @@
+# Never commit signing keystores or temporary local preview caches
+*.jks
+*.keystore
+local-market.json
+GR14A-PWA-Site.zip
+.DS_Store
+Thumbs.db

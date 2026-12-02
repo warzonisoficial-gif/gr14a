@@ -1,0 +1,905 @@
+:root {
+  --case-dark: #0b0a10;
+  --case-edge: #262235;
+
+  /* Brushed Smoked Black-Violet Titanium Upper Plate */
+  --metal-top: #252036;
+  --metal-mid: #1b1728;
+  --metal-bot: #13101d;
+
+  /* Anodized Royal Amethyst Purple Trim */
+  --purple-light: #c084fc;
+  --purple-mid: #9333ea;
+  --purple-dark: #581c87;
+
+  /* Smoked Platinum-Lavender Crystal LCD */
+  --lcd-bg-top: #b8b3cb;
+  --lcd-bg-mid: #cac5dc;
+  --lcd-bg-bot: #bcb7cf;
+  --lcd-ink: #120e1e;
+  --lcd-ghost: rgba(18, 14, 30, 0.065);
+
+  /* Matte Carbon Keyboard Deck & Sculpted Obsidian Keys */
+  --deck-bg: #0d0b13;
+  --chrome-trim: #6d5cae;
+  --f-purple: #c084fc;
+  --g-ice: #38bdf8;
+  --key-top-hi: #2d293c;
+  --key-top-lo: #1b1826;
+  --key-skirt: #12101a;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #07060b;
+  font-family: "Arial Narrow", "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Outer Calculator Body — Anodized Black Obsidian */
+.calc-chassis {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 980px;
+  max-height: 580px;
+  background: linear-gradient(180deg, #1d1a29 0%, #0d0b13 50%, #08070c 100%);
+  padding: 6px 10px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  box-shadow:
+    inset 0 1px 1px rgba(216, 180, 254, 0.16),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.9),
+    0 22px 55px rgba(0, 0, 0, 0.92);
+  position: relative;
+}
+
+/* Portrait phone browser fallback: keep authentic horizontal aspect ratio */
+@media (orientation: portrait) and (max-width: 600px) {
+  .calc-chassis {
+    width: 100dvh;
+    height: 100vw;
+    max-width: none;
+    max-height: none;
+    transform: rotate(90deg);
+    transform-origin: center center;
+    border-radius: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .calc-chassis {
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    padding: 4px max(8px, env(safe-area-inset-right)) 3px max(8px, env(safe-area-inset-left));
+  }
+}
+
+/* ==========================================================================
+   Upper Brushed Black-Violet Titanium Plate + Amethyst LCD + GR 14A Emblem
+   ========================================================================== */
+.upper-plate {
+  height: 25%;
+  min-height: 68px;
+  max-height: 122px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.028) 0px,
+      rgba(255, 255, 255, 0.028) 1px,
+      rgba(0, 0, 0, 0.04) 1px,
+      rgba(0, 0, 0, 0.04) 2px
+    ),
+    linear-gradient(135deg, #2a233d 0%, var(--metal-mid) 48%, #120f1c 100%);
+  border-radius: 4px 4px 2px 2px;
+  border: 1px solid #4c3d75;
+  box-shadow:
+    inset 0 1px 0 rgba(216, 180, 254, 0.25),
+    0 2px 6px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Minimal History Icon Button on Left of Upper Plate */
+.hist-icon-only-btn {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: #c084fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-left: 4%;
+  cursor: pointer;
+  opacity: 0.88;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+  flex-shrink: 0;
+  transition: transform 0.08s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.hist-icon-only-btn:hover,
+.hist-icon-only-btn:active {
+  transform: scale(0.92);
+  color: #e9d5ff;
+  opacity: 1;
+}
+
+/* Royal Amethyst Metallic Beveled LCD Bezel */
+.lcd-gold-bezel {
+  flex: 1;
+  max-width: 68%;
+  height: 86%;
+  background: linear-gradient(180deg, #5b21b6 0%, #c084fc 46%, #7e22ce 100%);
+  border-radius: 5px;
+  padding: 3px 9px;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.65),
+    0 0 12px rgba(147, 51, 234, 0.28),
+    0 1px 0 rgba(233, 213, 255, 0.35);
+  display: flex;
+  align-items: stretch;
+}
+
+.lcd-glass {
+  flex: 1;
+  background: linear-gradient(180deg, var(--lcd-bg-top) 0%, var(--lcd-bg-mid) 38%, var(--lcd-bg-bot) 100%);
+  border: 2px solid #241d35;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 3px 7px rgba(18, 12, 34, 0.42),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 8px 2px 8px;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+}
+
+.lcd-digits-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  width: 100%;
+}
+
+.lcd-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 46px;
+  display: block;
+}
+
+.lcd-annunciators {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.46rem, 1.35vh, 0.62rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.lcd-ann {
+  color: rgba(18, 14, 30, 0.085);
+  transition: color 0.06s linear;
+}
+
+.lcd-ann.on {
+  color: var(--lcd-ink);
+}
+
+/* Top-Right Royal Purple & Obsidian GR 14A Emblem Badge */
+.gr-badge {
+  width: clamp(50px, 8vw, 68px);
+  height: clamp(48px, 88%, 65px);
+  padding: 0;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.75));
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gr-badge:active {
+  transform: scale(0.96);
+}
+
+.gr-badge-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   Lower Recessed Velvet-Black Keyboard Deck (10 Columns x 4 Rows)
+   ========================================================================== */
+.deck-frame {
+  flex: 1;
+  margin-top: 4px;
+  border: 1.5px solid var(--chrome-trim);
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  background: var(--deck-bg);
+  padding: 3px 6px 2px 6px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.92);
+}
+
+.keypad-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: 0.96fr 1.09fr 1.09fr 0.86fr;
+  column-gap: clamp(3px, 0.75vw, 8px);
+  row-gap: 3px;
+  min-height: 0;
+}
+
+.key-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+
+.key-slot.enter-slot {
+  grid-column: 6;
+  grid-row: 3 / span 2;
+}
+
+/* Group Bracket Headers above Row 2 & Row 3 */
+.group-bracket {
+  position: absolute;
+  top: 0px;
+  height: 8px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.group-bracket::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 3.5px;
+  height: 4px;
+  border-top: 1px solid var(--f-purple);
+  border-left: 1px solid var(--f-purple);
+  border-right: 1px solid var(--f-purple);
+}
+
+.group-bracket span {
+  position: relative;
+  background: var(--deck-bg);
+  padding: 0 3px;
+  font-size: clamp(0.37rem, 1.02vh, 0.48rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--f-purple);
+  line-height: 1;
+}
+
+/* Orchid-Purple Bezel 'f' Legend above the keycap */
+.f-legend {
+  height: clamp(10px, 2.5vh, 14px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: clamp(0.45rem, 1.35vh, 0.62rem);
+  font-weight: 800;
+  color: var(--f-purple);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  padding-bottom: 1px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.f-legend.row-tall {
+  height: clamp(17px, 4.5vh, 23px);
+}
+
+.f-legend.row-none {
+  height: 2px;
+}
+
+/* 3D Sculpted Obsidian Keycaps */
+.keycap {
+  flex: 1;
+  appearance: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+  background: #07060b;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  cursor: pointer;
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(216, 180, 254, 0.14);
+  overflow: hidden;
+  min-height: 0;
+  transition: transform 0.04s ease, filter 0.06s ease;
+}
+
+.keycap:active,
+.keycap.active-shift {
+  transform: translateY(1.5px);
+  filter: brightness(1.22);
+}
+
+/* Upper main face of keycap */
+.key-face {
+  flex: 1.55;
+  background: linear-gradient(180deg, var(--key-top-hi) 0%, var(--key-top-lo) 100%);
+  border-top: 1px solid rgba(216, 180, 254, 0.16);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 3px 3px 1px 1px;
+  margin: 1px 2px 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8f7fc;
+  font-size: clamp(0.68rem, 2.3vh, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.key-num .key-face {
+  background: linear-gradient(180deg, #342f47 0%, #201c2d 100%);
+  font-size: clamp(0.78rem, 2.6vh, 1.1rem);
+  font-weight: 700;
+}
+
+.key-op .key-face {
+  font-size: clamp(0.88rem, 2.8vh, 1.2rem);
+  color: #e9d5ff;
+}
+
+/* Sloped lower front skirt of keycap (holds Ice-Cyan 'g' legend) */
+.key-skirt {
+  flex: 0.72;
+  min-height: 9px;
+  background: linear-gradient(180deg, #181523 0%, var(--key-skirt) 100%);
+  border-top: 1px solid rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--g-ice);
+  font-size: clamp(0.44rem, 1.38vh, 0.62rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Royal Vivid Purple 'f' Modifier Key */
+.key-f .key-face {
+  background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+  border-top-color: rgba(243, 232, 255, 0.65);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: clamp(0.78rem, 2.5vh, 1.05rem);
+  text-shadow: 0 1px 2px rgba(20, 6, 40, 0.6);
+}
+
+.key-f .key-skirt {
+  background: linear-gradient(180deg, #6b21a8 0%, #4c1d95 100%);
+}
+
+/* Electric Ice-Cyan 'g' Modifier Key */
+.key-g .key-face {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  border-top-color: rgba(224, 242, 254, 0.65);
+  color: #082032;
+  font-weight: 900;
+  font-size: clamp(0.78rem, 2.5vh, 1.05rem);
+}
+
+.key-g .key-skirt {
+  background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
+}
+
+/* Tall Vertical ENTER Key with subtle Royal Purple edge accent */
+.enter-slot .key-face {
+  flex: 4.2;
+  background: linear-gradient(180deg, #372c52 0%, #211a34 100%);
+  border-top-color: rgba(192, 132, 252, 0.35);
+  flex-direction: column;
+  gap: 1px;
+  font-size: clamp(0.56rem, 1.78vh, 0.78rem);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.04;
+  color: #f5f3ff;
+}
+
+.enter-slot .key-skirt {
+  flex: 0.55;
+}
+
+/* Bottom Anodized Platinum-Violet Nameplate Strip */
+.bottom-strip {
+  height: clamp(13px, 3.2vh, 19px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.bottom-rail {
+  flex: 1;
+  height: 5px;
+  background: linear-gradient(90deg, #7c3aed 0%, #9f7aea 50%, #5b21b6 100%);
+  border-radius: 0 0 2px 2px;
+  opacity: 0.85;
+}
+
+.bottom-rail.left-rail {
+  flex: 0.14;
+}
+
+.bottom-brand-text {
+  font-size: clamp(0.5rem, 1.5vh, 0.68rem);
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  color: #d8b4fe;
+  white-space: nowrap;
+  padding-left: 0.34em;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Bonus Executive Modal Overlay (Black & Royal Purple Theme)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 4, 12, 0.85);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 10px;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-sheet {
+  width: min(94vw, 640px);
+  max-height: 90dvh;
+  background: #13101d;
+  border: 1px solid #9333ea;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f3e8ff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .modal-sheet {
+    width: 88dvh;
+    max-height: 90vw;
+    transform: rotate(90deg);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #1d182d;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #e9d5ff;
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.m-tab {
+  background: #0f0c18;
+  border: 1px solid #4c3d75;
+  color: #d8b4fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.m-tab.active {
+  background: #9333ea;
+  border-color: #c084fc;
+  color: #ffffff;
+}
+
+.modal-close {
+  background: #2e2644;
+  border: none;
+  color: #f3e8ff;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 10px 14px 14px 14px;
+  overflow-y: auto;
+  font-size: 0.8rem;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.m-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.m-input {
+  background: #09070f;
+  border: 1px solid #4c3d75;
+  color: #faf5ff;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-family: monospace;
+  font-size: 0.8rem;
+  width: 110px;
+}
+
+.m-btn {
+  background: #9333ea;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-weight: 800;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.m-btn.wa {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.m-table-wrap {
+  max-height: 175px;
+  overflow-y: auto;
+  border: 1px solid #3b2d5e;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+
+.m-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: monospace;
+  font-size: 0.72rem;
+}
+
+.m-table th {
+  position: sticky;
+  top: 0;
+  background: #231c36;
+  color: #d8b4fe;
+  padding: 4px 6px;
+  text-align: right;
+}
+
+.m-table td {
+  padding: 4px 6px;
+  text-align: right;
+  border-bottom: 1px solid rgba(216, 180, 254, 0.08);
+}
+
+.m-table th:first-child,
+.m-table td:first-child {
+  text-align: center;
+}
+
+/* Daily Market Indicators Strip (USD & IPCA) inside Modal */
+.market-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.market-pill {
+  flex: 1;
+  min-width: 165px;
+  background: linear-gradient(180deg, #161124 0%, #0b0913 100%);
+  border: 1px solid #581c87;
+  border-radius: 7px;
+  padding: 5px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.market-pill:hover,
+.market-pill:active {
+  border-color: #c084fc;
+  background: #1f1735;
+}
+
+.market-pill-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.market-pill-title {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #c084fc;
+  letter-spacing: 0.03em;
+}
+
+.market-pill-meta {
+  font-size: 0.58rem;
+  color: #9ca3af;
+}
+
+.market-pill-val {
+  font-family: monospace;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.market-refresh-btn {
+  background: #1d1630;
+  border: 1px solid #581c87;
+  color: #d8b4fe;
+  border-radius: 7px;
+  width: 34px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.market-refresh-btn:active {
+  transform: scale(0.93);
+}
+
+/* Piece Margin Live Box inside History Tab */
+.margin-card {
+  background: linear-gradient(180deg, #1b142c 0%, #110d1c 100%);
+  border: 1px solid #7e22ce;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.margin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #e9d5ff;
+  margin-bottom: 6px;
+}
+
+.margin-formula-hint {
+  font-family: monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #a78bfa;
+}
+
+.margin-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.margin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.margin-field label {
+  font-size: 0.63rem;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+
+.margin-input {
+  background: #08060d;
+  border: 1px solid #581c87;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-family: monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  width: 105px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.margin-input:focus {
+  outline: none;
+  border-color: #c084fc;
+  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.25);
+}
+
+.margin-result-box {
+  flex: 1;
+  min-width: 145px;
+  background: #09070f;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 6px;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.margin-res-main {
+  font-family: monospace;
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #4ade80;
+  line-height: 1.15;
+}
+
+.margin-res-main.neg {
+  color: #fb7185;
+}
+
+.margin-res-sub {
+  font-family: monospace;
+  font-size: 0.66rem;
+  color: #c4b5fd;
+}
+
+/* History Tape Items */
+.hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  padding-right: 2px;
+}
+
+.hist-item {
+  background: #0b0912;
+  border: 1px solid #352954;
+  border-radius: 7px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.hist-item:hover,
+.hist-item:active {
+  background: #1a142b;
+  border-color: #a855f7;
+}
+
+.hist-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hist-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.65rem;
+  color: #a78bfa;
+}
+
+.hist-tag {
+  background: rgba(147, 51, 234, 0.28);
+  color: #e9d5ff;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+}
+
+.hist-expr {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #d8b4fe;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hist-res {
+  font-family: monospace;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+}

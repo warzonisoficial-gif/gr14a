@@ -1,0 +1,4003 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a10" />
+  <meta name="description" content="GR14A — Calculadora Financeira Profissional RPN & Algébrica" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GR14A" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <title>GR14A - Graminho</title>
+  <style>
+:root {
+  --case-dark: #0b0a10;
+  --case-edge: #262235;
+
+  /* Brushed Smoked Black-Violet Titanium Upper Plate */
+  --metal-top: #252036;
+  --metal-mid: #1b1728;
+  --metal-bot: #13101d;
+
+  /* Anodized Royal Amethyst Purple Trim */
+  --purple-light: #c084fc;
+  --purple-mid: #9333ea;
+  --purple-dark: #581c87;
+
+  /* Smoked Platinum-Lavender Crystal LCD */
+  --lcd-bg-top: #b8b3cb;
+  --lcd-bg-mid: #cac5dc;
+  --lcd-bg-bot: #bcb7cf;
+  --lcd-ink: #120e1e;
+  --lcd-ghost: rgba(18, 14, 30, 0.065);
+
+  /* Matte Carbon Keyboard Deck & Sculpted Obsidian Keys */
+  --deck-bg: #0d0b13;
+  --chrome-trim: #6d5cae;
+  --f-purple: #c084fc;
+  --g-ice: #38bdf8;
+  --key-top-hi: #2d293c;
+  --key-top-lo: #1b1826;
+  --key-skirt: #12101a;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #07060b;
+  font-family: "Arial Narrow", "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Outer Calculator Body — Anodized Black Obsidian */
+.calc-chassis {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 980px;
+  max-height: 580px;
+  background: linear-gradient(180deg, #1d1a29 0%, #0d0b13 50%, #08070c 100%);
+  padding: 6px 10px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  box-shadow:
+    inset 0 1px 1px rgba(216, 180, 254, 0.16),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.9),
+    0 22px 55px rgba(0, 0, 0, 0.92);
+  position: relative;
+}
+
+/* Portrait phone browser fallback: keep authentic horizontal aspect ratio */
+@media (orientation: portrait) and (max-width: 600px) {
+  .calc-chassis {
+    width: 100dvh;
+    height: 100vw;
+    max-width: none;
+    max-height: none;
+    transform: rotate(90deg);
+    transform-origin: center center;
+    border-radius: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .calc-chassis {
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    padding: 4px max(8px, env(safe-area-inset-right)) 3px max(8px, env(safe-area-inset-left));
+  }
+}
+
+/* ==========================================================================
+   Upper Brushed Black-Violet Titanium Plate + Amethyst LCD + GR 14A Emblem
+   ========================================================================== */
+.upper-plate {
+  height: 25%;
+  min-height: 68px;
+  max-height: 122px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.028) 0px,
+      rgba(255, 255, 255, 0.028) 1px,
+      rgba(0, 0, 0, 0.04) 1px,
+      rgba(0, 0, 0, 0.04) 2px
+    ),
+    linear-gradient(135deg, #2a233d 0%, var(--metal-mid) 48%, #120f1c 100%);
+  border-radius: 4px 4px 2px 2px;
+  border: 1px solid #4c3d75;
+  box-shadow:
+    inset 0 1px 0 rgba(216, 180, 254, 0.25),
+    0 2px 6px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Minimal History Icon Button on Left of Upper Plate */
+.hist-icon-only-btn {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: #c084fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-left: 4%;
+  cursor: pointer;
+  opacity: 0.88;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+  flex-shrink: 0;
+  transition: transform 0.08s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.hist-icon-only-btn:hover,
+.hist-icon-only-btn:active {
+  transform: scale(0.92);
+  color: #e9d5ff;
+  opacity: 1;
+}
+
+/* Royal Amethyst Metallic Beveled LCD Bezel */
+.lcd-gold-bezel {
+  flex: 1;
+  max-width: 68%;
+  height: 86%;
+  background: linear-gradient(180deg, #5b21b6 0%, #c084fc 46%, #7e22ce 100%);
+  border-radius: 5px;
+  padding: 3px 9px;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.65),
+    0 0 12px rgba(147, 51, 234, 0.28),
+    0 1px 0 rgba(233, 213, 255, 0.35);
+  display: flex;
+  align-items: stretch;
+}
+
+.lcd-glass {
+  flex: 1;
+  background: linear-gradient(180deg, var(--lcd-bg-top) 0%, var(--lcd-bg-mid) 38%, var(--lcd-bg-bot) 100%);
+  border: 2px solid #241d35;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 3px 7px rgba(18, 12, 34, 0.42),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 8px 2px 8px;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+}
+
+.lcd-digits-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  width: 100%;
+}
+
+.lcd-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 46px;
+  display: block;
+}
+
+.lcd-annunciators {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.46rem, 1.35vh, 0.62rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.lcd-ann {
+  color: rgba(18, 14, 30, 0.085);
+  transition: color 0.06s linear;
+}
+
+.lcd-ann.on {
+  color: var(--lcd-ink);
+}
+
+/* Top-Right Royal Purple & Obsidian GR 14A Emblem Badge */
+.gr-badge {
+  width: clamp(50px, 8vw, 68px);
+  height: clamp(48px, 88%, 65px);
+  padding: 0;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.75));
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gr-badge:active {
+  transform: scale(0.96);
+}
+
+.gr-badge-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   Lower Recessed Velvet-Black Keyboard Deck (10 Columns x 4 Rows)
+   ========================================================================== */
+.deck-frame {
+  flex: 1;
+  margin-top: 4px;
+  border: 1.5px solid var(--chrome-trim);
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  background: var(--deck-bg);
+  padding: 3px 6px 2px 6px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.92);
+}
+
+.keypad-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: 0.96fr 1.09fr 1.09fr 0.86fr;
+  column-gap: clamp(3px, 0.75vw, 8px);
+  row-gap: 3px;
+  min-height: 0;
+}
+
+.key-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+
+.key-slot.enter-slot {
+  grid-column: 6;
+  grid-row: 3 / span 2;
+}
+
+/* Group Bracket Headers above Row 2 & Row 3 */
+.group-bracket {
+  position: absolute;
+  top: 0px;
+  height: 8px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.group-bracket::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 3.5px;
+  height: 4px;
+  border-top: 1px solid var(--f-purple);
+  border-left: 1px solid var(--f-purple);
+  border-right: 1px solid var(--f-purple);
+}
+
+.group-bracket span {
+  position: relative;
+  background: var(--deck-bg);
+  padding: 0 3px;
+  font-size: clamp(0.37rem, 1.02vh, 0.48rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--f-purple);
+  line-height: 1;
+}
+
+/* Orchid-Purple Bezel 'f' Legend above the keycap */
+.f-legend {
+  height: clamp(10px, 2.5vh, 14px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: clamp(0.45rem, 1.35vh, 0.62rem);
+  font-weight: 800;
+  color: var(--f-purple);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  padding-bottom: 1px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.f-legend.row-tall {
+  height: clamp(17px, 4.5vh, 23px);
+}
+
+.f-legend.row-none {
+  height: 2px;
+}
+
+/* 3D Sculpted Obsidian Keycaps */
+.keycap {
+  flex: 1;
+  appearance: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+  background: #07060b;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  cursor: pointer;
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(216, 180, 254, 0.14);
+  overflow: hidden;
+  min-height: 0;
+  transition: transform 0.04s ease, filter 0.06s ease;
+}
+
+.keycap:active,
+.keycap.active-shift {
+  transform: translateY(1.5px);
+  filter: brightness(1.22);
+}
+
+/* Upper main face of keycap */
+.key-face {
+  flex: 1.55;
+  background: linear-gradient(180deg, var(--key-top-hi) 0%, var(--key-top-lo) 100%);
+  border-top: 1px solid rgba(216, 180, 254, 0.16);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 3px 3px 1px 1px;
+  margin: 1px 2px 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8f7fc;
+  font-size: clamp(0.68rem, 2.3vh, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.key-num .key-face {
+  background: linear-gradient(180deg, #342f47 0%, #201c2d 100%);
+  font-size: clamp(0.78rem, 2.6vh, 1.1rem);
+  font-weight: 700;
+}
+
+.key-op .key-face {
+  font-size: clamp(0.88rem, 2.8vh, 1.2rem);
+  color: #e9d5ff;
+}
+
+/* Sloped lower front skirt of keycap (holds Ice-Cyan 'g' legend) */
+.key-skirt {
+  flex: 0.72;
+  min-height: 9px;
+  background: linear-gradient(180deg, #181523 0%, var(--key-skirt) 100%);
+  border-top: 1px solid rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--g-ice);
+  font-size: clamp(0.44rem, 1.38vh, 0.62rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Royal Vivid Purple 'f' Modifier Key */
+.key-f .key-face {
+  background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+  border-top-color: rgba(243, 232, 255, 0.65);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: clamp(0.78rem, 2.5vh, 1.05rem);
+  text-shadow: 0 1px 2px rgba(20, 6, 40, 0.6);
+}
+
+.key-f .key-skirt {
+  background: linear-gradient(180deg, #6b21a8 0%, #4c1d95 100%);
+}
+
+/* Electric Ice-Cyan 'g' Modifier Key */
+.key-g .key-face {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  border-top-color: rgba(224, 242, 254, 0.65);
+  color: #082032;
+  font-weight: 900;
+  font-size: clamp(0.78rem, 2.5vh, 1.05rem);
+}
+
+.key-g .key-skirt {
+  background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
+}
+
+/* Tall Vertical ENTER Key with subtle Royal Purple edge accent */
+.enter-slot .key-face {
+  flex: 4.2;
+  background: linear-gradient(180deg, #372c52 0%, #211a34 100%);
+  border-top-color: rgba(192, 132, 252, 0.35);
+  flex-direction: column;
+  gap: 1px;
+  font-size: clamp(0.56rem, 1.78vh, 0.78rem);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.04;
+  color: #f5f3ff;
+}
+
+.enter-slot .key-skirt {
+  flex: 0.55;
+}
+
+/* Bottom Anodized Platinum-Violet Nameplate Strip */
+.bottom-strip {
+  height: clamp(13px, 3.2vh, 19px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.bottom-rail {
+  flex: 1;
+  height: 5px;
+  background: linear-gradient(90deg, #7c3aed 0%, #9f7aea 50%, #5b21b6 100%);
+  border-radius: 0 0 2px 2px;
+  opacity: 0.85;
+}
+
+.bottom-rail.left-rail {
+  flex: 0.14;
+}
+
+.bottom-brand-text {
+  font-size: clamp(0.5rem, 1.5vh, 0.68rem);
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  color: #d8b4fe;
+  white-space: nowrap;
+  padding-left: 0.34em;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Bonus Executive Modal Overlay (Black & Royal Purple Theme)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 4, 12, 0.85);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 10px;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-sheet {
+  width: min(94vw, 640px);
+  max-height: 90dvh;
+  background: #13101d;
+  border: 1px solid #9333ea;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f3e8ff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .modal-sheet {
+    width: 88dvh;
+    max-height: 90vw;
+    transform: rotate(90deg);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #1d182d;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #e9d5ff;
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.m-tab {
+  background: #0f0c18;
+  border: 1px solid #4c3d75;
+  color: #d8b4fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.m-tab.active {
+  background: #9333ea;
+  border-color: #c084fc;
+  color: #ffffff;
+}
+
+.modal-close {
+  background: #2e2644;
+  border: none;
+  color: #f3e8ff;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 10px 14px 14px 14px;
+  overflow-y: auto;
+  font-size: 0.8rem;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.m-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.m-input {
+  background: #09070f;
+  border: 1px solid #4c3d75;
+  color: #faf5ff;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-family: monospace;
+  font-size: 0.8rem;
+  width: 110px;
+}
+
+.m-btn {
+  background: #9333ea;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-weight: 800;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.m-btn.wa {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.m-table-wrap {
+  max-height: 175px;
+  overflow-y: auto;
+  border: 1px solid #3b2d5e;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+
+.m-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: monospace;
+  font-size: 0.72rem;
+}
+
+.m-table th {
+  position: sticky;
+  top: 0;
+  background: #231c36;
+  color: #d8b4fe;
+  padding: 4px 6px;
+  text-align: right;
+}
+
+.m-table td {
+  padding: 4px 6px;
+  text-align: right;
+  border-bottom: 1px solid rgba(216, 180, 254, 0.08);
+}
+
+.m-table th:first-child,
+.m-table td:first-child {
+  text-align: center;
+}
+
+/* Daily Market Indicators Strip (USD & IPCA) inside Modal */
+.market-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.market-pill {
+  flex: 1;
+  min-width: 165px;
+  background: linear-gradient(180deg, #161124 0%, #0b0913 100%);
+  border: 1px solid #581c87;
+  border-radius: 7px;
+  padding: 5px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.market-pill:hover,
+.market-pill:active {
+  border-color: #c084fc;
+  background: #1f1735;
+}
+
+.market-pill-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.market-pill-title {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #c084fc;
+  letter-spacing: 0.03em;
+}
+
+.market-pill-meta {
+  font-size: 0.58rem;
+  color: #9ca3af;
+}
+
+.market-pill-val {
+  font-family: monospace;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.market-refresh-btn {
+  background: #1d1630;
+  border: 1px solid #581c87;
+  color: #d8b4fe;
+  border-radius: 7px;
+  width: 34px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.market-refresh-btn:active {
+  transform: scale(0.93);
+}
+
+/* Piece Margin Live Box inside History Tab */
+.margin-card {
+  background: linear-gradient(180deg, #1b142c 0%, #110d1c 100%);
+  border: 1px solid #7e22ce;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.margin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #e9d5ff;
+  margin-bottom: 6px;
+}
+
+.margin-formula-hint {
+  font-family: monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #a78bfa;
+}
+
+.margin-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.margin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.margin-field label {
+  font-size: 0.63rem;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+
+.margin-input {
+  background: #08060d;
+  border: 1px solid #581c87;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-family: monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  width: 105px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.margin-input:focus {
+  outline: none;
+  border-color: #c084fc;
+  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.25);
+}
+
+.margin-result-box {
+  flex: 1;
+  min-width: 145px;
+  background: #09070f;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 6px;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.margin-res-main {
+  font-family: monospace;
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #4ade80;
+  line-height: 1.15;
+}
+
+.margin-res-main.neg {
+  color: #fb7185;
+}
+
+.margin-res-sub {
+  font-family: monospace;
+  font-size: 0.66rem;
+  color: #c4b5fd;
+}
+
+/* History Tape Items */
+.hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  padding-right: 2px;
+}
+
+.hist-item {
+  background: #0b0912;
+  border: 1px solid #352954;
+  border-radius: 7px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.hist-item:hover,
+.hist-item:active {
+  background: #1a142b;
+  border-color: #a855f7;
+}
+
+.hist-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hist-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.65rem;
+  color: #a78bfa;
+}
+
+.hist-tag {
+  background: rgba(147, 51, 234, 0.28);
+  color: #e9d5ff;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+}
+
+.hist-expr {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #d8b4fe;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hist-res {
+  font-family: monospace;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+  </style>
+</head>
+<body>
+  <main class="calc-chassis" aria-label="Calculadora Financeira GR14A">
+    <!-- Upper Brushed Champagne-Silver Faceplate -->
+    <header class="upper-plate">
+      <!-- Minimal Clean History Icon Button -->
+      <button id="histPlateBtn" class="hist-icon-only-btn" type="button" aria-label="Histórico" title="Histórico">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3.2 2" />
+        </svg>
+      </button>
+
+      <div class="lcd-gold-bezel">
+        <div id="lcdGlass" class="lcd-glass" title="Toque para copiar o valor do visor">
+          <div id="lcdDigitsArea" class="lcd-digits-area"></div>
+          <div class="lcd-annunciators">
+            <span id="annAlg" class="lcd-ann">ALG</span>
+            <span id="annF" class="lcd-ann">f</span>
+            <span id="annG" class="lcd-ann">g</span>
+            <span id="annBegin" class="lcd-ann">BEGIN</span>
+            <span id="annDmy" class="lcd-ann">D.MY</span>
+            <span id="annC" class="lcd-ann">C</span>
+            <span id="annPrefix" class="lcd-ann">STO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Original GR 14A Classic Geometric Emblem (tapping opens Price/SAC & WhatsApp Menu) -->
+      <div id="grBadgeBtn" class="gr-badge" role="button" tabindex="0" title="Abrir Tabela Price/SAC e Ferramentas GR14A">
+        <svg class="gr-badge-svg" viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg" aria-label="GR 14A">
+          <defs>
+            <linearGradient id="grMetalPurple" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d8b4fe" />
+              <stop offset="48%" stop-color="#b47cff" />
+              <stop offset="100%" stop-color="#9333ea" />
+            </linearGradient>
+          </defs>
+          <!-- Outer recessed black frame -->
+          <rect x="0" y="0" width="120" height="116" rx="9" fill="#09070f" stroke="#581c87" stroke-width="2" />
+
+          <!-- Upper metallic block -->
+          <rect x="7" y="7" width="106" height="63" rx="9" fill="url(#grMetalPurple)" />
+
+          <!-- Large center black circle touching top/bottom margins -->
+          <circle cx="60" cy="38.5" r="31" fill="#09070f" />
+
+          <!-- Large bold slanted geometric GR inside circle -->
+          <g transform="translate(60, 38.5) skewX(-17)">
+            <!-- Bold Geometric G -->
+            <path
+              d="M -2.5,-11 L -2.5,-15 Q -2.5,-19.2 -6.8,-19.2 L -12.5,-19.2 Q -16.8,-19.2 -16.8,-15 L -16.8,15 Q -16.8,19.2 -12.5,19.2 L -6.8,19.2 Q -2.5,19.2 -2.5,15 L -2.5,1.5 L -10.2,1.5"
+              fill="none"
+              stroke="url(#grMetalPurple)"
+              stroke-width="6.4"
+              stroke-linecap="butt"
+              stroke-linejoin="round"
+            />
+            <!-- Bold Geometric R -->
+            <path
+              d="M 4,22 L 4,-19.2 L 13.2,-19.2 Q 17.5,-19.2 17.5,-14.8 L 17.5,-4.2 Q 17.5,0.2 13.2,0.2 L 4,0.2 M 11.2,0.2 Q 16.8,0.2 16.8,5.8 L 16.8,22"
+              fill="none"
+              stroke="url(#grMetalPurple)"
+              stroke-width="6.4"
+              stroke-linecap="butt"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <!-- Lower metallic pill with blocky industrial 14A cutout -->
+          <rect x="7" y="75" width="106" height="34" rx="8" fill="url(#grMetalPurple)" />
+          <g fill="#09070f" fill-rule="evenodd">
+            <!-- Blocky '1' with classic angled flag -->
+            <path d="M 23.5,79.5 L 32.5,79.5 L 32.5,104.5 L 23.5,104.5 L 23.5,87.8 L 16.8,92.5 L 13.2,86.8 Z" />
+            <!-- Wide Microgramma '4' -->
+            <path d="M 55.5,79.5 L 64.5,79.5 L 64.5,93.5 L 69.8,93.5 L 69.8,99.2 L 64.5,99.2 L 64.5,104.5 L 56.2,104.5 L 56.2,99.2 L 38.2,99.2 L 38.2,93.0 Z M 56.2,85.2 L 45.8,93.5 L 56.2,93.5 Z" />
+            <!-- Wide Microgramma 'A' -->
+            <path d="M 84.5,79.5 L 95.8,79.5 L 106.8,104.5 L 97.6,104.5 L 95.3,99.0 L 85.0,99.0 L 82.7,104.5 L 73.5,104.5 Z M 90.15,85.0 L 86.8,93.5 L 93.5,93.5 Z" />
+          </g>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Lower Recessed Matte-Black Keyboard Deck -->
+    <section class="deck-frame">
+      <div id="keypadGrid" class="keypad-grid">
+        <!-- ROW 1 -->
+        <div class="key-slot">
+          <div class="f-legend">AMORT</div>
+          <button class="keycap" type="button" data-k="N">
+            <span class="key-face">n</span>
+            <span class="key-skirt">12×</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend">INT</div>
+          <button class="keycap" type="button" data-k="I">
+            <span class="key-face">i</span>
+            <span class="key-skirt">12÷</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend">NPV</div>
+          <button class="keycap" type="button" data-k="PV">
+            <span class="key-face">PV</span>
+            <span class="key-skirt">CFo</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend">RND</div>
+          <button class="keycap" type="button" data-k="PMT">
+            <span class="key-face">PMT</span>
+            <span class="key-skirt">CFj</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend">IRR</div>
+          <button class="keycap" type="button" data-k="FV">
+            <span class="key-face">FV</span>
+            <span class="key-skirt">Nj</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap" type="button" data-k="CHS">
+            <span class="key-face">CHS</span>
+            <span class="key-skirt">DATE</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap key-num" type="button" data-k="D7">
+            <span class="key-face">7</span>
+            <span class="key-skirt">BEG</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap key-num" type="button" data-k="D8">
+            <span class="key-face">8</span>
+            <span class="key-skirt">END</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap key-num" type="button" data-k="D9">
+            <span class="key-face">9</span>
+            <span class="key-skirt">MEM</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend"></div>
+          <button class="keycap key-op" type="button" data-k="DIV">
+            <span class="key-face">÷</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+
+        <!-- ROW 2 -->
+        <div class="key-slot" id="slotBondStart">
+          <div class="group-bracket" style="left:0; width: calc(200% + clamp(3px, 0.75vw, 8px));"><span>BOND</span></div>
+          <div class="f-legend row-tall">PRICE</div>
+          <button class="keycap" type="button" data-k="POW">
+            <span class="key-face">yˣ</span>
+            <span class="key-skirt">√x</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">YTM</div>
+          <button class="keycap" type="button" data-k="INV">
+            <span class="key-face">1/x</span>
+            <span class="key-skirt">eˣ</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="group-bracket" style="left:0; width: calc(300% + 2 * clamp(3px, 0.75vw, 8px));"><span>DEPRECIATION</span></div>
+          <div class="f-legend row-tall">SL</div>
+          <button class="keycap" type="button" data-k="PCT_TOTAL">
+            <span class="key-face">%T</span>
+            <span class="key-skirt">LN</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">SOYD</div>
+          <button class="keycap" type="button" data-k="DELTA_PCT">
+            <span class="key-face">Δ%</span>
+            <span class="key-skirt">FRAC</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">DB</div>
+          <button class="keycap" type="button" data-k="PCT">
+            <span class="key-face">%</span>
+            <span class="key-skirt">INTG</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap" type="button" data-k="EEX">
+            <span class="key-face">EEX</span>
+            <span class="key-skirt">ΔDYS</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D4">
+            <span class="key-face">4</span>
+            <span class="key-skirt">D.MY</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D5">
+            <span class="key-face">5</span>
+            <span class="key-skirt">M.DY</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D6">
+            <span class="key-face">6</span>
+            <span class="key-skirt">x̄w</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-op" type="button" data-k="MUL">
+            <span class="key-face">×</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+
+        <!-- ROW 3 -->
+        <div class="key-slot">
+          <div class="f-legend row-tall">P/R</div>
+          <button class="keycap" type="button" data-k="RS" title="Alternar RPN / ALG">
+            <span class="key-face">R/S</span>
+            <span class="key-skirt">PSE</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="group-bracket" style="left:0; width: calc(500% + 4 * clamp(3px, 0.75vw, 8px));"><span>CLEAR</span></div>
+          <div class="f-legend row-tall">Σ</div>
+          <button class="keycap" type="button" data-k="SST">
+            <span class="key-face">SST</span>
+            <span class="key-skirt">BST</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">PRGM</div>
+          <button class="keycap" type="button" data-k="ROLL">
+            <span class="key-face">R↓</span>
+            <span class="key-skirt">GTO</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">FIN</div>
+          <button class="keycap" type="button" data-k="SWAP">
+            <span class="key-face">x⇄y</span>
+            <span class="key-skirt">x≤y</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall">REG</div>
+          <button class="keycap" type="button" data-k="CLX">
+            <span class="key-face">CLx</span>
+            <span class="key-skirt">x=0</span>
+          </button>
+        </div>
+
+        <!-- Tall Vertical ENTER Key spanning Row 3 & Row 4 in Column 6 -->
+        <div class="key-slot enter-slot">
+          <div class="f-legend row-tall">PREFIX</div>
+          <button class="keycap" type="button" data-k="ENTER">
+            <span class="key-face">
+              <span>E</span><span>N</span><span>T</span><span>E</span><span>R</span>
+            </span>
+            <span class="key-skirt">LSTx</span>
+          </button>
+        </div>
+
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D1">
+            <span class="key-face">1</span>
+            <span class="key-skirt">x̂,r</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D2">
+            <span class="key-face">2</span>
+            <span class="key-skirt">ŷ,r</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-num" type="button" data-k="D3">
+            <span class="key-face">3</span>
+            <span class="key-skirt">n!</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-tall"></div>
+          <button class="keycap key-op" type="button" data-k="SUB">
+            <span class="key-face">−</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+
+        <!-- ROW 4 (Columns 1..5 and 7..10; Column 6 is ENTER) -->
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap" type="button" data-k="ON">
+            <span class="key-face">ON</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button id="btnF" class="keycap key-f" type="button" data-k="F">
+            <span class="key-face">f</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button id="btnG" class="keycap key-g" type="button" data-k="G">
+            <span class="key-face">g</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap" type="button" data-k="STO">
+            <span class="key-face">STO</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap" type="button" data-k="RCL">
+            <span class="key-face">RCL</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap key-num" type="button" data-k="D0">
+            <span class="key-face">0</span>
+            <span class="key-skirt">x̄</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap key-num" type="button" data-k="DOT">
+            <span class="key-face">•</span>
+            <span class="key-skirt">s</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap" type="button" data-k="SIGMA_PLUS">
+            <span class="key-face">Σ+</span>
+            <span class="key-skirt">Σ−</span>
+          </button>
+        </div>
+        <div class="key-slot">
+          <div class="f-legend row-none"></div>
+          <button class="keycap key-op" type="button" data-k="ADD">
+            <span class="key-face">+</span>
+            <span class="key-skirt"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Engraved Nameplate -->
+    <footer class="bottom-strip">
+      <div class="bottom-rail left-rail"></div>
+      <div id="bottomBrandBtn" class="bottom-brand-text" title="Ferramentas GR14A - Graminho">GR14A - GRAMINHO</div>
+      <div class="bottom-rail"></div>
+    </footer>
+  </main>
+
+  <!-- Bonus Executive Tools Modal (Price / SAC / Cash Flow / WhatsApp) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">GR14A</h3>
+        <div class="modal-tabs">
+          <button class="m-tab active" data-tab="HIST" type="button">Histórico</button>
+          <button class="m-tab" data-tab="AMORT" type="button">Price/SAC</button>
+          <button class="m-tab" data-tab="CF" type="button">Fluxo</button>
+          <button class="m-tab" data-tab="INFO" type="button">Modos</button>
+        </div>
+        <button id="modalCloseBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+/**
+ * GR14A — Precision Financial Calculator Engine
+ * Complete RPN (X, Y, Z, T + LASTx) & Algebraic modes with full f / g keysets:
+ * - TVM: n, i, PV, PMT, FV, 12x, 12÷, BEG/END, compound C mode
+ * - Cash Flow: CFo, CFj, Nj, NPV (VPL), IRR (TIR)
+ * - Amortization & Simple Interest: AMORT, INT, plus full Price/SAC table
+ * - Percentages: %, Δ%, %T
+ * - Dates (D.MY / M.DY): ΔDYS (actual & 30/360 days), DATE (future/past date + day of week)
+ * - Depreciation: SL, SOYD, DB
+ * - Statistics: Σ+, Σ-, x̄, s, x̄w, ŷ,r, x̂,r
+ * - Math & Stack: EEX, CHS, yˣ, 1/x, √x, eˣ, LN, n!, FRAC, INTG, RND, R↓, x⇄y, CLx, LSTx
+ * - Storage: STO / RCL (0–9, .0–.9, +, -, ×, ÷, and TVM registers)
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.GR14AEngine = factory();
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const STORAGE_KEY = "gr14a_classic_state_v2";
+
+  function isFiniteNum(v) {
+    return typeof v === "number" && Number.isFinite(v);
+  }
+
+  function cleanZero(v) {
+    return Math.abs(v) < 1e-13 ? 0 : v;
+  }
+
+  class CalculatorEngine {
+    constructor() {
+      this.resetAll();
+    }
+
+    resetAll() {
+      this.mode = "RPN"; // 'RPN' | 'ALG'
+      this.X = 0;
+      this.Y = 0;
+      this.Z = 0;
+      this.T = 0;
+      this.lastX = 0;
+      this.stackLift = false;
+
+      // Entry state
+      this.entryBuffer = null; // mantissa string while typing
+      this.expBuffer = null; // exponent string when EEX active (e.g. "06" or "-03")
+      this.decimals = 2; // 0..9
+      this.sciDisplay = false; // f + '.' scientific mode
+      this.commaDecimal = true; // true = pt-BR (25,00), false = US (25.00)
+      this.beginMode = false; // BEG vs END
+      this.dmyMode = true; // true = D.MY (Brazilian default), false = M.DY
+      this.compoundOdd = true; // 'C' indicator
+
+      // Modifiers: 'f' | 'g' | null
+      this.shift = null;
+      // Pending multi-key prefix: 'STO', 'RCL', 'STO.', 'RCL.', 'STO+', 'STO-', 'STO*', 'STO/', 'GTO'
+      this.pendingPrefix = null;
+
+      // Algebraic helper state (optional mode)
+      this.algLeft = null;
+      this.algOp = null;
+      this.algWaitingRight = false;
+
+      // TVM registers
+      this.tvm = { n: 0, i: 0, PV: 0, PMT: 0, FV: 0 };
+      this.tvmJustUsed = false;
+      this.amortizedPeriods = 0;
+
+      // Cash Flows
+      this.cf0 = 0;
+      this.cfHasInit = false;
+      this.flows = []; // [{ amount, count }]
+      this.cfStepIndex = 0;
+
+      // 20 Storage Registers (0..9 and .0...9 -> indices 0..19)
+      // Statistical registers map to R1..R6 (indices 1..6):
+      // R1 = n, R2 = Σx, R3 = Σx², R4 = Σy, R5 = Σy², R6 = Σxy
+      this.mem = new Array(20).fill(0);
+      if (!Array.isArray(this.history)) {
+        this.history = [];
+      }
+
+      this.error = null;
+    }
+
+    addHistory(expr, val, tag = "") {
+      if (!isFiniteNum(val)) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      this.history.unshift({
+        time: `${hh}:${mm}`,
+        tag,
+        expr,
+        value: cleanZero(val),
+        formatted: this.formatNumber(val),
+      });
+      if (this.history.length > 10) {
+        this.history.length = 10;
+      }
+    }
+
+    clearHistory() {
+      this.history = [];
+      this.saveToLocalStorage();
+    }
+
+    clearFinancial() {
+      this.tvm = { n: 0, i: 0, PV: 0, PMT: 0, FV: 0 };
+      this.tvmJustUsed = false;
+      this.amortizedPeriods = 0;
+      this.error = null;
+      this.clearPrefixes();
+    }
+
+    clearStatistics() {
+      for (let idx = 1; idx <= 6; idx++) this.mem[idx] = 0;
+      this.X = 0;
+      this.Y = 0;
+      this.Z = 0;
+      this.T = 0;
+      this.entryBuffer = null;
+      this.expBuffer = null;
+      this.stackLift = false;
+      this.error = null;
+      this.clearPrefixes();
+    }
+
+    clearAllRegisters() {
+      this.tvm = { n: 0, i: 0, PV: 0, PMT: 0, FV: 0 };
+      this.tvmJustUsed = false;
+      this.amortizedPeriods = 0;
+      this.cf0 = 0;
+      this.cfHasInit = false;
+      this.flows = [];
+      this.cfStepIndex = 0;
+      this.mem = new Array(20).fill(0);
+      this.X = 0;
+      this.Y = 0;
+      this.Z = 0;
+      this.T = 0;
+      this.lastX = 0;
+      this.entryBuffer = null;
+      this.expBuffer = null;
+      this.stackLift = false;
+      this.algLeft = null;
+      this.algOp = null;
+      this.algWaitingRight = false;
+      this.error = null;
+      this.clearPrefixes();
+    }
+
+    clearPrefixes() {
+      this.shift = null;
+      this.pendingPrefix = null;
+    }
+
+    serialize() {
+      return JSON.stringify({
+        mode: this.mode,
+        X: this.X,
+        Y: this.Y,
+        Z: this.Z,
+        T: this.T,
+        lastX: this.lastX,
+        stackLift: this.stackLift,
+        decimals: this.decimals,
+        sciDisplay: this.sciDisplay,
+        commaDecimal: this.commaDecimal,
+        beginMode: this.beginMode,
+        dmyMode: this.dmyMode,
+        compoundOdd: this.compoundOdd,
+        tvm: this.tvm,
+        amortizedPeriods: this.amortizedPeriods,
+        cf0: this.cf0,
+        cfHasInit: this.cfHasInit,
+        flows: this.flows,
+        mem: this.mem,
+        history: this.history,
+      });
+    }
+
+    restore(jsonStr) {
+      try {
+        if (!jsonStr) return false;
+        const d = JSON.parse(jsonStr);
+        if (!d || typeof d !== "object") return false;
+        this.mode = d.mode === "ALG" ? "ALG" : "RPN";
+        this.X = isFiniteNum(d.X) ? d.X : 0;
+        this.Y = isFiniteNum(d.Y) ? d.Y : 0;
+        this.Z = isFiniteNum(d.Z) ? d.Z : 0;
+        this.T = isFiniteNum(d.T) ? d.T : 0;
+        this.lastX = isFiniteNum(d.lastX) ? d.lastX : 0;
+        this.stackLift = Boolean(d.stackLift);
+        this.decimals =
+          Number.isInteger(d.decimals) && d.decimals >= 0 && d.decimals <= 9
+            ? d.decimals
+            : 2;
+        this.sciDisplay = Boolean(d.sciDisplay);
+        this.commaDecimal = d.commaDecimal !== undefined ? Boolean(d.commaDecimal) : true;
+        this.beginMode = Boolean(d.beginMode);
+        this.dmyMode = d.dmyMode !== undefined ? Boolean(d.dmyMode) : true;
+        this.compoundOdd = d.compoundOdd !== undefined ? Boolean(d.compoundOdd) : true;
+        if (d.tvm && typeof d.tvm === "object") {
+          for (const k of ["n", "i", "PV", "PMT", "FV"]) {
+            this.tvm[k] = isFiniteNum(d.tvm[k]) ? d.tvm[k] : 0;
+          }
+        }
+        this.amortizedPeriods = Number.isInteger(d.amortizedPeriods) ? d.amortizedPeriods : 0;
+        this.cf0 = isFiniteNum(d.cf0) ? d.cf0 : 0;
+        this.cfHasInit = Boolean(d.cfHasInit);
+        if (Array.isArray(d.flows)) {
+          this.flows = d.flows
+            .filter((f) => f && isFiniteNum(f.amount))
+            .map((f) => ({ amount: f.amount, count: Math.max(1, Math.round(f.count || 1)) }));
+        }
+        if (Array.isArray(d.mem) && d.mem.length === 20) {
+          this.mem = d.mem.map((v) => (isFiniteNum(v) ? v : 0));
+        }
+        if (Array.isArray(d.history)) {
+          this.history = d.history
+            .filter((h) => h && typeof h.expr === "string" && isFiniteNum(h.value))
+            .slice(0, 10);
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    saveToLocalStorage() {
+      try {
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem(STORAGE_KEY, this.serialize());
+        }
+      } catch (_) {}
+    }
+
+    loadFromLocalStorage() {
+      try {
+        if (typeof localStorage !== "undefined") {
+          return this.restore(localStorage.getItem(STORAGE_KEY));
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    // =========================================================================
+    // Classic LCD Formatting
+    // =========================================================================
+    get seps() {
+      return this.commaDecimal
+        ? { dec: ",", grp: "." }
+        : { dec: ".", grp: "," };
+    }
+
+    formatNumber(val, customDecimals) {
+      if (!isFiniteNum(val)) return "Error 0";
+      const { dec, grp } = this.seps;
+      const places = customDecimals !== undefined ? customDecimals : this.decimals;
+      const v = cleanZero(val);
+      const abs = Math.abs(v);
+
+      if (
+        this.sciDisplay ||
+        abs >= 1e10 ||
+        (abs > 0 && abs < Math.pow(10, -Math.max(places, 6)) && abs < 1e-6)
+      ) {
+        const expStr = v.toExponential(Math.min(places, 6));
+        const [mant, expPart] = expStr.split("e");
+        const expNum = parseInt(expPart, 10);
+        const expSign = expNum < 0 ? "-" : " ";
+        const expDigits = String(Math.abs(expNum)).padStart(2, "0");
+        return `${mant.replace(".", dec)} ${expSign}${expDigits}`;
+      }
+
+      const fixed = abs.toFixed(places);
+      const parts = fixed.split(".");
+      const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, grp);
+      const sign = v < 0 ? "-" : "";
+      return parts.length > 1 ? `${sign}${intPart}${dec}${parts[1]}` : `${sign}${intPart}`;
+    }
+
+    getDisplayText() {
+      if (this.error) return this.error;
+      const { dec, grp } = this.seps;
+
+      if (this.entryBuffer !== null) {
+        const neg = this.entryBuffer.startsWith("-");
+        const raw = neg ? this.entryBuffer.slice(1) : this.entryBuffer;
+        const parts = raw.split(".");
+        const intPart = (parts[0] || "0").replace(/\B(?=(\d{3})+(?!\d))/g, grp);
+        const sign = neg ? "-" : "";
+        let mantissa = parts.length > 1 ? `${sign}${intPart}${dec}${parts[1]}` : `${sign}${intPart}`;
+        if (this.expBuffer !== null) {
+          const eNeg = this.expBuffer.startsWith("-");
+          const eDigits = (eNeg ? this.expBuffer.slice(1) : this.expBuffer).padEnd(2, " ");
+          mantissa += ` ${eNeg ? "-" : " "}${eDigits}`;
+        }
+        return mantissa;
+      }
+
+      return this.formatNumber(this.X);
+    }
+
+    // =========================================================================
+    // Stack & Entry Management
+    // =========================================================================
+    liftStack() {
+      this.T = this.Z;
+      this.Z = this.Y;
+      this.Y = this.X;
+    }
+
+    parseLiveEntry() {
+      if (this.entryBuffer === null) return this.X;
+      const base = parseFloat(this.entryBuffer);
+      if (!isFiniteNum(base)) return 0;
+      if (this.expBuffer !== null) {
+        const expVal = parseInt(this.expBuffer, 10);
+        if (Number.isFinite(expVal)) {
+          return base * Math.pow(10, expVal);
+        }
+      }
+      return base;
+    }
+
+    commitEntry() {
+      if (this.entryBuffer !== null) {
+        this.X = cleanZero(this.parseLiveEntry());
+        this.entryBuffer = null;
+        this.expBuffer = null;
+      }
+    }
+
+    toggleDecimalStyle() {
+      this.commaDecimal = !this.commaDecimal;
+      this.clearPrefixes();
+    }
+
+    toggleMode() {
+      this.commitEntry();
+      this.error = null;
+      this.clearPrefixes();
+      this.mode = this.mode === "RPN" ? "ALG" : "RPN";
+      this.algLeft = null;
+      this.algOp = null;
+      this.algWaitingRight = false;
+      this.stackLift = true;
+    }
+
+    // =========================================================================
+    // Main Key Press Handler (takes physical key ID from 10x4 layout)
+    // =========================================================================
+    pressPhysicalKey(keyId) {
+      // If error is displayed, any key clears error first; ON/CLx just clears error
+      if (this.error) {
+        this.error = null;
+        if (keyId === "ON" || keyId === "CLX") {
+          this.saveToLocalStorage();
+          return;
+        }
+      }
+
+      // Direct f / g shift keys
+      if (keyId === "F") {
+        this.shift = this.shift === "f" ? null : "f";
+        return;
+      }
+      if (keyId === "G") {
+        this.shift = this.shift === "g" ? null : "g";
+        return;
+      }
+
+      // Handle ON combos (e.g. pendingPrefix === 'ON')
+      if (this.pendingPrefix === "ON") {
+        this.pendingPrefix = null;
+        if (keyId === "DOT") {
+          this.toggleDecimalStyle();
+          this.saveToLocalStorage();
+          return;
+        }
+      }
+
+      // Handle STO / RCL / GTO multi-key sequences (when no f/g pressed)
+      if (this.pendingPrefix && !this.shift) {
+        if (this.handlePendingPrefixKey(keyId)) {
+          this.saveToLocalStorage();
+          return;
+        }
+      }
+
+      const activeShift = this.shift;
+      this.shift = null;
+
+      if (activeShift === "f") {
+        this.dispatchF(keyId);
+      } else if (activeShift === "g") {
+        this.dispatchG(keyId);
+      } else {
+        this.dispatchPrimary(keyId);
+      }
+
+      this.saveToLocalStorage();
+    }
+
+    // =========================================================================
+    // Pending Prefix Handler (STO, RCL, GTO)
+    // =========================================================================
+    handlePendingPrefixKey(keyId) {
+      const p = this.pendingPrefix;
+
+      if (p === "GTO") {
+        this.pendingPrefix = null;
+        return true;
+      }
+
+      // STO + arithmetic operator (+, -, *, /)
+      if (p === "STO" && ["ADD", "SUB", "MUL", "DIV"].includes(keyId)) {
+        const map = { ADD: "STO+", SUB: "STO-", MUL: "STO*", DIV: "STO/" };
+        this.pendingPrefix = map[keyId];
+        return true;
+      }
+
+      // '.' switches to upper registers .0 to .9 (indices 10..19)
+      if (keyId === "DOT" && !p.endsWith(".")) {
+        this.pendingPrefix = p + ".";
+        return true;
+      }
+
+      // Digits 0..9 complete STO / RCL
+      if (/^D[0-9]$/.test(keyId)) {
+        const d = parseInt(keyId.slice(1), 10);
+        const isUpper = p.endsWith(".");
+        const baseCmd = isUpper ? p.slice(0, -1) : p;
+        const regIdx = isUpper ? 10 + d : d;
+        this.pendingPrefix = null;
+        this.commitEntry();
+
+        if (baseCmd === "STO") {
+          this.mem[regIdx] = this.X;
+          this.stackLift = true;
+        } else if (baseCmd === "STO+") {
+          this.mem[regIdx] = cleanZero(this.mem[regIdx] + this.X);
+          this.stackLift = true;
+        } else if (baseCmd === "STO-") {
+          this.mem[regIdx] = cleanZero(this.mem[regIdx] - this.X);
+          this.stackLift = true;
+        } else if (baseCmd === "STO*") {
+          this.mem[regIdx] = cleanZero(this.mem[regIdx] * this.X);
+          this.stackLift = true;
+        } else if (baseCmd === "STO/") {
+          if (this.X === 0) {
+            this.error = "Error 0";
+          } else {
+            this.mem[regIdx] = cleanZero(this.mem[regIdx] / this.X);
+          }
+          this.stackLift = true;
+        } else if (baseCmd === "RCL") {
+          if (this.mode === "RPN" && this.stackLift) this.liftStack();
+          this.X = this.mem[regIdx];
+          this.stackLift = true;
+          this.tvmJustUsed = false;
+        }
+        return true;
+      }
+
+      // STO or RCL + TVM keys (n, i, PV, PMT, FV)
+      if (["N", "I", "PV", "PMT", "FV"].includes(keyId)) {
+        const tvmMap = { N: "n", I: "i", PV: "PV", PMT: "PMT", FV: "FV" };
+        const tk = tvmMap[keyId];
+        this.pendingPrefix = null;
+        this.commitEntry();
+        if (p === "STO") {
+          if (tk === "i" && keyId === "I") {
+            this.compoundOdd = !this.compoundOdd;
+          } else {
+            this.tvm[tk] = this.X;
+          }
+          this.stackLift = true;
+        } else if (p === "RCL") {
+          if (this.mode === "RPN" && this.stackLift) this.liftStack();
+          this.X = this.tvm[tk];
+          this.stackLift = true;
+          this.tvmJustUsed = false;
+        }
+        return true;
+      }
+
+      this.pendingPrefix = null;
+      return false;
+    }
+
+    // =========================================================================
+    // Primary Unshifted Keys
+    // =========================================================================
+    dispatchPrimary(keyId) {
+      // Digits D0..D9 and DOT
+      if (/^D[0-9]$/.test(keyId)) {
+        this.inputDigit(keyId.slice(1));
+        return;
+      }
+      if (keyId === "DOT") {
+        this.inputDigit(".");
+        return;
+      }
+
+      switch (keyId) {
+        case "ON":
+          this.pendingPrefix = "ON";
+          break;
+
+        case "EEX":
+          this.tvmJustUsed = false;
+          if (this.entryBuffer === null) {
+            if (this.mode === "RPN" && this.stackLift) this.liftStack();
+            this.entryBuffer = "1";
+          }
+          if (this.expBuffer === null) {
+            this.expBuffer = "";
+          }
+          this.X = this.parseLiveEntry();
+          break;
+
+        case "CHS":
+          this.handleCHS();
+          break;
+
+        case "CLX":
+          this.entryBuffer = null;
+          this.expBuffer = null;
+          this.X = 0;
+          this.stackLift = false;
+          this.tvmJustUsed = false;
+          if (this.mode === "ALG") {
+            this.algLeft = null;
+            this.algOp = null;
+            this.algWaitingRight = false;
+          }
+          break;
+
+        case "ENTER":
+          this.tvmJustUsed = false;
+          if (this.mode === "RPN") {
+            this.commitEntry();
+            this.liftStack();
+            this.stackLift = false;
+          } else {
+            this.handleAlgEquals();
+          }
+          break;
+
+        case "ADD":
+        case "SUB":
+        case "MUL":
+        case "DIV":
+        case "POW": {
+          const opMap = { ADD: "+", SUB: "-", MUL: "*", DIV: "/", POW: "POW" };
+          this.tvmJustUsed = false;
+          if (this.mode === "RPN") {
+            this.handleRpnBinary(opMap[keyId]);
+          } else {
+            this.handleAlgOperator(opMap[keyId]);
+          }
+          break;
+        }
+
+        case "INV":
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          if (this.X === 0) {
+            this.error = "Error 0";
+            return;
+          }
+          this.lastX = this.X;
+          this.X = cleanZero(1 / this.X);
+          this.addHistory(`1 ÷ ${this.formatNumber(this.lastX)}`, this.X, "MAT");
+          this.stackLift = true;
+          break;
+
+        case "PCT":
+        case "DELTA_PCT":
+        case "PCT_TOTAL":
+          this.tvmJustUsed = false;
+          this.handlePercentage(keyId);
+          break;
+
+        case "SWAP":
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          {
+            const tmp = this.X;
+            this.X = this.Y;
+            this.Y = tmp;
+            this.stackLift = true;
+          }
+          break;
+
+        case "ROLL":
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          {
+            const oldX = this.X;
+            this.X = this.Y;
+            this.Y = this.Z;
+            this.Z = this.T;
+            this.T = oldX;
+            this.stackLift = true;
+          }
+          break;
+
+        case "STO":
+          this.pendingPrefix = "STO";
+          break;
+
+        case "RCL":
+          this.pendingPrefix = "RCL";
+          break;
+
+        case "N":
+        case "I":
+        case "PV":
+        case "PMT":
+        case "FV": {
+          const map = { N: "n", I: "i", PV: "PV", PMT: "PMT", FV: "FV" };
+          this.handleTVMKey(map[keyId]);
+          break;
+        }
+
+        case "SIGMA_PLUS":
+          this.tvmJustUsed = false;
+          this.handleSigma(1);
+          break;
+
+        case "RS":
+          // Toggle RPN / ALG mode cleanly for user convenience!
+          this.toggleMode();
+          break;
+
+        case "SST":
+          // Cycle preview of cash flow entries if any
+          this.commitEntry();
+          if (this.flows.length > 0) {
+            this.cfStepIndex = (this.cfStepIndex % this.flows.length) + 1;
+            this.X = this.flows[this.cfStepIndex - 1].amount;
+            this.stackLift = true;
+          }
+          break;
+      }
+    }
+
+    // =========================================================================
+    // Orange 'f' Shifted Keys
+    // =========================================================================
+    dispatchF(keyId) {
+      // f + 0..9 sets fixed decimal display places
+      if (/^D[0-9]$/.test(keyId)) {
+        this.commitEntry();
+        this.decimals = parseInt(keyId.slice(1), 10);
+        this.sciDisplay = false;
+        this.stackLift = true;
+        return;
+      }
+      if (keyId === "DOT") {
+        this.commitEntry();
+        this.sciDisplay = true;
+        this.stackLift = true;
+        return;
+      }
+
+      switch (keyId) {
+        case "N": // AMORT
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleAmortKey();
+          break;
+
+        case "I": // INT (Simple Interest: 360-day in X, 365-day in R↓)
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleSimpleInterest();
+          break;
+
+        case "PV": // NPV
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleNPV();
+          break;
+
+        case "PMT": // RND
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.lastX = this.X;
+          this.X = parseFloat(this.X.toFixed(this.decimals));
+          this.stackLift = true;
+          break;
+
+        case "FV": // IRR
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleIRR();
+          break;
+
+        case "POW": // BOND PRICE / Effective monthly from annual (aa->am) if n=0
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          if (this.X > -100) {
+            this.lastX = this.X;
+            this.X = cleanZero((Math.pow(1 + this.X / 100, 1 / 12) - 1) * 100);
+            this.addHistory(`Taxa a.a. → a.m. (${this.formatNumber(this.lastX)}%)`, this.X, "TAXA");
+            this.stackLift = true;
+          }
+          break;
+
+        case "INV": // YTM / Effective annual from monthly (am->aa)
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          if (this.X > -100) {
+            this.lastX = this.X;
+            this.X = cleanZero((Math.pow(1 + this.X / 100, 12) - 1) * 100);
+            this.addHistory(`Taxa a.m. → a.a. (${this.formatNumber(this.lastX)}%)`, this.X, "TAXA");
+            this.stackLift = true;
+          }
+          break;
+
+        case "PCT_TOTAL": // SL (Straight-Line Depreciation)
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleDepreciation("SL");
+          break;
+
+        case "DELTA_PCT": // SOYD (Sum-of-the-Years-Digits Depreciation)
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleDepreciation("SOYD");
+          break;
+
+        case "PCT": // DB (Declining-Balance Depreciation)
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleDepreciation("DB");
+          break;
+
+        case "SST": // CLEAR Σ
+          this.clearStatistics();
+          break;
+
+        case "ROLL": // CLEAR PRGM
+          this.clearPrefixes();
+          break;
+
+        case "SWAP": // CLEAR FIN
+          this.clearFinancial();
+          break;
+
+        case "CLX": // CLEAR REG
+          this.clearAllRegisters();
+          break;
+
+        case "ENTER": // CLEAR PREFIX
+          this.clearPrefixes();
+          break;
+      }
+    }
+
+    // =========================================================================
+    // Blue 'g' Shifted Keys
+    // =========================================================================
+    dispatchG(keyId) {
+      switch (keyId) {
+        case "N": // 12×
+          this.commitEntry();
+          this.lastX = this.X;
+          this.X = cleanZero(this.X * 12);
+          this.tvm.n = this.X;
+          this.tvmJustUsed = true;
+          this.stackLift = true;
+          break;
+
+        case "I": // 12÷
+          this.commitEntry();
+          this.lastX = this.X;
+          this.X = cleanZero(this.X / 12);
+          this.tvm.i = this.X;
+          this.tvmJustUsed = true;
+          this.stackLift = true;
+          break;
+
+        case "PV": // CFo
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.cf0 = this.X;
+          this.cfHasInit = true;
+          this.flows = [];
+          this.cfStepIndex = 0;
+          this.mem[0] = this.X;
+          this.stackLift = true;
+          break;
+
+        case "PMT": // CFj
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          if (!this.cfHasInit) {
+            this.cf0 = 0;
+            this.cfHasInit = true;
+          }
+          this.flows.push({ amount: this.X, count: 1 });
+          this.cfStepIndex = this.flows.length;
+          this.stackLift = true;
+          break;
+
+        case "FV": // Nj
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleNj();
+          break;
+
+        case "CHS": // DATE (add X days to date in Y)
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleDateAdd();
+          break;
+
+        case "D7": // BEG
+          this.beginMode = true;
+          this.tvmJustUsed = true;
+          break;
+
+        case "D8": // END
+          this.beginMode = false;
+          this.tvmJustUsed = true;
+          break;
+
+        case "D9": // MEM (opens quick summary or shows available registers = 20)
+          break;
+
+        case "POW": // √x
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          if (this.X < 0) {
+            this.error = "Error 0";
+            return;
+          }
+          this.lastX = this.X;
+          this.X = cleanZero(Math.sqrt(this.X));
+          this.addHistory(`√(${this.formatNumber(this.lastX)})`, this.X, "MAT");
+          this.stackLift = true;
+          break;
+
+        case "INV": // eˣ
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.lastX = this.X;
+          this.X = cleanZero(Math.exp(this.X));
+          this.addHistory(`e^(${this.formatNumber(this.lastX)})`, this.X, "MAT");
+          this.stackLift = true;
+          break;
+
+        case "PCT_TOTAL": // LN
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          if (this.X <= 0) {
+            this.error = "Error 0";
+            return;
+          }
+          this.lastX = this.X;
+          this.X = cleanZero(Math.log(this.X));
+          this.addHistory(`LN(${this.formatNumber(this.lastX)})`, this.X, "MAT");
+          this.stackLift = true;
+          break;
+
+        case "DELTA_PCT": // FRAC
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.lastX = this.X;
+          this.X = cleanZero(this.X - Math.trunc(this.X));
+          this.stackLift = true;
+          break;
+
+        case "PCT": // INTG
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.lastX = this.X;
+          this.X = cleanZero(Math.trunc(this.X));
+          this.stackLift = true;
+          break;
+
+        case "EEX": // ΔDYS (days between date Y and date X)
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleDeltaDays();
+          break;
+
+        case "D4": // D.MY
+          this.dmyMode = true;
+          break;
+
+        case "D5": // M.DY
+          this.dmyMode = false;
+          break;
+
+        case "D6": // x̄w (weighted mean)
+          this.tvmJustUsed = false;
+          this.handleWeightedMean();
+          break;
+
+        case "D1": // x̂,r
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleLinearEst("X");
+          break;
+
+        case "D2": // ŷ,r
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleLinearEst("Y");
+          break;
+
+        case "D3": // n!
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          this.handleFactorial();
+          break;
+
+        case "ENTER": // LSTx
+          this.tvmJustUsed = false;
+          this.commitEntry();
+          if (this.mode === "RPN" && this.stackLift) this.liftStack();
+          this.X = this.lastX;
+          this.stackLift = true;
+          break;
+
+        case "D0": // x̄ (mean of X and Y)
+          this.tvmJustUsed = false;
+          this.handleMean();
+          break;
+
+        case "DOT": // s (sample standard deviation)
+          this.tvmJustUsed = false;
+          this.handleStdDev();
+          break;
+
+        case "SIGMA_PLUS": // Σ-
+          this.tvmJustUsed = false;
+          this.handleSigma(-1);
+          break;
+
+        case "ROLL": // GTO
+          this.pendingPrefix = "GTO";
+          break;
+      }
+    }
+
+    // =========================================================================
+    // Digit, EEX & CHS Input
+    // =========================================================================
+    inputDigit(ch) {
+      this.tvmJustUsed = false;
+      this.pendingPrefix = null;
+
+      if (this.mode === "ALG" && this.algWaitingRight) {
+        this.entryBuffer = null;
+        this.expBuffer = null;
+        this.algWaitingRight = false;
+      }
+
+      if (this.expBuffer !== null) {
+        if (ch === ".") return;
+        const neg = this.expBuffer.startsWith("-");
+        let raw = neg ? this.expBuffer.slice(1) : this.expBuffer;
+        if (raw.length >= 2) raw = raw.slice(1) + ch;
+        else raw += ch;
+        this.expBuffer = (neg ? "-" : "") + raw;
+        this.X = this.parseLiveEntry();
+        return;
+      }
+
+      if (this.entryBuffer === null) {
+        if (this.mode === "RPN" && this.stackLift) {
+          this.liftStack();
+        }
+        this.entryBuffer = ch === "." ? "0." : ch;
+      } else {
+        if (ch === ".") {
+          if (this.entryBuffer.includes(".")) return;
+          this.entryBuffer += ".";
+        } else {
+          const digits = this.entryBuffer.replace(/[-.]/g, "");
+          if (digits.length >= 10) return;
+          if (this.entryBuffer === "0") this.entryBuffer = ch;
+          else if (this.entryBuffer === "-0") this.entryBuffer = "-" + ch;
+          else this.entryBuffer += ch;
+        }
+      }
+      this.X = this.parseLiveEntry();
+    }
+
+    handleCHS() {
+      if (this.entryBuffer !== null && this.expBuffer !== null) {
+        this.expBuffer = this.expBuffer.startsWith("-")
+          ? this.expBuffer.slice(1)
+          : "-" + this.expBuffer;
+        this.X = this.parseLiveEntry();
+      } else if (this.entryBuffer !== null) {
+        this.entryBuffer = this.entryBuffer.startsWith("-")
+          ? this.entryBuffer.slice(1)
+          : "-" + this.entryBuffer;
+        this.X = this.parseLiveEntry();
+      } else {
+        this.X = cleanZero(-this.X);
+      }
+    }
+
+    // =========================================================================
+    // Arithmetic, Percentage & Math
+    // =========================================================================
+    computeBinary(a, b, op) {
+      switch (op) {
+        case "+": return a + b;
+        case "-": return a - b;
+        case "*": return a * b;
+        case "/": return b === 0 ? NaN : a / b;
+        case "POW": return Math.pow(a, b);
+        default: return b;
+      }
+    }
+
+    handleRpnBinary(op) {
+      this.commitEntry();
+      const left = this.Y;
+      const right = this.X;
+      const res = this.computeBinary(left, right, op);
+      if (!isFiniteNum(res)) {
+        this.error = "Error 0";
+        return;
+      }
+      const sym = { "+": "+", "-": "−", "*": "×", "/": "÷", POW: "^" }[op] || op;
+      this.lastX = right;
+      this.X = cleanZero(res);
+      this.Y = this.Z;
+      this.Z = this.T;
+      this.addHistory(`${this.formatNumber(left)} ${sym} ${this.formatNumber(right)}`, this.X, "RPN");
+      this.stackLift = true;
+    }
+
+    handleAlgOperator(op) {
+      const hadEntry = this.entryBuffer !== null;
+      this.commitEntry();
+      if (this.algOp !== null && !this.algWaitingRight && hadEntry) {
+        const left = this.algLeft;
+        const right = this.X;
+        const res = this.computeBinary(left, right, this.algOp);
+        if (!isFiniteNum(res)) {
+          this.error = "Error 0";
+          this.algOp = null;
+          this.algLeft = null;
+          return;
+        }
+        const sym = { "+": "+", "-": "−", "*": "×", "/": "÷", POW: "^" }[this.algOp] || this.algOp;
+        this.X = cleanZero(res);
+        this.addHistory(`${this.formatNumber(left)} ${sym} ${this.formatNumber(right)}`, this.X, "ALG");
+      }
+      this.algLeft = this.X;
+      this.algOp = op;
+      this.algWaitingRight = true;
+    }
+
+    handleAlgEquals() {
+      this.commitEntry();
+      if (this.algOp === null || this.algLeft === null) {
+        this.stackLift = true;
+        return;
+      }
+      const left = this.algLeft;
+      const right = this.X;
+      const op = this.algOp;
+      const res = this.computeBinary(left, right, op);
+      if (!isFiniteNum(res)) {
+        this.error = "Error 0";
+        this.algOp = null;
+        this.algLeft = null;
+        return;
+      }
+      const sym = { "+": "+", "-": "−", "*": "×", "/": "÷", POW: "^" }[op] || op;
+      this.lastX = right;
+      this.X = cleanZero(res);
+      this.addHistory(`${this.formatNumber(left)} ${sym} ${this.formatNumber(right)}`, this.X, "ALG");
+      this.algOp = null;
+      this.algLeft = null;
+      this.algWaitingRight = true;
+      this.stackLift = true;
+    }
+
+    handlePercentage(keyId) {
+      this.commitEntry();
+      if (this.mode === "ALG" && keyId === "PCT") {
+        this.lastX = this.X;
+        if (this.algOp === "+" || this.algOp === "-") {
+          this.X = cleanZero((this.algLeft * this.X) / 100);
+          this.addHistory(`${this.formatNumber(this.lastX)}% de ${this.formatNumber(this.algLeft)}`, this.X, "%");
+        } else {
+          this.X = cleanZero(this.X / 100);
+          this.addHistory(`${this.formatNumber(this.lastX)}%`, this.X, "%");
+        }
+        this.algWaitingRight = false;
+        return;
+      }
+
+      // Classic RPN %, Δ%, %T (keeps Y intact!)
+      const baseY = this.Y;
+      const rateX = this.X;
+      let res;
+      let label;
+      if (keyId === "PCT") {
+        res = (baseY * rateX) / 100;
+        label = `${this.formatNumber(rateX)}% de ${this.formatNumber(baseY)}`;
+      } else if (keyId === "DELTA_PCT") {
+        if (baseY === 0) {
+          this.error = "Error 0";
+          return;
+        }
+        res = ((rateX - baseY) / baseY) * 100;
+        label = `Δ% (${this.formatNumber(baseY)} → ${this.formatNumber(rateX)})`;
+      } else {
+        if (baseY === 0) {
+          this.error = "Error 0";
+          return;
+        }
+        res = (rateX / baseY) * 100;
+        label = `%T (${this.formatNumber(rateX)} ÷ ${this.formatNumber(baseY)})`;
+      }
+      if (!isFiniteNum(res)) {
+        this.error = "Error 0";
+        return;
+      }
+      this.lastX = rateX;
+      this.X = cleanZero(res);
+      this.addHistory(label, this.X, "%");
+      this.stackLift = true;
+    }
+
+    handleFactorial() {
+      const n = this.X;
+      if (n < 0 || !Number.isInteger(n) || n > 69) {
+        this.error = "Error 0";
+        return;
+      }
+      let prod = 1;
+      for (let k = 2; k <= n; k++) prod *= k;
+      this.lastX = this.X;
+      this.X = prod;
+      this.stackLift = true;
+    }
+
+    handleSimpleInterest() {
+      const n = this.tvm.n;
+      const r = this.tvm.i / 100;
+      const pv = this.tvm.PV;
+      const int360 = cleanZero((-pv * r * n) / 360);
+      const int365 = cleanZero((-pv * r * n) / 365);
+      this.T = this.Z;
+      this.Z = int365;
+      this.Y = cleanZero(-pv);
+      this.X = int360;
+      this.stackLift = true;
+    }
+
+    // =========================================================================
+    // Date Calculations (D.MY and M.DY): ΔDYS and DATE
+    // =========================================================================
+    parseCalcDate(num) {
+      const abs = Math.abs(num);
+      const s = abs.toFixed(6);
+      const [p1Str, decPart] = s.split(".");
+      const p1 = parseInt(p1Str, 10);
+      const p2 = parseInt(decPart.slice(0, 2), 10);
+      const year = parseInt(decPart.slice(2, 6), 10);
+
+      const day = this.dmyMode ? p1 : p2;
+      const month = this.dmyMode ? p2 : p1;
+
+      if (year < 1583 || year > 4040 || month < 1 || month > 12 || day < 1 || day > 31) {
+        return null;
+      }
+      const dt = new Date(Date.UTC(year, month - 1, day));
+      if (
+        dt.getUTCFullYear() !== year ||
+        dt.getUTCMonth() !== month - 1 ||
+        dt.getUTCDate() !== day
+      ) {
+        return null;
+      }
+      return { dt, day, month, year };
+    }
+
+    encodeCalcDate(dt) {
+      const day = dt.getUTCDate();
+      const month = dt.getUTCMonth() + 1;
+      const year = dt.getUTCFullYear();
+      const dStr = String(day).padStart(2, "0");
+      const mStr = String(month).padStart(2, "0");
+      const yStr = String(year).padStart(4, "0");
+      return this.dmyMode
+        ? parseFloat(`${day}.${mStr}${yStr}`)
+        : parseFloat(`${month}.${dStr}${yStr}`);
+    }
+
+    handleDeltaDays() {
+      const d1 = this.parseCalcDate(this.Y);
+      const d2 = this.parseCalcDate(this.X);
+      if (!d1 || !d2) {
+        this.error = "Error 8";
+        return;
+      }
+      const actualDays = Math.round((d2.dt.getTime() - d1.dt.getTime()) / 86400000);
+      // 30/360 commercial day count
+      const z1 = d1.day === 31 ? 30 : d1.day;
+      const z2 = d2.day === 31 && d1.day >= 30 ? 30 : d2.day;
+      const days360 = 360 * (d2.year - d1.year) + 30 * (d2.month - d1.month) + (z2 - z1);
+
+      this.lastX = this.X;
+      this.T = this.Z;
+      this.Z = this.Y;
+      this.Y = days360;
+      this.X = actualDays;
+      this.addHistory(
+        `ΔDYS (${d1.day}/${d1.month}/${d1.year} → ${d2.day}/${d2.month}/${d2.year})`,
+        this.X,
+        "DATA"
+      );
+      this.stackLift = true;
+    }
+
+    handleDateAdd() {
+      const base = this.parseCalcDate(this.Y);
+      const delta = Math.round(this.X);
+      if (!base || !Number.isFinite(delta)) {
+        this.error = "Error 8";
+        return;
+      }
+      const target = new Date(base.dt.getTime() + delta * 86400000);
+      this.lastX = this.X;
+      this.decimals = Math.max(this.decimals, 6);
+      this.X = this.encodeCalcDate(target);
+      this.addHistory(
+        `DATE (${base.day}/${base.month}/${base.year} ${delta >= 0 ? "+" : ""}${delta}d)`,
+        this.X,
+        "DATA"
+      );
+      this.stackLift = true;
+    }
+
+    // =========================================================================
+    // Depreciation: SL, SOYD, DB
+    // =========================================================================
+    handleDepreciation(method) {
+      const cost = this.tvm.PV;
+      const salvage = this.tvm.FV;
+      const life = Math.round(this.tvm.n);
+      const yr = Math.round(this.X);
+      if (life <= 0 || yr < 1 || yr > life) {
+        this.error = "Error 5";
+        return;
+      }
+      const depreciable = cost - salvage;
+      let dep = 0;
+      let rem = depreciable;
+
+      if (method === "SL") {
+        dep = depreciable / life;
+        rem = depreciable - dep * yr;
+      } else if (method === "SOYD") {
+        const sumDigits = (life * (life + 1)) / 2;
+        for (let k = 1; k <= yr; k++) {
+          dep = (depreciable * (life - k + 1)) / sumDigits;
+          rem -= dep;
+        }
+      } else if (method === "DB") {
+        const factor = this.tvm.i / 100;
+        let book = cost;
+        for (let k = 1; k <= yr; k++) {
+          dep = (book * factor) / life;
+          if (book - dep < salvage) dep = Math.max(0, book - salvage);
+          book -= dep;
+        }
+        rem = book - salvage;
+      }
+
+      this.lastX = this.X;
+      this.LiftForPair(cleanZero(rem), cleanZero(dep));
+    }
+
+    LiftForPair(newY, newX) {
+      this.T = this.Z;
+      this.Z = this.Y;
+      this.Y = newY;
+      this.X = newX;
+      this.stackLift = true;
+    }
+
+    // =========================================================================
+    // Statistics (R1..R6)
+    // =========================================================================
+    handleSigma(sign) {
+      this.commitEntry();
+      const x = this.X;
+      const y = this.Y;
+      this.lastX = x;
+      this.mem[1] += sign * 1;
+      this.mem[2] += sign * x;
+      this.mem[3] += sign * x * x;
+      this.mem[4] += sign * y;
+      this.mem[5] += sign * y * y;
+      this.mem[6] += sign * x * y;
+      this.X = this.mem[1];
+      this.stackLift = false;
+    }
+
+    handleMean() {
+      this.commitEntry();
+      const n = this.mem[1];
+      if (n === 0) {
+        this.error = "Error 2";
+        return;
+      }
+      const meanX = this.mem[2] / n;
+      const meanY = this.mem[4] / n;
+      this.LiftForPair(cleanZero(meanY), cleanZero(meanX));
+    }
+
+    handleStdDev() {
+      this.commitEntry();
+      const n = this.mem[1];
+      if (n <= 1) {
+        this.error = "Error 2";
+        return;
+      }
+      const varX = (n * this.mem[3] - this.mem[2] * this.mem[2]) / (n * (n - 1));
+      const varY = (n * this.mem[5] - this.mem[4] * this.mem[4]) / (n * (n - 1));
+      if (varX < 0 || varY < 0) {
+        this.error = "Error 2";
+        return;
+      }
+      this.LiftForPair(cleanZero(Math.sqrt(varY)), cleanZero(Math.sqrt(varX)));
+    }
+
+    handleWeightedMean() {
+      this.commitEntry();
+      const sumW = this.mem[2]; // weights entered in X, values in Y (Σxy / Σx)
+      if (sumW === 0) {
+        this.error = "Error 2";
+        return;
+      }
+      if (this.mode === "RPN" && this.stackLift) this.liftStack();
+      this.X = cleanZero(this.mem[6] / sumW);
+      this.stackLift = true;
+    }
+
+    handleLinearEst(solveFor) {
+      const n = this.mem[1];
+      if (n <= 1) {
+        this.error = "Error 2";
+        return;
+      }
+      const sx = this.mem[2], sx2 = this.mem[3], sy = this.mem[4], sy2 = this.mem[5], sxy = this.mem[6];
+      const denX = n * sx2 - sx * sx;
+      const denY = n * sy2 - sy * sy;
+      if (denX === 0 || denY === 0) {
+        this.error = "Error 2";
+        return;
+      }
+      const B = (n * sxy - sx * sy) / denX;
+      const A = (sy - B * sx) / n;
+      const r = (n * sxy - sx * sy) / Math.sqrt(Math.abs(denX * denY));
+
+      this.lastX = this.X;
+      if (solveFor === "Y") {
+        const yHat = A + B * this.X;
+        this.LiftForPair(cleanZero(r), cleanZero(yHat));
+      } else {
+        if (B === 0) {
+          this.error = "Error 2";
+          return;
+        }
+        const xHat = (this.X - A) / B;
+        this.LiftForPair(cleanZero(r), cleanZero(xHat));
+      }
+    }
+
+    // =========================================================================
+    // TVM, Cash Flows & Amortization
+    // =========================================================================
+    handleTVMKey(key) {
+      const hadEntry = this.entryBuffer !== null;
+      if (this.mode === "ALG" && this.algOp !== null && !this.algWaitingRight && hadEntry) {
+        this.handleAlgEquals();
+      } else {
+        this.commitEntry();
+      }
+
+      if (!hadEntry && this.tvmJustUsed) {
+        const solved = this.solveTVM(key);
+        if (solved !== null) {
+          this.X = cleanZero(solved);
+          this.tvm[key] = this.X;
+          const ctx = ["n", "i", "PV", "PMT", "FV"]
+            .filter((k) => k !== key && Math.abs(this.tvm[k]) > 1e-12)
+            .map((k) => `${k}=${this.formatNumber(this.tvm[k], k === "n" ? 0 : 2)}`)
+            .join(", ");
+          this.addHistory(`Calc ${key} (${ctx})`, this.X, "TVM");
+          this.tvmJustUsed = true;
+          this.stackLift = true;
+          this.amortizedPeriods = 0;
+        }
+      } else {
+        this.tvm[key] = cleanZero(this.X);
+        this.tvmJustUsed = true;
+        this.stackLift = true;
+        this.amortizedPeriods = 0;
+      }
+    }
+
+    static tvmFunction(n, r, pv, pmt, fv, type) {
+      if (Math.abs(r) < 1e-12) return pv + pmt * n + fv;
+      const factor = Math.pow(1 + r, -n);
+      return pv + pmt * (1 + r * type) * ((1 - factor) / r) + fv * factor;
+    }
+
+    solveTVM(target) {
+      const { n, i, PV, PMT, FV } = this.tvm;
+      const type = this.beginMode ? 1 : 0;
+      const r = i / 100;
+
+      if (target === "FV") {
+        if (Math.abs(r) < 1e-12) return -(PV + PMT * n);
+        const g = Math.pow(1 + r, n);
+        return -(PV * g + PMT * (1 + r * type) * ((g - 1) / r));
+      }
+
+      if (target === "PV") {
+        if (Math.abs(r) < 1e-12) return -(PMT * n + FV);
+        const factor = Math.pow(1 + r, -n);
+        return -(PMT * (1 + r * type) * ((1 - factor) / r) + FV * factor);
+      }
+
+      if (target === "PMT") {
+        if (Math.abs(n) < 1e-12) {
+          this.error = "Error 5";
+          return null;
+        }
+        if (Math.abs(r) < 1e-12) return -(PV + FV) / n;
+        const factor = Math.pow(1 + r, -n);
+        const denom = (1 + r * type) * ((1 - factor) / r);
+        if (Math.abs(denom) < 1e-15) {
+          this.error = "Error 5";
+          return null;
+        }
+        return -(PV + FV * factor) / denom;
+      }
+
+      if (target === "n") {
+        if (Math.abs(r) < 1e-12) {
+          if (Math.abs(PMT) < 1e-15) {
+            this.error = "Error 5";
+            return null;
+          }
+          const res = -(PV + FV) / PMT;
+          if (!isFiniteNum(res) || res < 0) {
+            this.error = "Error 5";
+            return null;
+          }
+          return res;
+        }
+        const pmtAdj = PMT * (1 + r * type);
+        const num = pmtAdj - FV * r;
+        const den = pmtAdj + PV * r;
+        if (Math.abs(den) < 1e-15 || num / den <= 0 || 1 + r <= 0) {
+          this.error = "Error 5";
+          return null;
+        }
+        return Math.log(num / den) / Math.log(1 + r);
+      }
+
+      if (target === "i") {
+        if (n <= 0) {
+          this.error = "Error 5";
+          return null;
+        }
+        const solvedRate = CalculatorEngine.solveRate(n, PV, PMT, FV, type);
+        if (solvedRate === null) {
+          this.error = "Error 5";
+          return null;
+        }
+        return solvedRate * 100;
+      }
+
+      return null;
+    }
+
+    static solveRate(n, pv, pmt, fv, type) {
+      const f = (r) => CalculatorEngine.tvmFunction(n, r, pv, pmt, fv, type);
+      if (Math.abs(f(0)) < 1e-11) return 0;
+
+      const grid = [
+        -0.999, -0.95, -0.9, -0.75, -0.5, -0.35, -0.2, -0.1, -0.05, -0.02, -0.005,
+        -0.0001, 0.00001, 0.0005, 0.001, 0.0025, 0.005, 0.008, 0.01, 0.015, 0.02,
+        0.03, 0.05, 0.08, 0.12, 0.2, 0.35, 0.5, 0.8, 1.2, 2.0, 5.0, 10.0, 50.0, 200.0,
+      ];
+
+      let bestBracket = null;
+      let prevR = grid[0];
+      let prevF = f(prevR);
+
+      for (let idx = 1; idx < grid.length; idx++) {
+        const curR = grid[idx];
+        const curF = f(curR);
+        if (Math.abs(curF) < 1e-12) return curR;
+        if (isFiniteNum(prevF) && isFiniteNum(curF) && prevF * curF < 0) {
+          if (!bestBracket || (bestBracket[1] < 0 && curR >= 0)) {
+            bestBracket = [prevR, curR];
+          }
+          if (curR > 0 && bestBracket[0] >= -0.001) break;
+        }
+        prevR = curR;
+        prevF = curF;
+      }
+
+      if (!bestBracket) return null;
+      return CalculatorEngine.brentRoot(f, bestBracket[0], bestBracket[1], 1e-12, 150);
+    }
+
+    static brentRoot(f, aInit, bInit, tol = 1e-12, maxIter = 150) {
+      let a = aInit, b = bInit;
+      let fa = f(a), fb = f(b);
+      if (Math.abs(fa) < tol) return a;
+      if (Math.abs(fb) < tol) return b;
+      if (fa * fb > 0) return null;
+
+      let c = a, fc = fa, d = b - a, e = d;
+      for (let iter = 0; iter < maxIter; iter++) {
+        if (fb * fc > 0) {
+          c = a; fc = fa; d = b - a; e = d;
+        }
+        if (Math.abs(fc) < Math.abs(fb)) {
+          a = b; b = c; c = a; fa = fb; fb = fc; fc = fa;
+        }
+        const tol1 = 2 * Number.EPSILON * Math.abs(b) + 0.5 * tol;
+        const xm = 0.5 * (c - b);
+        if (Math.abs(xm) <= tol1 || Math.abs(fb) < 1e-13) return b;
+
+        if (Math.abs(e) >= tol1 && Math.abs(fa) > Math.abs(fb)) {
+          let s = fb / fa, p, q;
+          if (a === c) {
+            p = 2 * xm * s;
+            q = 1 - s;
+          } else {
+            q = fa / fc;
+            const r = fb / fc;
+            p = s * (2 * xm * q * (q - r) - (b - a) * (r - 1));
+            q = (q - 1) * (r - 1) * (s - 1);
+          }
+          if (p > 0) q = -q;
+          p = Math.abs(p);
+          if (2 * p < Math.min(3 * xm * q - Math.abs(tol1 * q), Math.abs(e * q))) {
+            e = d; d = p / q;
+          } else {
+            d = xm; e = d;
+          }
+        } else {
+          d = xm; e = d;
+        }
+        a = b; fa = fb;
+        b += Math.abs(d) > tol1 ? d : (xm >= 0 ? tol1 : -tol1);
+        fb = f(b);
+      }
+      return b;
+    }
+
+    handleNj() {
+      const count = Math.round(this.X);
+      if (count < 1 || count > 999 || this.flows.length === 0) {
+        this.error = "Error 6";
+        return;
+      }
+      this.flows[this.flows.length - 1].count = count;
+      this.stackLift = true;
+    }
+
+    expandCashFlows() {
+      const list = [this.cf0];
+      for (const grp of this.flows) {
+        const cnt = Math.max(1, Math.round(grp.count || 1));
+        for (let k = 0; k < cnt; k++) list.push(grp.amount);
+      }
+      return list;
+    }
+
+    static computeNPVFromExpanded(expanded, rateDecimal) {
+      if (rateDecimal <= -1) return NaN;
+      let npv = expanded[0] || 0;
+      for (let t = 1; t < expanded.length; t++) {
+        npv += expanded[t] / Math.pow(1 + rateDecimal, t);
+      }
+      return npv;
+    }
+
+    handleNPV() {
+      if (!this.cfHasInit && this.flows.length === 0) {
+        this.error = "Error 6";
+        return;
+      }
+      const expanded = this.expandCashFlows();
+      const npv = CalculatorEngine.computeNPVFromExpanded(expanded, this.tvm.i / 100);
+      if (!isFiniteNum(npv)) {
+        this.error = "Error 5";
+        return;
+      }
+      if (this.mode === "RPN" && this.stackLift) this.liftStack();
+      this.X = cleanZero(npv);
+      this.addHistory(
+        `VPL / NPV (CF₀=${this.formatNumber(this.cf0)}, i=${this.formatNumber(this.tvm.i)}%)`,
+        this.X,
+        "VPL"
+      );
+      this.stackLift = true;
+    }
+
+    handleIRR() {
+      const expanded = this.expandCashFlows();
+      if (expanded.length < 2) {
+        this.error = "Error 6";
+        return;
+      }
+      let hasPos = false, hasNeg = false;
+      for (const v of expanded) {
+        if (v > 0) hasPos = true;
+        if (v < 0) hasNeg = true;
+      }
+      if (!hasPos || !hasNeg) {
+        this.error = "Error 3";
+        return;
+      }
+      const f = (r) => CalculatorEngine.computeNPVFromExpanded(expanded, r);
+      const grid = [
+        -0.99, -0.9, -0.75, -0.5, -0.3, -0.15, -0.05, 0.0, 0.005, 0.01, 0.02, 0.03,
+        0.05, 0.08, 0.12, 0.2, 0.35, 0.5, 1.0, 2.0, 5.0, 15.0, 50.0, 200.0,
+      ];
+      const guess = this.tvm.i > -99 ? this.tvm.i / 100 : 0.01;
+      let bestRoot = null, bestDist = Infinity;
+
+      for (let k = 1; k < grid.length; k++) {
+        const a = grid[k - 1], b = grid[k];
+        const fa = f(a), fb = f(b);
+        if (Math.abs(fa) < 1e-12) { bestRoot = a; break; }
+        if (isFiniteNum(fa) && isFiniteNum(fb) && fa * fb <= 0) {
+          const root = CalculatorEngine.brentRoot(f, a, b, 1e-12, 160);
+          if (root !== null) {
+            const dist = Math.abs(root - guess);
+            if (dist < bestDist) { bestDist = dist; bestRoot = root; }
+          }
+        }
+      }
+      if (bestRoot === null) {
+        this.error = "Error 7";
+        return;
+      }
+      const irrPct = cleanZero(bestRoot * 100);
+      if (this.mode === "RPN" && this.stackLift) this.liftStack();
+      this.X = irrPct;
+      this.tvm.i = irrPct;
+      this.addHistory(`TIR / IRR (CF₀=${this.formatNumber(this.cf0)}, ${expanded.length - 1}p)`, this.X, "TIR");
+      this.stackLift = true;
+    }
+
+    handleAmortKey() {
+      const periods = Math.max(1, Math.round(this.X > 0 ? this.X : 1));
+      if (Math.abs(this.tvm.PV) < 1e-12) {
+        this.error = "Error 5";
+        return;
+      }
+      if (Math.abs(this.tvm.PMT) < 1e-12 && this.tvm.n > 0) {
+        const autoPmt = this.solveTVM("PMT");
+        if (autoPmt !== null) this.tvm.PMT = cleanZero(autoPmt);
+      }
+      if (Math.abs(this.tvm.PMT) < 1e-12) {
+        this.error = "Error 5";
+        return;
+      }
+      const r = this.tvm.i / 100;
+      let bal = this.tvm.PV;
+      const pmt = this.tvm.PMT;
+      let totalInt = 0, totalPrin = 0;
+
+      for (let step = 0; step < periods; step++) {
+        const isFirstBegin = this.beginMode && this.amortizedPeriods === 0 && step === 0;
+        const intPart = isFirstBegin ? 0 : -bal * r;
+        const prinPart = pmt - intPart;
+        bal += prinPart;
+        totalInt += intPart;
+        totalPrin += prinPart;
+      }
+      this.amortizedPeriods += periods;
+      this.tvm.PV = cleanZero(bal);
+      this.tvm.n = cleanZero(this.tvm.n + periods);
+      this.Z = periods;
+      this.Y = cleanZero(totalPrin);
+      this.X = cleanZero(totalInt);
+      this.addHistory(
+        `AMORT (${periods}p | Amort=${this.formatNumber(this.Y)}) → Juros`,
+        this.X,
+        "AMORT"
+      );
+      this.stackLift = true;
+    }
+
+    generateAmortSchedule(system = "PRICE") {
+      const absPV = Math.abs(this.tvm.PV);
+      const nTotal = Math.round(this.tvm.n);
+      const r = this.tvm.i / 100;
+      if (absPV <= 0 || nTotal <= 0 || nTotal > 600 || r < 0) return null;
+
+      const rows = [];
+      let balance = absPV;
+      let totalPayment = 0, totalInterest = 0, totalPrincipal = 0;
+
+      if (system === "SAC") {
+        const fixedPrincipal = absPV / nTotal;
+        for (let p = 1; p <= nTotal; p++) {
+          const interest = balance * r;
+          const payment = fixedPrincipal + interest;
+          balance = Math.max(0, balance - fixedPrincipal);
+          totalPayment += payment;
+          totalInterest += interest;
+          totalPrincipal += fixedPrincipal;
+          rows.push({ period: p, payment, interest, principal: fixedPrincipal, balance });
+        }
+      } else {
+        let pmt;
+        if (r === 0) pmt = absPV / nTotal;
+        else {
+          const factor = Math.pow(1 + r, -nTotal);
+          pmt = (absPV * r) / ((1 - factor) * (this.beginMode ? 1 + r : 1));
+        }
+        for (let p = 1; p <= nTotal; p++) {
+          const interest = this.beginMode && p === 1 ? 0 : balance * r;
+          const principal = pmt - interest;
+          balance = Math.max(0, balance - principal);
+          totalPayment += pmt;
+          totalInterest += interest;
+          totalPrincipal += principal;
+          rows.push({
+            period: p,
+            payment: pmt,
+            interest,
+            principal,
+            balance: p === nTotal && Math.abs(balance) < 0.05 ? 0 : balance,
+          });
+        }
+      }
+      return {
+        system,
+        pv: absPV,
+        ratePct: this.tvm.i,
+        n: nTotal,
+        rows,
+        totals: { payment: totalPayment, interest: totalInterest, principal: totalPrincipal },
+      };
+    }
+  }
+
+  return CalculatorEngine;
+});
+
+  </script>
+  <script>
+/**
+ * GR14A — Classic Horizontal Hardware UI, 7-Segment SVG LCD & Bonus Tools
+ */
+(function () {
+  "use strict";
+
+  const engine = new window.GR14AEngine();
+  if (!engine.loadFromLocalStorage()) {
+    // Show 0,00 cleanly on fresh boot
+    engine.X = 0;
+  }
+
+  const lcdGlass = document.getElementById("lcdGlass");
+  const lcdDigitsArea = document.getElementById("lcdDigitsArea");
+  const annAlg = document.getElementById("annAlg");
+  const annF = document.getElementById("annF");
+  const annG = document.getElementById("annG");
+  const annBegin = document.getElementById("annBegin");
+  const annDmy = document.getElementById("annDmy");
+  const annC = document.getElementById("annC");
+  const annPrefix = document.getElementById("annPrefix");
+
+  const btnF = document.getElementById("btnF");
+  const btnG = document.getElementById("btnG");
+  const histPlateBtn = document.getElementById("histPlateBtn");
+  const histCountBadge = document.getElementById("histCountBadge");
+  const grBadgeBtn = document.getElementById("grBadgeBtn");
+  const bottomBrandBtn = document.getElementById("bottomBrandBtn");
+
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalBody = document.getElementById("modalBody");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+  let activeModalTab = "HIST";
+  let amortSystem = "PRICE";
+
+  // ===========================================================================
+  // 7-Segment SVG LCD Renderer
+  // ===========================================================================
+  const SEG_POLYS = {
+    a: "4,2 21,2 18,5.6 7,5.6",
+    b: "22,3 22,19 18.4,17 18.4,6.6",
+    c: "22,21 22,37 18.4,33.4 18.4,23",
+    d: "7,34.4 18,34.4 21,38 4,38",
+    e: "3,21 6.6,23 6.6,33.4 3,37",
+    f: "3,3 6.6,6.6 6.6,17 3,19",
+    g: "4.2,20 7,18.1 18,18.1 20.8,20 18,21.9 7,21.9",
+  };
+
+  const CHAR_SEGS = {
+    "0": ["a", "b", "c", "d", "e", "f"],
+    "1": ["b", "c"],
+    "2": ["a", "b", "g", "e", "d"],
+    "3": ["a", "b", "g", "c", "d"],
+    "4": ["f", "g", "b", "c"],
+    "5": ["a", "f", "g", "c", "d"],
+    "6": ["a", "f", "e", "d", "c", "g"],
+    "7": ["a", "b", "c"],
+    "8": ["a", "b", "c", "d", "e", "f", "g"],
+    "9": ["a", "b", "c", "d", "f", "g"],
+    "-": ["g"],
+    "E": ["a", "f", "g", "e", "d"],
+    "r": ["e", "g"],
+    "o": ["c", "d", "e", "g"],
+    " ": [],
+  };
+
+  function parseToLcdCells(str) {
+    let s = String(str || "0");
+    let negSign = false;
+    if (s.startsWith("-")) {
+      negSign = true;
+      s = s.slice(1);
+    }
+
+    const cells = [];
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if ((ch === "." || ch === ",") && cells.length > 0) {
+        cells[cells.length - 1].punct = ch;
+      } else {
+        cells.push({ ch, punct: null });
+      }
+      if (cells.length >= 11) break;
+    }
+    return { negSign, cells };
+  }
+
+  function renderSevenSegment(displayStr) {
+    const { negSign, cells } = parseToLcdCells(displayStr);
+    const totalSlots = 11;
+    const cellPitch = 32;
+    const signWidth = 20;
+    const svgWidth = signWidth + totalSlots * cellPitch + 8;
+    const ink = "#120e1e";
+    const ghost = "rgba(18,14,30,0.06)";
+
+    let parts = [
+      `<svg class="lcd-svg" viewBox="0 0 ${svgWidth} 45" preserveAspectRatio="xMinYMid meet" aria-hidden="true">`,
+      `<g transform="translate(5, 1) skewX(-6)">`,
+    ];
+
+    // Leading minus sign slot
+    parts.push(
+      `<polygon points="2,18.2 14,18.2 15.5,20 14,21.8 2,21.8 0.5,20" fill="${negSign ? ink : ghost}" />`
+    );
+
+    for (let slot = 0; slot < totalSlots; slot++) {
+      const xOff = signWidth + slot * cellPitch;
+      const cell = cells[slot];
+      const activeList = cell ? CHAR_SEGS[cell.ch] || [] : [];
+
+      parts.push(`<g transform="translate(${xOff}, 0)">`);
+      for (const segKey of ["a", "b", "c", "d", "e", "f", "g"]) {
+        const isLit = activeList.includes(segKey);
+        parts.push(
+          `<polygon points="${SEG_POLYS[segKey]}" fill="${isLit ? ink : ghost}" />`
+        );
+      }
+
+      const hasDot = cell && (cell.punct === "." || cell.punct === ",");
+      const hasTail = cell && cell.punct === ",";
+      parts.push(
+        `<rect x="24.5" y="34.2" width="3.8" height="3.8" fill="${hasDot ? ink : ghost}" />`
+      );
+      if (hasTail) {
+        parts.push(`<polygon points="25.2,38 28.3,38 26.2,43.2 24.0,43.2" fill="${ink}" />`);
+      }
+      parts.push(`</g>`);
+    }
+
+    parts.push(`</g></svg>`);
+    lcdDigitsArea.innerHTML = parts.join("");
+  }
+
+  // ===========================================================================
+  // Haptics & Render Loop
+  // ===========================================================================
+  function haptic() {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
+        window.AndroidBridge.vibrate(11);
+        return;
+      }
+      if (navigator.vibrate) navigator.vibrate(10);
+    } catch (_) {}
+  }
+
+  function render() {
+    renderSevenSegment(engine.getDisplayText());
+
+    // LCD Annunciators
+    annAlg.classList.toggle("on", engine.mode === "ALG");
+    annF.classList.toggle("on", engine.shift === "f");
+    annG.classList.toggle("on", engine.shift === "g");
+    annBegin.classList.toggle("on", engine.beginMode);
+    annDmy.classList.toggle("on", engine.dmyMode);
+    annC.classList.toggle("on", engine.compoundOdd);
+
+    if (engine.pendingPrefix && engine.pendingPrefix !== "ON") {
+      annPrefix.textContent = engine.pendingPrefix;
+      annPrefix.classList.add("on");
+    } else {
+      annPrefix.textContent = "STO";
+      annPrefix.classList.remove("on");
+    }
+
+    btnF.classList.toggle("active-shift", engine.shift === "f");
+    btnG.classList.toggle("active-shift", engine.shift === "g");
+    if (histCountBadge) {
+      histCountBadge.textContent = String(engine.history ? engine.history.length : 0);
+    }
+  }
+
+  // ===========================================================================
+  // Keypad & Keyboard Listeners
+  // ===========================================================================
+  document.querySelectorAll(".keycap[data-k]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      haptic();
+      const k = btn.dataset.k;
+      // Special shortcut: g + 9 (MEM) opens the bonus GR14A financial panel!
+      if (engine.shift === "g" && k === "D9") {
+        engine.shift = null;
+        render();
+        openModal("AMORT");
+        return;
+      }
+      engine.pressPhysicalKey(k);
+      render();
+    });
+  });
+
+  // Tap LCD to copy value
+  lcdGlass.addEventListener("click", async () => {
+    const val = engine.getDisplayText();
+    haptic();
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
+        window.AndroidBridge.copyText(val);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(val);
+      }
+    } catch (_) {}
+  });
+
+  // Physical Keyboard Support
+  window.addEventListener("keydown", (e) => {
+    if (!modalBackdrop.classList.contains("hidden")) {
+      if (e.key === "Escape") closeModal();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    const k = e.key;
+    if (/^[0-9]$/.test(k)) {
+      e.preventDefault();
+      engine.pressPhysicalKey("D" + k);
+      render();
+    } else if (k === "." || k === ",") {
+      e.preventDefault();
+      engine.pressPhysicalKey("DOT");
+      render();
+    } else if (k === "+") {
+      e.preventDefault();
+      engine.pressPhysicalKey("ADD");
+      render();
+    } else if (k === "-") {
+      e.preventDefault();
+      engine.pressPhysicalKey("SUB");
+      render();
+    } else if (k === "*") {
+      e.preventDefault();
+      engine.pressPhysicalKey("MUL");
+      render();
+    } else if (k === "/") {
+      e.preventDefault();
+      engine.pressPhysicalKey("DIV");
+      render();
+    } else if (k === "Enter" || k === "=") {
+      e.preventDefault();
+      engine.pressPhysicalKey("ENTER");
+      render();
+    } else if (k === "Backspace" || k === "Delete" || k === "Escape") {
+      e.preventDefault();
+      engine.pressPhysicalKey("CLX");
+      render();
+    } else if (k === "f" || k === "F") {
+      e.preventDefault();
+      engine.pressPhysicalKey("F");
+      render();
+    } else if (k === "g" || k === "G") {
+      e.preventDefault();
+      engine.pressPhysicalKey("G");
+      render();
+    } else if (k === "%") {
+      e.preventDefault();
+      engine.pressPhysicalKey("PCT");
+      render();
+    }
+  });
+
+  // ===========================================================================
+  // Bonus Financial Panel (Opened by tapping HISTÓRICO, GR 14A Emblem, or g + MEM)
+  // ===========================================================================
+  if (histPlateBtn) {
+    histPlateBtn.addEventListener("click", () => {
+      haptic();
+      openModal("HIST");
+    });
+  }
+  grBadgeBtn.addEventListener("click", () => {
+    haptic();
+    openModal("HIST");
+  });
+  bottomBrandBtn.addEventListener("click", () => {
+    haptic();
+    openModal("HIST");
+  });
+  modalCloseBtn.addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  document.querySelectorAll(".m-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeModalTab = tab.dataset.tab;
+      updateModalTabs();
+      renderModalContent();
+    });
+  });
+
+  function updateModalTabs() {
+    document.querySelectorAll(".m-tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.tab === activeModalTab);
+    });
+  }
+
+  function openModal(tabName) {
+    activeModalTab = tabName || "AMORT";
+    updateModalTabs();
+    modalBackdrop.classList.remove("hidden");
+    renderModalContent();
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.add("hidden");
+    render();
+  }
+
+  window.gr14aHandleBack = function () {
+    if (!modalBackdrop.classList.contains("hidden")) {
+      closeModal();
+      return true;
+    }
+    return false;
+  };
+
+  function shareViaWhatsApp(text) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.shareWhatsApp === "function") {
+      window.AndroidBridge.shareWhatsApp(text);
+      return;
+    }
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+  }
+
+  function parseNum(s) {
+    if (typeof s !== "string") return NaN;
+    const t = s.trim().replace(/\s+/g, "");
+    if (!t) return NaN;
+    const lastComma = t.lastIndexOf(",");
+    const lastDot = t.lastIndexOf(".");
+    let normalized = t;
+    if (lastComma >= 0 && lastDot >= 0) {
+      if (lastComma > lastDot) {
+        normalized = t.replace(/\./g, "").replace(",", ".");
+      } else {
+        normalized = t.replace(/,/g, "");
+      }
+    } else if (lastComma >= 0) {
+      normalized = t.replace(",", ".");
+    } else if ((t.match(/\./g) || []).length > 1) {
+      normalized = t.replace(/\./g, "");
+    }
+    const v = parseFloat(normalized);
+    return Number.isFinite(v) ? v : NaN;
+  }
+
+  // ===========================================================================
+  // Automatic Daily Market Indicators (Banco Central do Brasil: USD PTAX & IPCA)
+  // ===========================================================================
+  const MARKET_KEY = "gr14a_market_v1";
+  let marketData = {
+    usd: null,
+    usdDate: "",
+    ipcaMonth: null,
+    ipcaMonthRef: "",
+    ipca12m: null,
+    updatedDay: "",
+    loading: false,
+  };
+
+  try {
+    const cachedMkt = JSON.parse(localStorage.getItem(MARKET_KEY) || "null");
+    if (cachedMkt && typeof cachedMkt === "object") {
+      marketData = Object.assign(marketData, cachedMkt, { loading: false });
+    }
+  } catch (_) {}
+
+  const nativeHttpPending = {};
+  let nativeReqSeq = 1;
+  window.__gr14aNativeHttpCb = function (reqId, body) {
+    const cb = nativeHttpPending[reqId];
+    if (cb) {
+      delete nativeHttpPending[reqId];
+      cb(body);
+    }
+  };
+
+  function fetchJson(url) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.fetchUrl === "function") {
+      return new Promise((resolve, reject) => {
+        const id = "r" + nativeReqSeq++;
+        const timer = setTimeout(() => {
+          delete nativeHttpPending[id];
+          reject(new Error("timeout"));
+        }, 9000);
+        nativeHttpPending[id] = (raw) => {
+          clearTimeout(timer);
+          try {
+            if (!raw) return reject(new Error("empty"));
+            resolve(JSON.parse(raw));
+          } catch (e) {
+            reject(e);
+          }
+        };
+        window.AndroidBridge.fetchUrl(id, url);
+      });
+    }
+    return fetch(url, { cache: "no-store" }).then((r) => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function todayIsoDate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  async function refreshMarketIndicators(force) {
+    if (marketData.loading) return;
+    const today = todayIsoDate();
+    if (!force && marketData.updatedDay === today && marketData.usd && marketData.ipca12m !== null) {
+      return;
+    }
+
+    marketData.loading = true;
+    updateMarketDomIfVisible();
+
+    if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
+      try {
+        const loc = await fetch("./local-market.json", { cache: "no-store" }).then((r) => r.json());
+        if (loc && loc.usd) {
+          marketData.usd = loc.usd;
+          marketData.usdDate = loc.usdDate;
+          marketData.ipcaMonth = loc.ipcaMonth;
+          marketData.ipcaMonthRef = loc.ipcaMonthRef;
+          marketData.ipca12m = loc.ipca12m;
+          marketData.loading = false;
+          marketData.updatedDay = today;
+          updateMarketDomIfVisible();
+          return;
+        }
+      } catch (_) {}
+    }
+
+    let gotAny = false;
+
+    // 1. Fetch USD (Try AwesomeAPI live spot first, fallback to Official Banco Central PTAX sgs.1)
+    try {
+      const spot = await fetchJson("https://economia.awesomeapi.com.br/json/last/USD-BRL");
+      const bid = spot && spot.USDBRL ? parseFloat(spot.USDBRL.bid) : NaN;
+      if (Number.isFinite(bid) && bid > 0) {
+        marketData.usd = bid;
+        const dt = new Date();
+        marketData.usdDate = `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        gotAny = true;
+      }
+    } catch (_) {}
+
+    if (!gotAny || !marketData.usd) {
+      try {
+        const bcbUsd = await fetchJson(
+          "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/1?formato=json"
+        );
+        if (Array.isArray(bcbUsd) && bcbUsd.length > 0) {
+          const val = parseFloat(String(bcbUsd[0].valor).replace(",", "."));
+          if (Number.isFinite(val) && val > 0) {
+            marketData.usd = val;
+            marketData.usdDate = String(bcbUsd[0].data || "").slice(0, 5);
+            gotAny = true;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 2. Fetch Official IPCA (Banco Central sgs.433 — last 12 months)
+    try {
+      const bcbIpca = await fetchJson(
+        "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/12?formato=json"
+      );
+      if (Array.isArray(bcbIpca) && bcbIpca.length > 0) {
+        let acc = 1;
+        for (const row of bcbIpca) {
+          const mRate = parseFloat(String(row.valor).replace(",", "."));
+          if (Number.isFinite(mRate)) {
+            acc *= 1 + mRate / 100;
+          }
+        }
+        const lastRow = bcbIpca[bcbIpca.length - 1];
+        const lastVal = parseFloat(String(lastRow.valor).replace(",", "."));
+        marketData.ipca12m = (acc - 1) * 100;
+        marketData.ipcaMonth = Number.isFinite(lastVal) ? lastVal : null;
+        // "01/10/2026" -> "10/2026"
+        marketData.ipcaMonthRef = String(lastRow.data || "").slice(3, 10);
+        gotAny = true;
+      }
+    } catch (_) {}
+
+    marketData.loading = false;
+    if (gotAny) {
+      marketData.updatedDay = today;
+      try {
+        localStorage.setItem(
+          MARKET_KEY,
+          JSON.stringify({
+            usd: marketData.usd,
+            usdDate: marketData.usdDate,
+            ipcaMonth: marketData.ipcaMonth,
+            ipcaMonthRef: marketData.ipcaMonthRef,
+            ipca12m: marketData.ipca12m,
+            updatedDay: marketData.updatedDay,
+          })
+        );
+      } catch (_) {}
+    }
+    updateMarketDomIfVisible();
+  }
+
+  function updateMarketDomIfVisible() {
+    const usdValEl = document.getElementById("mktUsdVal");
+    const usdMetaEl = document.getElementById("mktUsdMeta");
+    const ipcaValEl = document.getElementById("mktIpcaVal");
+    const ipcaMetaEl = document.getElementById("mktIpcaMeta");
+    if (!usdValEl || !ipcaValEl) return;
+
+    usdValEl.textContent = marketData.usd
+      ? "R$ " + engine.formatNumber(marketData.usd, 4)
+      : marketData.loading
+      ? "Buscando..."
+      : "Sem rede";
+    usdMetaEl.textContent = marketData.usd
+      ? `Atualizado ${marketData.usdDate || "hoje"} • toque p/ visor`
+      : "Conecte à internet p/ atualizar";
+
+    ipcaValEl.textContent =
+      marketData.ipca12m !== null
+        ? engine.formatNumber(marketData.ipca12m, 2) + "%"
+        : marketData.loading
+        ? "Buscando..."
+        : "Sem rede";
+    ipcaMetaEl.textContent =
+      marketData.ipcaMonth !== null
+        ? `Mês (${marketData.ipcaMonthRef}): ${engine.formatNumber(marketData.ipcaMonth, 2)}% • toque p/ visor`
+        : "IPCA Oficial Banco Central";
+  }
+
+  let marginCostDraft = "";
+  let marginSaleDraft = "";
+  try {
+    const savedM = JSON.parse(localStorage.getItem("gr14a_margin_v1") || "null");
+    if (savedM && typeof savedM === "object") {
+      marginCostDraft = savedM.cost || "";
+      marginSaleDraft = savedM.sale || "";
+    }
+  } catch (_) {}
+
+  function saveMarginDraft() {
+    try {
+      localStorage.setItem(
+        "gr14a_margin_v1",
+        JSON.stringify({ cost: marginCostDraft, sale: marginSaleDraft })
+      );
+    } catch (_) {}
+  }
+
+  function renderModalContent() {
+    if (activeModalTab === "HIST") {
+      const items = engine.history || [];
+
+      let listSectionHtml = "";
+      if (items.length === 0) {
+        listSectionHtml = `
+          <div style="padding:12px 8px; text-align:center; color:#c4b5fd; font-size:0.76rem;">
+            Nenhuma conta gravada ainda. Suas últimas 10 contas aparecerão aqui.
+          </div>
+        `;
+      } else {
+        let listHtml = "";
+        items.forEach((h, idx) => {
+          listHtml += `
+            <div class="hist-item" data-hidx="${idx}" title="Toque para puxar este resultado para o visor">
+              <div class="hist-left">
+                <div class="hist-meta">
+                  ${h.tag ? `<span class="hist-tag">${h.tag}</span>` : ""}
+                  <span>${h.time || ""}</span>
+                </div>
+                <div class="hist-expr">${h.expr}</div>
+              </div>
+              <div class="hist-res">= ${engine.formatNumber(h.value)}${h.tag === "MARGEM" ? "%" : ""}</div>
+            </div>
+          `;
+        });
+        listSectionHtml = `
+          <div style="font-size:0.7rem; color:#a78bfa; margin-bottom:5px;">
+            Últimas contas (até 10 — toque para jogar no visor):
+          </div>
+          <div class="hist-list">${listHtml}</div>
+          <div class="m-row" style="justify-content:space-between; margin-bottom:0;">
+            <button id="mClearHist" class="m-tab" type="button">🗑 Limpar Histórico</button>
+            <button id="mWaHist" class="m-btn wa" type="button">Enviar Histórico no WhatsApp</button>
+          </div>
+        `;
+      }
+
+      modalBody.innerHTML = `
+        <div class="market-strip">
+          <div id="mktUsdCard" class="market-pill" title="Toque para enviar o valor do Dólar para o visor">
+            <div class="market-pill-left">
+              <span class="market-pill-title">💵 DÓLAR HOJE</span>
+              <span id="mktUsdMeta" class="market-pill-meta">Banco Central</span>
+            </div>
+            <div id="mktUsdVal" class="market-pill-val">—</div>
+          </div>
+          <div id="mktIpcaCard" class="market-pill" title="Toque para enviar o IPCA 12m para o visor">
+            <div class="market-pill-left">
+              <span class="market-pill-title">📈 INFLAÇÃO IPCA (12M)</span>
+              <span id="mktIpcaMeta" class="market-pill-meta">Banco Central</span>
+            </div>
+            <div id="mktIpcaVal" class="market-pill-val">—</div>
+          </div>
+          <button id="mktRefreshBtn" class="market-refresh-btn" type="button" title="Atualizar Dólar e IPCA agora">↻</button>
+        </div>
+
+        <div class="margin-card">
+          <div class="margin-header">
+            <span>⚙️ Cálculo Rápido — Margem de Peça</span>
+            <span class="margin-formula-hint">(Venda − Custo) ÷ Venda</span>
+          </div>
+          <div class="margin-controls">
+            <div class="margin-field">
+              <label for="mPieceCost">Custo (R$)</label>
+              <input id="mPieceCost" class="margin-input" type="text" inputmode="decimal" placeholder="Ex: 60,00" value="${marginCostDraft}" />
+            </div>
+            <div class="margin-field">
+              <label for="mPieceSale">Valor Venda (R$)</label>
+              <input id="mPieceSale" class="margin-input" type="text" inputmode="decimal" placeholder="Ex: 100,00" value="${marginSaleDraft}" />
+            </div>
+            <div class="margin-result-box">
+              <div id="mPieceMarginVal" class="margin-res-main">Margem: —</div>
+              <div id="mPieceProfitVal" class="margin-res-sub">Lucro: —</div>
+            </div>
+            <button id="mSaveMarginBtn" class="m-btn" type="button" title="Gravar esta margem no histórico">+ Gravar</button>
+          </div>
+        </div>
+        ${listSectionHtml}
+      `;
+
+      updateMarketDomIfVisible();
+      refreshMarketIndicators(false);
+
+      document.getElementById("mktUsdCard").addEventListener("click", () => {
+        if (!marketData.usd) return;
+        haptic();
+        engine.commitEntry();
+        if (engine.mode === "RPN" && engine.stackLift) engine.liftStack();
+        engine.X = marketData.usd;
+        engine.stackLift = true;
+        engine.tvmJustUsed = false;
+        engine.saveToLocalStorage();
+        closeModal();
+      });
+
+      document.getElementById("mktIpcaCard").addEventListener("click", () => {
+        if (marketData.ipca12m === null) return;
+        haptic();
+        engine.commitEntry();
+        if (engine.mode === "RPN" && engine.stackLift) engine.liftStack();
+        engine.X = parseFloat(marketData.ipca12m.toFixed(4));
+        engine.stackLift = true;
+        engine.tvmJustUsed = false;
+        engine.saveToLocalStorage();
+        closeModal();
+      });
+
+      document.getElementById("mktRefreshBtn").addEventListener("click", () => {
+        haptic();
+        refreshMarketIndicators(true);
+      });
+
+      const costEl = document.getElementById("mPieceCost");
+      const saleEl = document.getElementById("mPieceSale");
+      const marginOut = document.getElementById("mPieceMarginVal");
+      const profitOut = document.getElementById("mPieceProfitVal");
+      const saveMarginBtn = document.getElementById("mSaveMarginBtn");
+
+      const computeLiveMargin = () => {
+        marginCostDraft = costEl.value;
+        marginSaleDraft = saleEl.value;
+        saveMarginDraft();
+        const c = parseNum(costEl.value);
+        const v = parseNum(saleEl.value);
+        if (!Number.isFinite(c) || !Number.isFinite(v) || v === 0) {
+          marginOut.textContent = "Margem: —";
+          marginOut.classList.remove("neg");
+          profitOut.textContent = "Lucro: —";
+          return null;
+        }
+        const profit = v - c;
+        const marginPct = ((v - c) / v) * 100;
+        marginOut.textContent = `Margem: ${engine.formatNumber(marginPct, 2)}%`;
+        marginOut.classList.toggle("neg", marginPct < 0);
+        profitOut.textContent = `Lucro: R$ ${engine.formatNumber(profit, 2)} (${engine.formatNumber((v - c) / v, 4)})`;
+        return { c, v, profit, marginPct };
+      };
+
+      costEl.addEventListener("input", computeLiveMargin);
+      saleEl.addEventListener("input", computeLiveMargin);
+      computeLiveMargin();
+
+      saveMarginBtn.addEventListener("click", () => {
+        const res = computeLiveMargin();
+        if (!res) return;
+        haptic();
+        engine.addHistory(
+          `Peça (Custo ${engine.formatNumber(res.c, 2)} | Venda ${engine.formatNumber(res.v, 2)})`,
+          res.marginPct,
+          "MARGEM"
+        );
+        engine.saveToLocalStorage();
+        render();
+        renderModalContent();
+      });
+
+      if (items.length > 0) {
+        modalBody.querySelectorAll(".hist-item").forEach((row) => {
+          row.addEventListener("click", () => {
+            const idx = parseInt(row.dataset.hidx, 10);
+            const item = items[idx];
+            if (!item) return;
+            haptic();
+            engine.commitEntry();
+            if (engine.mode === "RPN" && engine.stackLift) {
+              engine.liftStack();
+            }
+            engine.X = item.value;
+            engine.stackLift = true;
+            engine.tvmJustUsed = false;
+            engine.saveToLocalStorage();
+            closeModal();
+          });
+        });
+
+        document.getElementById("mClearHist").addEventListener("click", () => {
+          haptic();
+          engine.clearHistory();
+          render();
+          renderModalContent();
+        });
+
+        document.getElementById("mWaHist").addEventListener("click", () => {
+          const lines = ["*GR14A - Graminho | Histórico de Contas*"];
+          items.slice(0, 10).forEach((h) => {
+            const suffix = h.tag === "MARGEM" ? "%" : "";
+            lines.push(`• ${h.expr} = *${engine.formatNumber(h.value)}${suffix}*`);
+          });
+          shareViaWhatsApp(lines.join("\n"));
+        });
+      }
+      return;
+    }
+
+    if (activeModalTab === "AMORT") {
+      const sched = engine.generateAmortSchedule(amortSystem);
+      const pvVal = Math.abs(engine.tvm.PV) > 0 ? Math.abs(engine.tvm.PV) : 50000;
+      const iVal = engine.tvm.i > 0 ? engine.tvm.i : 1.5;
+      const nVal = engine.tvm.n > 0 ? Math.round(engine.tvm.n) : 24;
+
+      let rowsHtml = "";
+      if (sched) {
+        for (const r of sched.rows) {
+          rowsHtml += `<tr><td>${r.period}</td><td>${engine.formatNumber(r.payment, 2)}</td><td>${engine.formatNumber(r.interest, 2)}</td><td>${engine.formatNumber(r.principal, 2)}</td><td>${engine.formatNumber(r.balance, 2)}</td></tr>`;
+        }
+      }
+
+      modalBody.innerHTML = `
+        <div class="m-row">
+          <button class="m-tab ${amortSystem === "PRICE" ? "active" : ""}" data-sys="PRICE">PRICE</button>
+          <button class="m-tab ${amortSystem === "SAC" ? "active" : ""}" data-sys="SAC">SAC</button>
+          <span>PV:</span><input id="mPv" class="m-input" value="${engine.formatNumber(pvVal, 2)}" />
+          <span>i%:</span><input id="mRate" class="m-input" style="width:70px" value="${engine.formatNumber(iVal, 2)}" />
+          <span>n:</span><input id="mN" class="m-input" style="width:60px" type="number" value="${nVal}" />
+          <button id="mCalcAmort" class="m-btn">Simular</button>
+        </div>
+        ${
+          sched
+            ? `<div class="m-table-wrap">
+                <table class="m-table">
+                  <thead><tr><th>#</th><th>Parcela</th><th>Juros</th><th>Amort.</th><th>Saldo</th></tr></thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+              <div class="m-row" style="justify-content:space-between;">
+                <span>Total Juros: <strong>R$ ${engine.formatNumber(sched.totals.interest, 2)}</strong> | Total Pago: <strong>R$ ${engine.formatNumber(sched.totals.payment, 2)}</strong></span>
+                <button id="mWaAmort" class="m-btn wa">Enviar no WhatsApp</button>
+              </div>`
+            : `<p>Toque em <strong>Simular</strong> para gerar a tabela completa.</p>`
+        }
+      `;
+
+      const syncAmort = () => {
+        engine.tvm.PV = Math.abs(parseNum(document.getElementById("mPv").value));
+        engine.tvm.i = parseNum(document.getElementById("mRate").value);
+        engine.tvm.n = Math.max(1, Math.min(600, parseInt(document.getElementById("mN").value, 10) || 12));
+        engine.tvm.FV = 0;
+        const pmt = engine.solveTVM("PMT");
+        if (pmt !== null) engine.tvm.PMT = pmt;
+        engine.saveToLocalStorage();
+      };
+
+      modalBody.querySelectorAll("[data-sys]").forEach((b) => {
+        b.addEventListener("click", () => {
+          syncAmort();
+          amortSystem = b.dataset.sys;
+          renderModalContent();
+        });
+      });
+
+      document.getElementById("mCalcAmort").addEventListener("click", () => {
+        syncAmort();
+        renderModalContent();
+      });
+
+      const waBtn = document.getElementById("mWaAmort");
+      if (waBtn && sched) {
+        waBtn.addEventListener("click", () => {
+          const p1 = sched.rows[0].payment;
+          const pLast = sched.rows[sched.rows.length - 1].payment;
+          shareViaWhatsApp(
+            [
+              `*GR14A — Simulação (${sched.system})*`,
+              `• Valor (PV): R$ ${engine.formatNumber(sched.pv, 2)}`,
+              `• Taxa (i): ${engine.formatNumber(sched.ratePct, 2)}% | Prazo: ${sched.n}x`,
+              sched.system === "PRICE"
+                ? `• *Parcela Fixa:* R$ ${engine.formatNumber(p1, 2)}`
+                : `• *1ª Parcela:* R$ ${engine.formatNumber(p1, 2)} | *Última:* R$ ${engine.formatNumber(pLast, 2)}`,
+              `• Total Juros: R$ ${engine.formatNumber(sched.totals.interest, 2)}`,
+            ].join("\n")
+          );
+        });
+      }
+    } else if (activeModalTab === "CF") {
+      const exp = engine.expandCashFlows();
+      const npv = exp.length
+        ? window.GR14AEngine.computeNPVFromExpanded(exp, engine.tvm.i / 100)
+        : 0;
+
+      modalBody.innerHTML = `
+        <p style="margin-top:0">
+          <strong>CF₀:</strong> ${engine.formatNumber(engine.cf0, 2)} |
+          <strong>Séries CFj:</strong> ${engine.flows.length} |
+          <strong>Taxa i:</strong> ${engine.formatNumber(engine.tvm.i, 2)}% |
+          <strong>VPL atual:</strong> R$ ${engine.formatNumber(npv, 2)}
+        </p>
+        <p style="color:#9ca3af; font-size:0.75rem;">
+          No teclado clássico: digite o aporte inicial, toque <code>CHS</code> → <code>g</code> → <code>CFo</code>. Digite cada retorno → <code>g</code> → <code>CFj</code> (e repetições → <code>g</code> → <code>Nj</code>). Depois informe a taxa em <code>i</code> e toque <code>f</code> → <code>NPV</code> (VPL) ou <code>f</code> → <code>IRR</code> (TIR).
+        </p>
+        <button id="mWaCf" class="m-btn wa">Enviar VPL/Fluxo no WhatsApp</button>
+      `;
+
+      document.getElementById("mWaCf").addEventListener("click", () => {
+        shareViaWhatsApp(
+          `*GR14A — Fluxo de Caixa*\n• CF₀: R$ ${engine.formatNumber(engine.cf0, 2)}\n• Taxa i: ${engine.formatNumber(engine.tvm.i, 2)}%\n• *VPL:* R$ ${engine.formatNumber(npv, 2)}`
+        );
+      });
+    } else {
+      modalBody.innerHTML = `
+        <div class="m-row" style="margin-bottom:10px;">
+          <button id="mToggleMode" class="m-btn">Modo Atual: ${engine.mode} (Toque p/ alternar RPN/ALG)</button>
+          <button id="mToggleSep" class="m-btn">Separador: ${engine.commaDecimal ? "Brasil (1.000,00)" : "EUA (1,000.00)"}</button>
+        </div>
+        <div style="font-size:0.76rem; line-height:1.5; color:#d1d5db;">
+          • <strong>Casas decimais:</strong> toque <strong style="color:#c084fc">f</strong> + número (<code>0</code> a <code>9</code>). Ex: <code>f</code> <code>2</code> = 2 casas.<br/>
+          • <strong>Limpar Financeiro / Tudo:</strong> <strong style="color:#c084fc">f</strong> + <code>FIN</code> (em x⇄y) ou <strong style="color:#c084fc">f</strong> + <code>REG</code> (em CLx).<br/>
+          • <strong>Alternar RPN / Algébrico:</strong> tecla <code>R/S</code>.<br/>
+          • <strong>Alternar Vírgula / Ponto:</strong> tecla <code>ON</code> seguida de <code>•</code>.<br/>
+          • <strong>Abrir este painel rápido:</strong> toque no emblema roxo <strong>GR 14A</strong> ou <strong style="color:#38bdf8">g</strong> + <code>MEM</code>.
+        </div>
+      `;
+
+      document.getElementById("mToggleMode").addEventListener("click", () => {
+        engine.toggleMode();
+        render();
+        renderModalContent();
+      });
+      document.getElementById("mToggleSep").addEventListener("click", () => {
+        engine.toggleDecimalStyle();
+        render();
+        renderModalContent();
+      });
+    }
+  }
+
+  if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  render();
+  refreshMarketIndicators(false);
+})();
+
+  </script>
+</body>
+</html>
