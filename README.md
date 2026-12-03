@@ -2,13 +2,17 @@
 
 Calculadora financeira profissional em formato horizontal clássico (**Edição Black Titanium & Roxo Ametista**), com modos **RPN** e **Algébrico**, funções completas `f` / `g`, módulo dedicado **Mesa Automóvel** (0km Varejo, Venda Direta e Seminovos), histórico de contas e consulta diária automática de **Dólar Hoje** e **Inflação (IPCA)** direto do Banco Central do Brasil.
 
-## Instalação no Celular (PWA — Android & iPhone)
+## Instalação no Celular
 
-Acesse o link oficial de instalação: **https://warzonisoficial-gif.github.io/gr14a/**
+### Android (Arquivo APK direto — com atualização automática OTA)
+1. Baixe o arquivo **[GR14A.apk](https://github.com/warzonisoficial-gif/gr14a/raw/main/GR14A.apk)** (ou envie como documento pelo WhatsApp).
+2. Toque no arquivo no celular Android e confirme a instalação.
+3. O aplicativo abre travado na **horizontal** em tela cheia, funciona offline e sincroniza atualizações automaticamente.
 
-1. **Android (Chrome):** Abra o link e toque em **Instalar Aplicativo**.
-2. **iPhone (Safari):** Abra o link, toque em **Compartilhar → Adicionar à Tela de Início**.
-3. Abra pelo ícone **GR14A** criado na sua tela inicial — o aplicativo funciona em tela cheia na horizontal (inclusive offline) e recebe atualizações automaticamente.
+### iPhone (iOS) & Web App (PWA)
+1. Acesse **https://warzonisoficial-gif.github.io/gr14a/**.
+2. No Android toque em **Instalar Aplicativo**; no iPhone (Safari) toque em **Compartilhar → Adicionar à Tela de Início**.
+3. Abra pelo ícone **GR14A** criado na tela inicial.
 
 ## Principais Recursos
 - **Financeiro Completo (TVM):** `n`, `i`, `PV`, `PMT`, `FV`, `12×`, `12÷`, `BEG`/`END`, `AMORT` e Tabela **Price / SAC** completa com envio para WhatsApp.

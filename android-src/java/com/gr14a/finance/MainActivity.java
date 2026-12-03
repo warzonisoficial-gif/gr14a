@@ -6,6 +6,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -27,6 +28,8 @@ import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -82,7 +85,8 @@ public class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 if (uri == null) return false;
                 String url = uri.toString();
-                if (url.startsWith("file:///android_asset/")) {
+                String internalPrefix = "file://" + getFilesDir().getAbsolutePath();
+                if (url.startsWith("file:///android_asset/") || url.startsWith(internalPrefix)) {
                     return false;
                 }
                 try {
@@ -116,7 +120,106 @@ public class MainActivity extends Activity {
             );
         }
 
-        webView.loadUrl("file:///android_asset/www/index.html");
+        int localVer = readLocalVersionCode();
+        File otaFile = new File(new File(getFilesDir(), "ota_www"), "index.html");
+        SharedPreferences otaPrefs = getSharedPreferences("gr14a_ota", Context.MODE_PRIVATE);
+        if (otaFile.exists() && otaFile.length() > 10000 && otaPrefs.getInt("apk_ver", 0) == localVer) {
+            webView.loadUrl("file://" + otaFile.getAbsolutePath());
+        } else {
+            webView.loadUrl("file:///android_asset/www/index.html");
+        }
+        syncOtaAssetsAsync(localVer);
+    }
+
+    private int readLocalVersionCode() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception e) {
+            return 15;
+        }
+    }
+
+    private String httpGetText(String urlStr) {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(urlStr);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(9000);
+            conn.setReadTimeout(12000);
+            conn.setRequestProperty("User-Agent", "GR14A-Android/2.9");
+            int code = conn.getResponseCode();
+            if (code >= 200 && code < 300) {
+                StringBuilder sb = new StringBuilder();
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+                try {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        sb.append(line).append('\n');
+                    }
+                } finally {
+                    br.close();
+                }
+                return sb.toString();
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return null;
+    }
+
+    private void syncOtaAssetsAsync(final int localVer) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String swBody = httpGetText("https://raw.githubusercontent.com/warzonisoficial-gif/gr14a/main/sw.js?t=" + System.currentTimeMillis());
+                    if (swBody == null || swBody.isEmpty()) return;
+                    int q1 = swBody.indexOf("gr14a-pwa-v");
+                    if (q1 < 0) return;
+                    int q2 = swBody.indexOf("\"", q1);
+                    if (q2 < 0) return;
+                    String remoteCacheTag = swBody.substring(q1, q2).trim();
+                    if (remoteCacheTag.isEmpty()) return;
+
+                    SharedPreferences prefs = getSharedPreferences("gr14a_ota", Context.MODE_PRIVATE);
+                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v34");
+                    if (remoteCacheTag.equals(savedTag) && prefs.getInt("apk_ver", 0) == localVer) {
+                        return;
+                    }
+
+                    String bundleHtml = httpGetText("https://raw.githubusercontent.com/warzonisoficial-gif/gr14a/main/GR14A-Arquivo-Unico.html?t=" + System.currentTimeMillis());
+                    if (bundleHtml == null || bundleHtml.length() < 50000 || !bundleHtml.contains("GR14AEngine") || !bundleHtml.contains("</html>")) {
+                        return;
+                    }
+
+                    File otaDir = new File(getFilesDir(), "ota_www");
+                    if (!otaDir.exists()) {
+                        otaDir.mkdirs();
+                    }
+                    File targetFile = new File(otaDir, "index.html");
+                    File tmpFile = new File(otaDir, "index.html.tmp");
+                    FileOutputStream fos = new FileOutputStream(tmpFile, false);
+                    try {
+                        fos.write(bundleHtml.getBytes(StandardCharsets.UTF_8));
+                        fos.flush();
+                    } finally {
+                        fos.close();
+                    }
+                    if (targetFile.exists()) {
+                        targetFile.delete();
+                    }
+                    if (tmpFile.renameTo(targetFile)) {
+                        prefs.edit()
+                            .putString("cache_tag", remoteCacheTag)
+                            .putInt("apk_ver", localVer)
+                            .apply();
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }).start();
     }
 
     @Override
