@@ -543,7 +543,7 @@
       const prev = inputs[currentIdx];
       if (!prev) return;
       const mode = getInpFmtMode(prev);
-      if (mode === "brl" || mode === "pct" || mode === "int") {
+      if (mode === "brl" || mode === "pct" || mode === "rate" || mode === "int") {
         const formatted = formatPtBrCommit(prev.value, mode);
         if (prev.value !== formatted) {
           prev.value = formatted;
@@ -579,6 +579,8 @@
         const val = Math.abs(engine.X || 0);
         if (mode === "int") {
           inp.value = val >= 1 ? String(Math.round(val)) : "1";
+        } else if (mode === "rate") {
+          inp.value = formatPtBrCommit(String(Math.round(val * 10000) / 10000).replace(".", ","), mode);
         } else {
           inp.value = formatPtBrCommit(String(Math.round(val * 100) / 100).replace(".", ","), mode);
         }
@@ -1639,7 +1641,7 @@
         </div>
         <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.65rem; color:#9ca3af;">
           <span style="flex:1 1 280px;">
-            <strong>GR14A — Graminho (v3.1.1)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+            <strong>GR14A — Graminho (v3.1.2)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
           </span>
           <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">Painel de Instalações</button>
         </div>
@@ -1723,7 +1725,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 23;
+  const LOCAL_APK_VERSION_CODE = 24;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {

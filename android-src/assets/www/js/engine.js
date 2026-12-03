@@ -28,7 +28,13 @@
   }
 
   function cleanZero(v) {
-    return Math.abs(v) < 1e-13 ? 0 : v;
+    if (!isFiniteNum(v)) return v;
+    if (Math.abs(v) < 1e-13) return 0;
+    // Strip IEEE-754 binary tail noise (e.g. 0.1+0.2 -> 0.3, 2.3*100 -> 230) while keeping 12 sig digits
+    if (Math.abs(v) >= 1e-9 && Math.abs(v) < 1e15) {
+      return parseFloat(v.toPrecision(12));
+    }
+    return v;
   }
 
   class CalculatorEngine {
@@ -85,6 +91,16 @@
       }
 
       this.error = null;
+      this.dateDisplay = null;
+    }
+
+    finishAlgStandalone() {
+      if (this.mode === "ALG") {
+        this.algOp = null;
+        this.algLeft = null;
+        this.algWaitingRight = true;
+      }
+      this.stackLift = true;
     }
 
     addHistory(expr, val, tag = "") {
@@ -296,6 +312,9 @@
 
     getDisplayText() {
       if (this.error) return this.error;
+      if (this.dateDisplay && this.entryBuffer === null) {
+        return this.dateDisplay;
+      }
       const { dec, grp } = this.seps;
 
       if (this.entryBuffer !== null) {
@@ -366,6 +385,10 @@
     // Main Key Press Handler (takes physical key ID from 10x4 layout)
     // =========================================================================
     pressPhysicalKey(keyId) {
+      // Clear transient date display formatting on any subsequent interaction
+      if (keyId !== "F" && keyId !== "G") {
+        this.dateDisplay = null;
+      }
       // If error is displayed, any key clears error first; ON/CLx just clears error
       if (this.error) {
         this.error = null;
@@ -428,6 +451,13 @@
         return true;
       }
 
+      // STO + EEX toggles odd-period compound mode 'C' (authentic HP 12C shortcut)
+      if (p === "STO" && keyId === "EEX") {
+        this.pendingPrefix = null;
+        this.compoundOdd = !this.compoundOdd;
+        return true;
+      }
+
       // STO + arithmetic operator (+, -, *, /)
       if (p === "STO" && ["ADD", "SUB", "MUL", "DIV"].includes(keyId)) {
         const map = { ADD: "STO+", SUB: "STO-", MUL: "STO*", DIV: "STO/" };
@@ -486,11 +516,7 @@
         this.pendingPrefix = null;
         this.commitEntry();
         if (p === "STO") {
-          if (tk === "i" && keyId === "I") {
-            this.compoundOdd = !this.compoundOdd;
-          } else {
-            this.tvm[tk] = this.X;
-          }
+          this.tvm[tk] = this.X;
           this.stackLift = true;
         } else if (p === "RCL") {
           if (this.mode === "RPN" && this.stackLift) this.liftStack();
@@ -654,12 +680,12 @@
           break;
 
         case "SST":
-          // Cycle preview of cash flow entries if any
+          // Cycle preview of cash flow entries forward
           this.commitEntry();
           if (this.flows.length > 0) {
             this.cfStepIndex = (this.cfStepIndex % this.flows.length) + 1;
             this.X = this.flows[this.cfStepIndex - 1].amount;
-            this.stackLift = true;
+            this.finishAlgStandalone();
           }
           break;
       }
@@ -707,8 +733,9 @@
           this.tvmJustUsed = false;
           this.commitEntry();
           this.lastX = this.X;
-          this.X = parseFloat(this.X.toFixed(this.decimals));
+          this.X = cleanZero(parseFloat(this.X.toFixed(this.decimals)));
           this.stackLift = true;
+          this.algWaitingRight = false;
           break;
 
         case "FV": // IRR
@@ -717,26 +744,30 @@
           this.handleIRR();
           break;
 
-        case "POW": // BOND PRICE / Effective monthly from annual (aa->am) if n=0
+        case "POW": // Effective monthly from annual (a.a. -> a.m.)
           this.tvmJustUsed = false;
           this.commitEntry();
-          if (this.X > -100) {
-            this.lastX = this.X;
-            this.X = cleanZero((Math.pow(1 + this.X / 100, 1 / 12) - 1) * 100);
-            this.addHistory(`Taxa a.a. → a.m. (${this.formatNumber(this.lastX)}%)`, this.X, "TAXA");
-            this.stackLift = true;
+          if (this.X <= -100) {
+            this.error = "Error 5";
+            return;
           }
+          this.lastX = this.X;
+          this.X = cleanZero((Math.pow(1 + this.X / 100, 1 / 12) - 1) * 100);
+          this.addHistory(`Taxa a.a. → a.m. (${this.formatNumber(this.lastX)}%)`, this.X, "TAXA");
+          this.finishAlgStandalone();
           break;
 
-        case "INV": // YTM / Effective annual from monthly (am->aa)
+        case "INV": // Effective annual from monthly (a.m. -> a.a.)
           this.tvmJustUsed = false;
           this.commitEntry();
-          if (this.X > -100) {
-            this.lastX = this.X;
-            this.X = cleanZero((Math.pow(1 + this.X / 100, 12) - 1) * 100);
-            this.addHistory(`Taxa a.m. → a.a. (${this.formatNumber(this.lastX)}%)`, this.X, "TAXA");
-            this.stackLift = true;
+          if (this.X <= -100) {
+            this.error = "Error 5";
+            return;
           }
+          this.lastX = this.X;
+          this.X = cleanZero((Math.pow(1 + this.X / 100, 12) - 1) * 100);
+          this.addHistory(`Taxa a.m. → a.a. (${this.formatNumber(this.lastX)}%)`, this.X, "TAXA");
+          this.finishAlgStandalone();
           break;
 
         case "PCT_TOTAL": // SL (Straight-Line Depreciation)
@@ -790,7 +821,7 @@
           this.X = cleanZero(this.X * 12);
           this.tvm.n = this.X;
           this.tvmJustUsed = true;
-          this.stackLift = true;
+          this.finishAlgStandalone();
           break;
 
         case "I": // 12÷
@@ -799,7 +830,7 @@
           this.X = cleanZero(this.X / 12);
           this.tvm.i = this.X;
           this.tvmJustUsed = true;
-          this.stackLift = true;
+          this.finishAlgStandalone();
           break;
 
         case "PV": // CFo
@@ -810,7 +841,7 @@
           this.flows = [];
           this.cfStepIndex = 0;
           this.mem[0] = this.X;
-          this.stackLift = true;
+          this.finishAlgStandalone();
           break;
 
         case "PMT": // CFj
@@ -822,7 +853,17 @@
           }
           this.flows.push({ amount: this.X, count: 1 });
           this.cfStepIndex = this.flows.length;
-          this.stackLift = true;
+          this.finishAlgStandalone();
+          break;
+
+        case "SST": // BST (step backward through cash flow entries)
+          this.commitEntry();
+          if (this.flows.length > 0) {
+            this.cfStepIndex =
+              this.cfStepIndex <= 1 ? this.flows.length : this.cfStepIndex - 1;
+            this.X = this.flows[this.cfStepIndex - 1].amount;
+            this.finishAlgStandalone();
+          }
           break;
 
         case "FV": // Nj
@@ -1044,7 +1085,7 @@
         case "-": return a - b;
         case "*": return a * b;
         case "/": return b === 0 ? NaN : a / b;
-        case "POW": return Math.pow(a, b);
+        case "POW": return a === 0 && b <= 0 ? NaN : Math.pow(a, b);
         default: return b;
       }
     }
@@ -1208,7 +1249,9 @@
       for (let k = 2; k <= n; k++) prod *= k;
       this.lastX = this.X;
       this.X = prod;
+      this.addHistory(`${n}!`, this.X, "MAT");
       this.stackLift = true;
+      this.algWaitingRight = false;
     }
 
     handleSimpleInterest() {
@@ -1221,7 +1264,12 @@
       this.Z = int365;
       this.Y = cleanZero(-pv);
       this.X = int360;
-      this.stackLift = true;
+      this.addHistory(
+        `Juros Simples (${n}d @ ${this.formatNumber(this.tvm.i)}% a.a. | 365d=${this.formatNumber(int365)})`,
+        this.X,
+        "INT"
+      );
+      this.finishAlgStandalone();
     }
 
     // =========================================================================
@@ -1264,6 +1312,27 @@
         : parseFloat(`${month}.${dStr}${yStr}`);
     }
 
+    formatCalcDateDisplay(dt) {
+      const day = dt.getUTCDate();
+      const month = dt.getUTCMonth() + 1;
+      const year = dt.getUTCFullYear();
+      const dStr = String(day).padStart(2, "0");
+      const mStr = String(month).padStart(2, "0");
+      const yStr = String(year).padStart(4, "0");
+      const utcDow = dt.getUTCDay(); // 0=Sun..6=Sat
+      const isoDow = utcDow === 0 ? 7 : utcDow; // HP 12C: 1=Mon..7=Sun
+      const sep = this.seps.dec;
+      return this.dmyMode
+        ? `${dStr}${sep}${mStr}.${yStr} ${isoDow}`
+        : `${mStr}${sep}${dStr}.${yStr} ${isoDow}`;
+    }
+
+    static calcDays360Chrono(start, end) {
+      const z1 = start.day === 31 ? 30 : start.day;
+      const z2 = end.day === 31 && start.day >= 30 ? 30 : end.day;
+      return 360 * (end.year - start.year) + 30 * (end.month - start.month) + (z2 - z1);
+    }
+
     handleDeltaDays() {
       const d1 = this.parseCalcDate(this.Y);
       const d2 = this.parseCalcDate(this.X);
@@ -1272,10 +1341,10 @@
         return;
       }
       const actualDays = Math.round((d2.dt.getTime() - d1.dt.getTime()) / 86400000);
-      // 30/360 commercial day count
-      const z1 = d1.day === 31 ? 30 : d1.day;
-      const z2 = d2.day === 31 && d1.day >= 30 ? 30 : d2.day;
-      const days360 = 360 * (d2.year - d1.year) + 30 * (d2.month - d1.month) + (z2 - z1);
+      const days360 =
+        d2.dt.getTime() >= d1.dt.getTime()
+          ? CalculatorEngine.calcDays360Chrono(d1, d2)
+          : -CalculatorEngine.calcDays360Chrono(d2, d1);
 
       this.lastX = this.X;
       this.T = this.Z;
@@ -1283,11 +1352,11 @@
       this.Y = days360;
       this.X = actualDays;
       this.addHistory(
-        `ΔDYS (${d1.day}/${d1.month}/${d1.year} → ${d2.day}/${d2.month}/${d2.year})`,
+        `ΔDYS (${d1.day}/${d1.month}/${d1.year} → ${d2.day}/${d2.month}/${d2.year} | 360d=${days360})`,
         this.X,
         "DATA"
       );
-      this.stackLift = true;
+      this.finishAlgStandalone();
     }
 
     handleDateAdd() {
@@ -1298,15 +1367,22 @@
         return;
       }
       const target = new Date(base.dt.getTime() + delta * 86400000);
+      if (target.getUTCFullYear() < 1583 || target.getUTCFullYear() > 4040) {
+        this.error = "Error 8";
+        return;
+      }
       this.lastX = this.X;
-      this.decimals = Math.max(this.decimals, 6);
       this.X = this.encodeCalcDate(target);
+      this.dateDisplay = this.formatCalcDateDisplay(target);
+      const tDay = String(target.getUTCDate()).padStart(2, "0");
+      const tMon = String(target.getUTCMonth() + 1).padStart(2, "0");
+      const tYr = target.getUTCFullYear();
       this.addHistory(
-        `DATE (${base.day}/${base.month}/${base.year} ${delta >= 0 ? "+" : ""}${delta}d)`,
+        `DATE (${base.day}/${base.month}/${base.year} ${delta >= 0 ? "+" : ""}${delta}d → ${tDay}/${tMon}/${tYr})`,
         this.X,
         "DATA"
       );
-      this.stackLift = true;
+      this.finishAlgStandalone();
     }
 
     // =========================================================================
@@ -1354,7 +1430,7 @@
       this.Z = this.Y;
       this.Y = newY;
       this.X = newX;
-      this.stackLift = true;
+      this.finishAlgStandalone();
     }
 
     // =========================================================================
@@ -1371,7 +1447,12 @@
       this.mem[4] += sign * y;
       this.mem[5] += sign * y * y;
       this.mem[6] += sign * x * y;
-      this.X = this.mem[1];
+      this.X = cleanZero(this.mem[1]);
+      if (this.mode === "ALG") {
+        this.algOp = null;
+        this.algLeft = null;
+        this.algWaitingRight = true;
+      }
       this.stackLift = false;
     }
 
@@ -1385,6 +1466,7 @@
       const meanX = this.mem[2] / n;
       const meanY = this.mem[4] / n;
       this.LiftForPair(cleanZero(meanY), cleanZero(meanX));
+      this.addHistory(`Média x̄ (n=${n})`, this.X, "STAT");
     }
 
     handleStdDev() {
@@ -1394,25 +1476,31 @@
         this.error = "Error 2";
         return;
       }
-      const varX = (n * this.mem[3] - this.mem[2] * this.mem[2]) / (n * (n - 1));
-      const varY = (n * this.mem[5] - this.mem[4] * this.mem[4]) / (n * (n - 1));
-      if (varX < 0 || varY < 0) {
+      const scaleX = Math.max(1, Math.abs(this.mem[3]) * n);
+      const scaleY = Math.max(1, Math.abs(this.mem[5]) * n);
+      const rawNumX = n * this.mem[3] - this.mem[2] * this.mem[2];
+      const rawNumY = n * this.mem[5] - this.mem[4] * this.mem[4];
+      if (rawNumX < -1e-10 * scaleX || rawNumY < -1e-10 * scaleY) {
         this.error = "Error 2";
         return;
       }
+      const varX = Math.max(0, rawNumX) / (n * (n - 1));
+      const varY = Math.max(0, rawNumY) / (n * (n - 1));
       this.LiftForPair(cleanZero(Math.sqrt(varY)), cleanZero(Math.sqrt(varX)));
+      this.addHistory(`Desvio Padrão s (n=${n})`, this.X, "STAT");
     }
 
     handleWeightedMean() {
       this.commitEntry();
       const sumW = this.mem[2]; // weights entered in X, values in Y (Σxy / Σx)
-      if (sumW === 0) {
+      if (Math.abs(sumW) < 1e-15) {
         this.error = "Error 2";
         return;
       }
       if (this.mode === "RPN" && this.stackLift) this.liftStack();
       this.X = cleanZero(this.mem[6] / sumW);
-      this.stackLift = true;
+      this.addHistory(`Média Ponderada x̄w`, this.X, "STAT");
+      this.finishAlgStandalone();
     }
 
     handleLinearEst(solveFor) {
@@ -1422,22 +1510,24 @@
         return;
       }
       const sx = this.mem[2], sx2 = this.mem[3], sy = this.mem[4], sy2 = this.mem[5], sxy = this.mem[6];
+      const scaleX = Math.max(1, Math.abs(sx2) * n);
+      const scaleY = Math.max(1, Math.abs(sy2) * n);
       const denX = n * sx2 - sx * sx;
       const denY = n * sy2 - sy * sy;
-      if (denX === 0 || denY === 0) {
+      if (Math.abs(denX) <= 1e-11 * scaleX || Math.abs(denY) <= 1e-11 * scaleY || denX < 0 || denY < 0) {
         this.error = "Error 2";
         return;
       }
       const B = (n * sxy - sx * sy) / denX;
       const A = (sy - B * sx) / n;
-      const r = (n * sxy - sx * sy) / Math.sqrt(Math.abs(denX * denY));
+      const r = Math.max(-1, Math.min(1, (n * sxy - sx * sy) / Math.sqrt(denX * denY)));
 
       this.lastX = this.X;
       if (solveFor === "Y") {
         const yHat = A + B * this.X;
         this.LiftForPair(cleanZero(r), cleanZero(yHat));
       } else {
-        if (B === 0) {
+        if (Math.abs(B) < 1e-15) {
           this.error = "Error 2";
           return;
         }
@@ -1482,42 +1572,68 @@
       }
     }
 
-    static tvmFunction(n, r, pv, pmt, fv, type) {
-      if (Math.abs(r) < 1e-12) return pv + pmt * n + fv;
-      const factor = Math.pow(1 + r, -n);
-      return pv + pmt * (1 + r * type) * ((1 - factor) / r) + fv * factor;
+    static splitOddPeriod(n) {
+      if (n <= 0) return { intN: n, frac: 0 };
+      const intN = Math.floor(n + 1e-11);
+      const frac = Math.max(0, n - intN);
+      return frac < 1e-11 ? { intN: Math.round(n), frac: 0 } : { intN, frac };
+    }
+
+    static tvmFunction(n, r, pv, pmt, fv, type, compoundOdd = true) {
+      if (r <= -1) return NaN;
+      const { intN, frac } = CalculatorEngine.splitOddPeriod(n);
+      if (Math.abs(r) < 1e-12) return pv + pmt * intN + fv;
+      const oddFactor =
+        frac > 0 ? (compoundOdd ? Math.pow(1 + r, frac) : 1 + r * frac) : 1;
+      const factor = Math.pow(1 + r, -intN);
+      return pv * oddFactor + pmt * (1 + r * type) * ((1 - factor) / r) + fv * factor;
     }
 
     solveTVM(target) {
       const { n, i, PV, PMT, FV } = this.tvm;
       const type = this.beginMode ? 1 : 0;
       const r = i / 100;
+      const { intN, frac } = CalculatorEngine.splitOddPeriod(n);
+      const oddFactor =
+        frac > 0 && Math.abs(r) >= 1e-12
+          ? this.compoundOdd
+            ? Math.pow(1 + r, frac)
+            : 1 + r * frac
+          : 1;
 
       if (target === "FV") {
-        if (Math.abs(r) < 1e-12) return -(PV + PMT * n);
-        const g = Math.pow(1 + r, n);
-        return -(PV * g + PMT * (1 + r * type) * ((g - 1) / r));
-      }
-
-      if (target === "PV") {
-        if (Math.abs(r) < 1e-12) return -(PMT * n + FV);
-        const factor = Math.pow(1 + r, -n);
-        return -(PMT * (1 + r * type) * ((1 - factor) / r) + FV * factor);
-      }
-
-      if (target === "PMT") {
-        if (Math.abs(n) < 1e-12) {
+        if (r <= -1) {
           this.error = "Error 5";
           return null;
         }
-        if (Math.abs(r) < 1e-12) return -(PV + FV) / n;
-        const factor = Math.pow(1 + r, -n);
+        if (Math.abs(r) < 1e-12) return -(PV + PMT * intN);
+        const g = Math.pow(1 + r, intN);
+        return -(PV * oddFactor * g + PMT * (1 + r * type) * ((g - 1) / r));
+      }
+
+      if (target === "PV") {
+        if (r <= -1 || Math.abs(oddFactor) < 1e-15) {
+          this.error = "Error 5";
+          return null;
+        }
+        if (Math.abs(r) < 1e-12) return -(PMT * intN + FV);
+        const factor = Math.pow(1 + r, -intN);
+        return -(PMT * (1 + r * type) * ((1 - factor) / r) + FV * factor) / oddFactor;
+      }
+
+      if (target === "PMT") {
+        if (intN < 1 || r <= -1) {
+          this.error = "Error 5";
+          return null;
+        }
+        if (Math.abs(r) < 1e-12) return -(PV + FV) / intN;
+        const factor = Math.pow(1 + r, -intN);
         const denom = (1 + r * type) * ((1 - factor) / r);
         if (Math.abs(denom) < 1e-15) {
           this.error = "Error 5";
           return null;
         }
-        return -(PV + FV * factor) / denom;
+        return -(PV * oddFactor + FV * factor) / denom;
       }
 
       if (target === "n") {
@@ -1548,7 +1664,22 @@
           this.error = "Error 5";
           return null;
         }
-        const solvedRate = CalculatorEngine.solveRate(n, PV, PMT, FV, type);
+        // Require at least one positive and one negative cash flow (or exact zero balance)
+        const flows = [PV, PMT, FV].filter((v) => Math.abs(v) > 1e-13);
+        const hasPos = flows.some((v) => v > 0);
+        const hasNeg = flows.some((v) => v < 0);
+        if (!hasPos || !hasNeg) {
+          this.error = "Error 5";
+          return null;
+        }
+        const solvedRate = CalculatorEngine.solveRate(
+          n,
+          PV,
+          PMT,
+          FV,
+          type,
+          this.compoundOdd
+        );
         if (solvedRate === null) {
           this.error = "Error 5";
           return null;
@@ -1559,14 +1690,16 @@
       return null;
     }
 
-    static solveRate(n, pv, pmt, fv, type) {
-      const f = (r) => CalculatorEngine.tvmFunction(n, r, pv, pmt, fv, type);
+    static solveRate(n, pv, pmt, fv, type, compoundOdd = true) {
+      const f = (r) =>
+        CalculatorEngine.tvmFunction(n, r, pv, pmt, fv, type, compoundOdd);
       if (Math.abs(f(0)) < 1e-11) return 0;
 
       const grid = [
         -0.999, -0.95, -0.9, -0.75, -0.5, -0.35, -0.2, -0.1, -0.05, -0.02, -0.005,
-        -0.0001, 0.00001, 0.0005, 0.001, 0.0025, 0.005, 0.008, 0.01, 0.015, 0.02,
-        0.03, 0.05, 0.08, 0.12, 0.2, 0.35, 0.5, 0.8, 1.2, 2.0, 5.0, 10.0, 50.0, 200.0,
+        -0.0001, -0.000001, 0, 0.000001, 0.00001, 0.0001, 0.0005, 0.001, 0.0025,
+        0.005, 0.008, 0.01, 0.015, 0.02, 0.03, 0.05, 0.08, 0.12, 0.2, 0.35, 0.5,
+        0.8, 1.2, 2.0, 5.0, 10.0, 50.0, 200.0,
       ];
 
       let bestBracket = null;
@@ -1645,7 +1778,7 @@
         return;
       }
       this.flows[this.flows.length - 1].count = count;
-      this.stackLift = true;
+      this.finishAlgStandalone();
     }
 
     expandCashFlows() {
@@ -1684,7 +1817,7 @@
         this.X,
         "VPL"
       );
-      this.stackLift = true;
+      this.finishAlgStandalone();
     }
 
     handleIRR() {
@@ -1731,11 +1864,15 @@
       this.X = irrPct;
       this.tvm.i = irrPct;
       this.addHistory(`TIR / IRR (CF₀=${this.formatNumber(this.cf0)}, ${expanded.length - 1}p)`, this.X, "TIR");
-      this.stackLift = true;
+      this.finishAlgStandalone();
     }
 
     handleAmortKey() {
-      const periods = Math.max(1, Math.round(this.X > 0 ? this.X : 1));
+      const periods = Math.round(this.X);
+      if (!Number.isFinite(periods) || periods < 1) {
+        this.error = "Error 5";
+        return;
+      }
       if (Math.abs(this.tvm.PV) < 1e-12) {
         this.error = "Error 5";
         return;
@@ -1749,17 +1886,19 @@
         return;
       }
       const r = this.tvm.i / 100;
-      let bal = this.tvm.PV;
-      const pmt = this.tvm.PMT;
+      const roundPlaces = this.decimals;
+      const roundStep = (val) => parseFloat(val.toFixed(roundPlaces));
+      let bal = roundStep(this.tvm.PV);
+      const pmt = roundStep(this.tvm.PMT);
       let totalInt = 0, totalPrin = 0;
 
       for (let step = 0; step < periods; step++) {
         const isFirstBegin = this.beginMode && this.amortizedPeriods === 0 && step === 0;
-        const intPart = isFirstBegin ? 0 : -bal * r;
-        const prinPart = pmt - intPart;
-        bal += prinPart;
-        totalInt += intPart;
-        totalPrin += prinPart;
+        const intPart = isFirstBegin ? 0 : roundStep(-bal * r);
+        const prinPart = cleanZero(pmt - intPart);
+        bal = cleanZero(bal + prinPart);
+        totalInt = cleanZero(totalInt + intPart);
+        totalPrin = cleanZero(totalPrin + prinPart);
       }
       this.amortizedPeriods += periods;
       this.tvm.PV = cleanZero(bal);
@@ -1772,7 +1911,7 @@
         this.X,
         "AMORT"
       );
-      this.stackLift = true;
+      this.finishAlgStandalone();
     }
 
     generateAmortSchedule(system = "PRICE") {
@@ -1788,13 +1927,19 @@
       if (system === "SAC") {
         const fixedPrincipal = absPV / nTotal;
         for (let p = 1; p <= nTotal; p++) {
-          const interest = balance * r;
+          const interest = this.beginMode && p === 1 ? 0 : balance * r;
           const payment = fixedPrincipal + interest;
           balance = Math.max(0, balance - fixedPrincipal);
           totalPayment += payment;
           totalInterest += interest;
           totalPrincipal += fixedPrincipal;
-          rows.push({ period: p, payment, interest, principal: fixedPrincipal, balance });
+          rows.push({
+            period: p,
+            payment,
+            interest,
+            principal: fixedPrincipal,
+            balance: p === nTotal && Math.abs(balance) < 0.05 ? 0 : balance,
+          });
         }
       } else {
         let pmt;
