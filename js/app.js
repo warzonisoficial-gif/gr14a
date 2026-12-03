@@ -2069,15 +2069,34 @@
       directApkBtn.classList.remove("hidden");
     }
 
+    const directOpenLinkBtn = document.getElementById("pwaDirectOpenLinkBtn");
+
+    const unlockAndOpenForever = () => {
+      try {
+        localStorage.setItem(PWA_UNLOCK_KEY, "1");
+        sessionStorage.setItem("gr14a_pwa_session", "1");
+      } catch (_) {}
+      openCalculatorApp();
+    };
+
     if (unlockNowBtn) {
-      unlockNowBtn.addEventListener("click", () => {
-        try {
-          localStorage.setItem(PWA_UNLOCK_KEY, "1");
-          sessionStorage.setItem("gr14a_pwa_session", "1");
-        } catch (_) {}
-        openCalculatorApp();
-      });
+      unlockNowBtn.addEventListener("click", unlockAndOpenForever);
     }
+    if (directOpenLinkBtn) {
+      directOpenLinkBtn.addEventListener("click", unlockAndOpenForever);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        try {
+          sessionStorage.removeItem("gr14a_gate_showing");
+        } catch (_) {}
+      } else if (document.visibilityState === "visible" && !forceInstallPreview) {
+        if (isRunningInstalledPwa()) {
+          openCalculatorApp();
+        }
+      }
+    });
 
     let deferredPrompt = window.__gr14aDeferredPrompt || null;
 
@@ -2136,10 +2155,7 @@
         try {
           const choice = await deferredPrompt.userChoice;
           if (choice && choice.outcome === "accepted") {
-            promptBox.classList.add("hidden");
-            if (fallbackHint) fallbackHint.classList.add("hidden");
-            genericSteps.classList.add("hidden");
-            installedMsg.classList.remove("hidden");
+            unlockAndOpenForever();
           }
         } catch (_) {}
         window.__gr14aDeferredPrompt = null;
@@ -2172,10 +2188,7 @@
     window.addEventListener("appinstalled", () => {
       window.__gr14aDeferredPrompt = null;
       deferredPrompt = null;
-      promptBox.classList.add("hidden");
-      if (fallbackHint) fallbackHint.classList.add("hidden");
-      genericSteps.classList.add("hidden");
-      installedMsg.classList.remove("hidden");
+      unlockAndOpenForever();
     });
 
     if (window.matchMedia) {

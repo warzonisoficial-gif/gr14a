@@ -2632,8 +2632,12 @@ body {
       </div>
 
       <p id="pwaInstalledMsg" class="pwa-installed-note hidden">
-        Aplicativo instalado com sucesso. Feche esta aba e abra pelo ícone <strong>GR14A</strong> na sua tela inicial ou área de trabalho.
+        Aplicativo instalado com sucesso. Abrindo a calculadora...
       </p>
+
+      <button id="pwaDirectOpenLinkBtn" class="auto-btn-secondary" style="width: 100%; margin-top: 12px; padding: 9px 14px;" type="button">
+        Já instalei na tela inicial — Abrir Calculadora
+      </button>
     </div>
   </section>
 
@@ -6487,15 +6491,34 @@ body {
       directApkBtn.classList.remove("hidden");
     }
 
+    const directOpenLinkBtn = document.getElementById("pwaDirectOpenLinkBtn");
+
+    const unlockAndOpenForever = () => {
+      try {
+        localStorage.setItem(PWA_UNLOCK_KEY, "1");
+        sessionStorage.setItem("gr14a_pwa_session", "1");
+      } catch (_) {}
+      openCalculatorApp();
+    };
+
     if (unlockNowBtn) {
-      unlockNowBtn.addEventListener("click", () => {
-        try {
-          localStorage.setItem(PWA_UNLOCK_KEY, "1");
-          sessionStorage.setItem("gr14a_pwa_session", "1");
-        } catch (_) {}
-        openCalculatorApp();
-      });
+      unlockNowBtn.addEventListener("click", unlockAndOpenForever);
     }
+    if (directOpenLinkBtn) {
+      directOpenLinkBtn.addEventListener("click", unlockAndOpenForever);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        try {
+          sessionStorage.removeItem("gr14a_gate_showing");
+        } catch (_) {}
+      } else if (document.visibilityState === "visible" && !forceInstallPreview) {
+        if (isRunningInstalledPwa()) {
+          openCalculatorApp();
+        }
+      }
+    });
 
     let deferredPrompt = window.__gr14aDeferredPrompt || null;
 
@@ -6554,10 +6577,7 @@ body {
         try {
           const choice = await deferredPrompt.userChoice;
           if (choice && choice.outcome === "accepted") {
-            promptBox.classList.add("hidden");
-            if (fallbackHint) fallbackHint.classList.add("hidden");
-            genericSteps.classList.add("hidden");
-            installedMsg.classList.remove("hidden");
+            unlockAndOpenForever();
           }
         } catch (_) {}
         window.__gr14aDeferredPrompt = null;
@@ -6590,10 +6610,7 @@ body {
     window.addEventListener("appinstalled", () => {
       window.__gr14aDeferredPrompt = null;
       deferredPrompt = null;
-      promptBox.classList.add("hidden");
-      if (fallbackHint) fallbackHint.classList.add("hidden");
-      genericSteps.classList.add("hidden");
-      installedMsg.classList.remove("hidden");
+      unlockAndOpenForever();
     });
 
     if (window.matchMedia) {
