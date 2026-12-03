@@ -2426,4 +2426,129 @@
   render();
   refreshMarketIndicators(false);
   checkRemoteControl();
+
+  // ===========================================================================
+  // Exclusive PWA Install Gate on Web Link (Calculator opens only inside PWA)
+  // ===========================================================================
+  function isRunningInstalledPwa() {
+    if (window.navigator.standalone === true) return true;
+    if (
+      window.matchMedia &&
+      (window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.matchMedia("(display-mode: minimal-ui)").matches ||
+        window.matchMedia("(display-mode: window-controls-overlay)").matches)
+    ) {
+      return true;
+    }
+    if (document.referrer && document.referrer.startsWith("android-app://")) return true;
+    if (
+      window.AndroidBridge &&
+      typeof window.AndroidBridge.isNativeApk === "function" &&
+      window.AndroidBridge.isNativeApk()
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  (function setupPwaInstallGate() {
+    const pwaGate = document.getElementById("pwaInstallGate");
+    const chassis = document.querySelector(".calc-chassis");
+    if (!pwaGate || !chassis) return;
+
+    const isLocalDev =
+      window.location.protocol === "file:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const forceInstallPreview = window.location.search.includes("install=1");
+
+    if ((isLocalDev && !forceInstallPreview) || isRunningInstalledPwa()) {
+      pwaGate.classList.add("hidden");
+      chassis.classList.remove("hidden");
+      return;
+    }
+
+    // Running in a normal browser tab via the shared link -> show only PWA Install Gate
+    chassis.classList.add("hidden");
+    pwaGate.classList.remove("hidden");
+
+    const inAppWarn = document.getElementById("pwaInAppWarn");
+    const promptBox = document.getElementById("pwaPromptActions");
+    const installBtn = document.getElementById("pwaInstallBtn");
+    const iosSteps = document.getElementById("pwaIosSteps");
+    const genericSteps = document.getElementById("pwaGenericSteps");
+    const installedMsg = document.getElementById("pwaInstalledMsg");
+
+    const ua = navigator.userAgent || "";
+    const isIos =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isInApp = /FBAN|FBAV|Instagram|WhatsApp|Line|wv/i.test(ua);
+
+    let deferredPrompt = null;
+
+    function updateInstallUi() {
+      if (isRunningInstalledPwa()) {
+        pwaGate.classList.add("hidden");
+        chassis.classList.remove("hidden");
+        return;
+      }
+      if (isInApp) {
+        inAppWarn.classList.remove("hidden");
+        promptBox.classList.add("hidden");
+        iosSteps.classList.add("hidden");
+        genericSteps.classList.add("hidden");
+        return;
+      }
+      if (deferredPrompt) {
+        promptBox.classList.remove("hidden");
+        iosSteps.classList.add("hidden");
+        genericSteps.classList.add("hidden");
+      } else if (isIos) {
+        iosSteps.classList.remove("hidden");
+        promptBox.classList.add("hidden");
+        genericSteps.classList.add("hidden");
+      } else {
+        genericSteps.classList.remove("hidden");
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      updateInstallUi();
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try {
+          const choice = await deferredPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            promptBox.classList.add("hidden");
+            installedMsg.classList.remove("hidden");
+          }
+        } catch (_) {}
+        deferredPrompt = null;
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      promptBox.classList.add("hidden");
+      genericSteps.classList.add("hidden");
+      installedMsg.classList.remove("hidden");
+    });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(display-mode: standalone)");
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", updateInstallUi);
+      }
+    }
+
+    updateInstallUi();
+  })();
 })();

@@ -1610,3 +1610,105 @@ body {
 .auto-saved-item:hover {
   border-color: #475569;
 }
+
+/* ==========================================================================
+   PWA Exclusive Install Screen (#pwaInstallGate) — Clean Minimal Dark UI
+   ========================================================================== */
+.calc-chassis.hidden,
+.pwa-install-gate.hidden,
+.pwa-steps-box.hidden,
+.pwa-prompt-actions.hidden,
+.pwa-installed-note.hidden {
+  display: none !important;
+}
+
+.pwa-install-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: #0b0f17;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+.pwa-install-card {
+  width: min(100%, 420px);
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 28px 24px;
+  text-align: center;
+  color: #f8fafc;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.pwa-install-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #334155;
+}
+
+.pwa-install-title {
+  margin: 0 0 4px 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.pwa-install-sub {
+  margin: 0 0 20px 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.pwa-prompt-actions {
+  margin-bottom: 14px;
+}
+
+.pwa-install-btn {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 0.9rem;
+  border-radius: 8px;
+}
+
+.pwa-steps-box {
+  background: #0b0f17;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.pwa-steps-box strong {
+  color: #f8fafc;
+}
+
+.pwa-steps-box p {
+  margin: 6px 0 0 0;
+}
+
+.pwa-steps-list {
+  margin: 8px 0 0 0;
+  padding-left: 18px;
+}
+
+.pwa-steps-list li {
+  margin-bottom: 5px;
+}
+
+.pwa-installed-note {
+  margin: 14px 0 0 0;
+  font-size: 0.82rem;
+  color: #4ade80;
+  line-height: 1.45;
+}

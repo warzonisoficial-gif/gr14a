@@ -1625,6 +1625,108 @@ body {
   border-color: #475569;
 }
 
+/* ==========================================================================
+   PWA Exclusive Install Screen (#pwaInstallGate) — Clean Minimal Dark UI
+   ========================================================================== */
+.calc-chassis.hidden,
+.pwa-install-gate.hidden,
+.pwa-steps-box.hidden,
+.pwa-prompt-actions.hidden,
+.pwa-installed-note.hidden {
+  display: none !important;
+}
+
+.pwa-install-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: #0b0f17;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+.pwa-install-card {
+  width: min(100%, 420px);
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 28px 24px;
+  text-align: center;
+  color: #f8fafc;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.pwa-install-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #334155;
+}
+
+.pwa-install-title {
+  margin: 0 0 4px 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.pwa-install-sub {
+  margin: 0 0 20px 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.pwa-prompt-actions {
+  margin-bottom: 14px;
+}
+
+.pwa-install-btn {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 0.9rem;
+  border-radius: 8px;
+}
+
+.pwa-steps-box {
+  background: #0b0f17;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.pwa-steps-box strong {
+  color: #f8fafc;
+}
+
+.pwa-steps-box p {
+  margin: 6px 0 0 0;
+}
+
+.pwa-steps-list {
+  margin: 8px 0 0 0;
+  padding-left: 18px;
+}
+
+.pwa-steps-list li {
+  margin-bottom: 5px;
+}
+
+.pwa-installed-note {
+  margin: 14px 0 0 0;
+  font-size: 0.82rem;
+  color: #4ade80;
+  line-height: 1.45;
+}
+
   </style>
 </head>
 <body>
@@ -2052,6 +2154,46 @@ body {
   <button id="updateToastBtn" class="update-toast-pill hidden" type="button">
     ⬆ Nova versão disponível — Atualizar
   </button>
+
+  <!-- PWA Exclusive Install Screen (Shown when link is opened in browser instead of installed PWA) -->
+  <section id="pwaInstallGate" class="pwa-install-gate hidden" aria-label="Instalação do Aplicativo GR14A">
+    <div class="pwa-install-card">
+      <img src="data:image/png;base64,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" alt="GR14A" class="pwa-install-icon" width="72" height="72" />
+      <h1 class="pwa-install-title">GR14A — Graminho</h1>
+      <p class="pwa-install-sub">Calculadora Financeira Executiva e Mesa Automóvel</p>
+
+      <div id="pwaInAppWarn" class="pwa-steps-box hidden">
+        <strong>Abra no navegador principal</strong>
+        <p>Você abriu este link dentro de um aplicativo de mensagens. Toque no menu superior do canto da tela e selecione <strong>Abrir no Chrome</strong> (Android) ou <strong>Abrir no Safari</strong> (iPhone) para instalar.</p>
+      </div>
+
+      <div id="pwaPromptActions" class="pwa-prompt-actions hidden">
+        <button id="pwaInstallBtn" class="auto-btn-primary pwa-install-btn" type="button">Instalar Aplicativo</button>
+      </div>
+
+      <div id="pwaIosSteps" class="pwa-steps-box hidden">
+        <strong>Como instalar no iPhone / iPad (Safari)</strong>
+        <ol class="pwa-steps-list">
+          <li>Toque em <strong>Compartilhar</strong> na barra do Safari.</li>
+          <li>Role as opções e selecione <strong>Adicionar à Tela de Início</strong>.</li>
+          <li>Confirme em <strong>Adicionar</strong> e abra pelo ícone <strong>GR14A</strong>.</li>
+        </ol>
+      </div>
+
+      <div id="pwaGenericSteps" class="pwa-steps-box hidden">
+        <strong>Instalação na Tela Inicial</strong>
+        <ol class="pwa-steps-list">
+          <li>Abra o menu do navegador no canto superior.</li>
+          <li>Selecione <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+          <li>Em seguida, abra pelo ícone <strong>GR14A</strong> instalado no aparelho.</li>
+        </ol>
+      </div>
+
+      <p id="pwaInstalledMsg" class="pwa-installed-note hidden">
+        Aplicativo instalado com sucesso. Feche esta aba e abra pelo ícone <strong>GR14A</strong> na sua tela inicial.
+      </p>
+    </div>
+  </section>
 
   <script>
 /**
@@ -6260,6 +6402,131 @@ body {
   render();
   refreshMarketIndicators(false);
   checkRemoteControl();
+
+  // ===========================================================================
+  // Exclusive PWA Install Gate on Web Link (Calculator opens only inside PWA)
+  // ===========================================================================
+  function isRunningInstalledPwa() {
+    if (window.navigator.standalone === true) return true;
+    if (
+      window.matchMedia &&
+      (window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.matchMedia("(display-mode: minimal-ui)").matches ||
+        window.matchMedia("(display-mode: window-controls-overlay)").matches)
+    ) {
+      return true;
+    }
+    if (document.referrer && document.referrer.startsWith("android-app://")) return true;
+    if (
+      window.AndroidBridge &&
+      typeof window.AndroidBridge.isNativeApk === "function" &&
+      window.AndroidBridge.isNativeApk()
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  (function setupPwaInstallGate() {
+    const pwaGate = document.getElementById("pwaInstallGate");
+    const chassis = document.querySelector(".calc-chassis");
+    if (!pwaGate || !chassis) return;
+
+    const isLocalDev =
+      window.location.protocol === "file:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const forceInstallPreview = window.location.search.includes("install=1");
+
+    if ((isLocalDev && !forceInstallPreview) || isRunningInstalledPwa()) {
+      pwaGate.classList.add("hidden");
+      chassis.classList.remove("hidden");
+      return;
+    }
+
+    // Running in a normal browser tab via the shared link -> show only PWA Install Gate
+    chassis.classList.add("hidden");
+    pwaGate.classList.remove("hidden");
+
+    const inAppWarn = document.getElementById("pwaInAppWarn");
+    const promptBox = document.getElementById("pwaPromptActions");
+    const installBtn = document.getElementById("pwaInstallBtn");
+    const iosSteps = document.getElementById("pwaIosSteps");
+    const genericSteps = document.getElementById("pwaGenericSteps");
+    const installedMsg = document.getElementById("pwaInstalledMsg");
+
+    const ua = navigator.userAgent || "";
+    const isIos =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isInApp = /FBAN|FBAV|Instagram|WhatsApp|Line|wv/i.test(ua);
+
+    let deferredPrompt = null;
+
+    function updateInstallUi() {
+      if (isRunningInstalledPwa()) {
+        pwaGate.classList.add("hidden");
+        chassis.classList.remove("hidden");
+        return;
+      }
+      if (isInApp) {
+        inAppWarn.classList.remove("hidden");
+        promptBox.classList.add("hidden");
+        iosSteps.classList.add("hidden");
+        genericSteps.classList.add("hidden");
+        return;
+      }
+      if (deferredPrompt) {
+        promptBox.classList.remove("hidden");
+        iosSteps.classList.add("hidden");
+        genericSteps.classList.add("hidden");
+      } else if (isIos) {
+        iosSteps.classList.remove("hidden");
+        promptBox.classList.add("hidden");
+        genericSteps.classList.add("hidden");
+      } else {
+        genericSteps.classList.remove("hidden");
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      updateInstallUi();
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try {
+          const choice = await deferredPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            promptBox.classList.add("hidden");
+            installedMsg.classList.remove("hidden");
+          }
+        } catch (_) {}
+        deferredPrompt = null;
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      promptBox.classList.add("hidden");
+      genericSteps.classList.add("hidden");
+      installedMsg.classList.remove("hidden");
+    });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(display-mode: standalone)");
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", updateInstallUi);
+      }
+    }
+
+    updateInstallUi();
+  })();
 })();
 
   </script>

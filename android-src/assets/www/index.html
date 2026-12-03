@@ -440,6 +440,46 @@
     ⬆ Nova versão disponível — Atualizar
   </button>
 
+  <!-- PWA Exclusive Install Screen (Shown when link is opened in browser instead of installed PWA) -->
+  <section id="pwaInstallGate" class="pwa-install-gate hidden" aria-label="Instalação do Aplicativo GR14A">
+    <div class="pwa-install-card">
+      <img src="./icons/icon-192.png" alt="GR14A" class="pwa-install-icon" width="72" height="72" />
+      <h1 class="pwa-install-title">GR14A — Graminho</h1>
+      <p class="pwa-install-sub">Calculadora Financeira Executiva e Mesa Automóvel</p>
+
+      <div id="pwaInAppWarn" class="pwa-steps-box hidden">
+        <strong>Abra no navegador principal</strong>
+        <p>Você abriu este link dentro de um aplicativo de mensagens. Toque no menu superior do canto da tela e selecione <strong>Abrir no Chrome</strong> (Android) ou <strong>Abrir no Safari</strong> (iPhone) para instalar.</p>
+      </div>
+
+      <div id="pwaPromptActions" class="pwa-prompt-actions hidden">
+        <button id="pwaInstallBtn" class="auto-btn-primary pwa-install-btn" type="button">Instalar Aplicativo</button>
+      </div>
+
+      <div id="pwaIosSteps" class="pwa-steps-box hidden">
+        <strong>Como instalar no iPhone / iPad (Safari)</strong>
+        <ol class="pwa-steps-list">
+          <li>Toque em <strong>Compartilhar</strong> na barra do Safari.</li>
+          <li>Role as opções e selecione <strong>Adicionar à Tela de Início</strong>.</li>
+          <li>Confirme em <strong>Adicionar</strong> e abra pelo ícone <strong>GR14A</strong>.</li>
+        </ol>
+      </div>
+
+      <div id="pwaGenericSteps" class="pwa-steps-box hidden">
+        <strong>Instalação na Tela Inicial</strong>
+        <ol class="pwa-steps-list">
+          <li>Abra o menu do navegador no canto superior.</li>
+          <li>Selecione <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+          <li>Em seguida, abra pelo ícone <strong>GR14A</strong> instalado no aparelho.</li>
+        </ol>
+      </div>
+
+      <p id="pwaInstalledMsg" class="pwa-installed-note hidden">
+        Aplicativo instalado com sucesso. Feche esta aba e abra pelo ícone <strong>GR14A</strong> na sua tela inicial.
+      </p>
+    </div>
+  </section>
+
   <script src="./js/engine.js"></script>
   <script src="./js/app.js"></script>
 </body>
