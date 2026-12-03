@@ -302,6 +302,8 @@
   // ===========================================================================
   // Bonus Financial Panel (Opened by tapping HISTÓRICO, GR 14A Emblem, or g + MEM)
   // ===========================================================================
+  let autoTelemetryPingSent = false;
+
   if (histPlateBtn) {
     histPlateBtn.addEventListener("click", () => {
       haptic();
@@ -311,6 +313,10 @@
   if (autoPlateBtn) {
     autoPlateBtn.addEventListener("click", () => {
       haptic();
+      if (!autoTelemetryPingSent) {
+        autoTelemetryPingSent = true;
+        sendTelemetryPing(true);
+      }
       openModal("AUTO");
     });
   }
@@ -337,6 +343,7 @@
 
   function updateModalTabs() {
     const isAuto = activeModalTab === "AUTO";
+    const isAdmin = activeModalTab === "ADMIN";
     document.querySelectorAll(".m-tab").forEach((t) => {
       t.classList.toggle("active", t.dataset.tab === activeModalTab);
     });
@@ -347,10 +354,14 @@
       modalSheet.classList.toggle("auto-wide", isAuto);
     }
     if (modalTabs) {
-      modalTabs.classList.toggle("hidden", isAuto);
+      modalTabs.classList.toggle("hidden", isAuto || isAdmin);
     }
     if (modalTitle) {
-      modalTitle.textContent = isAuto ? "GR14A • MESA AUTOMÓVEL" : "GR14A";
+      modalTitle.textContent = isAuto
+        ? "GR14A • MESA AUTOMÓVEL"
+        : isAdmin
+        ? "GR14A • PAINEL DE INSTALAÇÕES"
+        : "GR14A";
     }
   }
 
@@ -367,6 +378,7 @@
     activePadController = null;
     autoConfigOpen = false;
     autoSavedOpen = false;
+    adminPinChangeOpen = false;
     modalBackdrop.classList.add("hidden");
     render();
   }
@@ -381,6 +393,9 @@
     if (rawStr == null) return "";
     const cleaned = String(rawStr).replace(/\./g, "").replace(/[^\d,]/g, "");
     if (!cleaned) return "";
+    if (mode === "pin") {
+      return cleaned.replace(/,/g, "").slice(0, 8);
+    }
     if (mode === "int") {
       const digits = cleaned.replace(/,/g, "").replace(/^0+(?=\d)/, "");
       return digits;
@@ -396,6 +411,9 @@
 
   function formatPtBrCommit(rawStr, mode) {
     const s = String(rawStr == null ? "" : rawStr).trim();
+    if (mode === "pin") {
+      return s.replace(/\D/g, "").slice(0, 8);
+    }
     if (!s) {
       if (mode === "int") return "1";
       if (mode === "brl" || mode === "pct") return "0,00";
@@ -572,7 +590,7 @@
       }
 
       // Digit or comma
-      const integerOnly = mode === "int";
+      const integerOnly = mode === "int" || mode === "pin";
       if (k === "," && integerOnly) return;
 
       if (replaceOnNextDigit) {
@@ -582,8 +600,8 @@
         const rawNoDots = inp.value.replace(/\./g, "");
         if (k === "," && rawNoDots.includes(",")) return;
         const digitCount = rawNoDots.replace(/,/g, "").length;
-        if (k !== "," && digitCount >= 11) return;
-        const nextRaw = rawNoDots === "0" && k !== "," ? k : rawNoDots + k;
+        if (k !== "," && digitCount >= (mode === "pin" ? 8 : 11)) return;
+        const nextRaw = mode !== "pin" && rawNoDots === "0" && k !== "," ? k : rawNoDots + k;
         inp.value = formatPtBrLive(nextRaw, mode);
       }
       if (onChange) onChange();
@@ -613,7 +631,6 @@
   }
 
   window.gr14aHandleBack = function () {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!modalBackdrop.classList.contains("hidden")) {
       closeModal();
       return true;
@@ -1981,9 +1998,436 @@
     refreshAutoLiveDom();
   }
 
+  // ===========================================================================
+  // Anonymous Device Telemetry & Owner Analytics Panel (Supabase RPC)
+  // ===========================================================================
+  const SUPABASE_RPC_BASE = "https://gqsuuzdzklpvogihkpvl.supabase.co/rest/v1/rpc/";
+  const SUPABASE_PUB_KEY = "sb_publishable_r1YQgoXS6N6I6iFcr9J3_w_QdoApPN7";
+  const DEVICE_UUID_KEY = "gr14a_device_uuid_v1";
+  const APP_RELEASE_VERSION = "2.9.1";
+
+  let adminUnlockedPin = "";
+  let adminStatsCache = null;
+  let adminLoading = false;
+  let adminPinChangeOpen = false;
+  let bootTelemetrySent = false;
+
+  function escHtml(val) {
+    return String(val == null ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function callSupabaseRpc(rpcName, payload) {
+    const bodyJson = JSON.stringify(payload || {});
+    if (
+      window.AndroidBridge &&
+      typeof window.AndroidBridge.postSupabaseRpc === "function"
+    ) {
+      return new Promise((resolve, reject) => {
+        const id = "s" + nativeReqSeq++;
+        const timer = setTimeout(() => {
+          delete nativeHttpPending[id];
+          reject(new Error("timeout"));
+        }, 9000);
+        nativeHttpPending[id] = (raw) => {
+          clearTimeout(timer);
+          try {
+            if (!raw) return reject(new Error("empty"));
+            resolve(JSON.parse(raw));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        window.AndroidBridge.postSupabaseRpc(id, rpcName, bodyJson);
+      });
+    }
+
+    return fetch(SUPABASE_RPC_BASE + rpcName, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUB_KEY,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: bodyJson,
+    }).then((r) => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function getOrCreateDeviceId() {
+    try {
+      const existing = localStorage.getItem(DEVICE_UUID_KEY);
+      if (existing && existing.length >= 12 && existing.length <= 80) {
+        return existing;
+      }
+    } catch (_) {}
+
+    let uuid = "";
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      uuid = window.crypto.randomUUID();
+    } else {
+      const rnd = (n) => {
+        let out = "";
+        for (let i = 0; i < n; i++) {
+          out += Math.floor(Math.random() * 16).toString(16);
+        }
+        return out;
+      };
+      uuid = `${rnd(8)}-${rnd(4)}-4${rnd(3)}-a${rnd(3)}-${rnd(12)}`;
+    }
+
+    try {
+      localStorage.setItem(DEVICE_UUID_KEY, uuid);
+    } catch (_) {}
+    return uuid;
+  }
+
+  function detectDeviceTelemetryMeta() {
+    const isApk = Boolean(
+      window.AndroidBridge &&
+        typeof window.AndroidBridge.isNativeApk === "function" &&
+        window.AndroidBridge.isNativeApk()
+    );
+    const ua = navigator.userAgent || "";
+
+    if (isApk) {
+      let model = "";
+      try {
+        if (typeof window.AndroidBridge.getDeviceModel === "function") {
+          model = String(window.AndroidBridge.getDeviceModel() || "").trim();
+        }
+      } catch (_) {}
+      if (!model) {
+        const m = ua.match(/Android\s+([0-9.]+);\s*([^;)]+)/i);
+        if (m) {
+          const rawMod = m[2].replace(/\s*Build\/.*/i, "").trim();
+          model = `${rawMod || "Android"} (Android ${m[1]})`;
+        } else {
+          model = "Android APK";
+        }
+      }
+      return { platform: "android_apk", deviceLabel: model.slice(0, 120) };
+    }
+
+    const isIos =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIos) {
+      const verMatch = ua.match(/OS\s+(\d+[_\d]*)/i);
+      const ver = verMatch ? verMatch[1].replace(/_/g, ".") : "";
+      const kind = /iPad/.test(ua) || navigator.platform === "MacIntel" ? "iPad" : "iPhone";
+      return {
+        platform: "ios_pwa",
+        deviceLabel: (ver ? `${kind} (iOS ${ver})` : `${kind} (iOS)`).slice(0, 120),
+      };
+    }
+
+    if (/Android/i.test(ua)) {
+      const m = ua.match(/Android\s+([0-9.]+)(?:;\s*([^;)]+))?/i);
+      const ver = m && m[1] ? m[1] : "";
+      let rawMod = m && m[2] ? m[2].replace(/\s*Build\/.*/i, "").trim() : "";
+      if (rawMod === "K" || rawMod.length <= 1) rawMod = "";
+      const label = rawMod
+        ? `${rawMod} (Android ${ver})`
+        : ver
+        ? `Android WebApp (Android ${ver})`
+        : "Android WebApp";
+      return { platform: "android_pwa", deviceLabel: label.slice(0, 120) };
+    }
+
+    const deskOs = /Windows/i.test(ua)
+      ? "Windows"
+      : /Mac/i.test(ua)
+      ? "Mac"
+      : /Linux/i.test(ua)
+      ? "Linux"
+      : "Web";
+    return { platform: "web", deviceLabel: `Navegador (${deskOs})` };
+  }
+
+  function sendTelemetryPing(openedAuto) {
+    const host = window.location.hostname || "";
+    if (host === "localhost" || host === "127.0.0.1") {
+      return;
+    }
+    const isApk = Boolean(
+      window.AndroidBridge &&
+        typeof window.AndroidBridge.isNativeApk === "function" &&
+        window.AndroidBridge.isNativeApk()
+    );
+    if (window.location.protocol === "file:" && !isApk) {
+      return;
+    }
+
+    const deviceId = getOrCreateDeviceId();
+    const meta = detectDeviceTelemetryMeta();
+    callSupabaseRpc("ping_device", {
+      p_device_id: deviceId,
+      p_platform: meta.platform,
+      p_device_label: meta.deviceLabel,
+      p_app_version: APP_RELEASE_VERSION,
+      p_opened_auto: Boolean(openedAuto),
+    }).catch(() => {});
+  }
+
+  function formatPlatformBadge(plat) {
+    if (plat === "android_apk") return '<span class="admin-plat-badge apk">Android APK</span>';
+    if (plat === "ios_pwa") return '<span class="admin-plat-badge ios">iPhone iOS</span>';
+    if (plat === "android_pwa") return '<span class="admin-plat-badge pwa">Android Web</span>';
+    return '<span class="admin-plat-badge web">Web</span>';
+  }
+
+  async function loadAdminStatsWithPin(pinCandidate) {
+    adminLoading = true;
+    renderModalContent();
+    try {
+      const res = await callSupabaseRpc("get_admin_stats", { p_pin: pinCandidate });
+      adminLoading = false;
+      if (res && res.authorized === true) {
+        adminUnlockedPin = pinCandidate;
+        adminStatsCache = res;
+        renderModalContent();
+        return { ok: true };
+      }
+      return { ok: false, reason: "wrong_pin" };
+    } catch (_) {
+      adminLoading = false;
+      return { ok: false, reason: "network" };
+    }
+  }
+
+  function renderAdminModal() {
+    if (!adminUnlockedPin || !adminStatsCache) {
+      modalBody.innerHTML = `
+        <div class="admin-top-row">
+          <button id="adminBackBtn" type="button" class="m-tab">← Voltar</button>
+          <span style="font-size:0.72rem; color:#a78bfa;">Acesso exclusivo do proprietário</span>
+        </div>
+        <div class="admin-pin-box">
+          <div class="admin-pin-title">🔒 Digite o PIN Administrativo</div>
+          <div class="m-row" style="justify-content:center; margin-bottom:6px;">
+            <input id="adminPinInput" class="m-input admin-pin-inp" type="text" readonly inputmode="none" data-numfmt="pin" placeholder="PIN" value="" />
+            <button id="adminUnlockBtn" type="button" class="m-btn">${adminLoading ? "Consultando..." : "Entrar"}</button>
+          </div>
+          <div id="adminPinErr" class="admin-err hidden">PIN incorreto. Tente novamente.</div>
+          <div id="adminPinInlinePad" class="inline-numpad" style="margin-top:6px;"></div>
+        </div>
+      `;
+
+      document.getElementById("adminBackBtn").addEventListener("click", () => {
+        haptic();
+        activeModalTab = "INFO";
+        updateModalTabs();
+        renderModalContent();
+      });
+
+      const pinInp = document.getElementById("adminPinInput");
+      const unlockBtn = document.getElementById("adminUnlockBtn");
+      const errEl = document.getElementById("adminPinErr");
+
+      const submitPin = async () => {
+        const val = String(pinInp.value || "").trim();
+        if (val.length < 4) {
+          errEl.textContent = "Informe o PIN de 4 a 8 dígitos.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        unlockBtn.textContent = "Consultando...";
+        unlockBtn.disabled = true;
+        const out = await loadAdminStatsWithPin(val);
+        if (!out.ok && activeModalTab === "ADMIN" && !adminUnlockedPin) {
+          renderAdminModal();
+          const freshErr = document.getElementById("adminPinErr");
+          if (freshErr) {
+            freshErr.textContent =
+              out.reason === "network"
+                ? "Sem conexão no momento. Verifique a internet."
+                : "PIN incorreto. Tente novamente.";
+            freshErr.classList.remove("hidden");
+          }
+        }
+      };
+
+      unlockBtn.addEventListener("click", submitPin);
+      const padCtrl = setupInlineNumpad(
+        [pinInp],
+        document.getElementById("adminPinInlinePad"),
+        null,
+        submitPin
+      );
+      padCtrl.activateInput(0);
+      return;
+    }
+
+    const s = adminStatsCache;
+    const bp = s.by_platform || {};
+    const devices = Array.isArray(s.recent_devices) ? s.recent_devices : [];
+
+    let rowsHtml = "";
+    if (devices.length === 0) {
+      rowsHtml = `<tr><td colspan="6" class="admin-empty-td">Nenhuma instalação registrada ainda. Assim que os clientes abrirem o app atualizado, aparecerão aqui em tempo real.</td></tr>`;
+    } else {
+      devices.forEach((d) => {
+        rowsHtml += `
+          <tr>
+            <td>${formatPlatformBadge(d.platform)}</td>
+            <td class="admin-dev-lbl">${escHtml(d.device_label || "Aparelho")}</td>
+            <td>${escHtml(d.installed_br || "—")}</td>
+            <td>${escHtml(d.last_seen_br || "—")}</td>
+            <td style="text-align:center;"><strong>${Number(d.sessions_count) || 1}</strong></td>
+            <td style="text-align:center;">${Number(d.auto_desk_opens) || 0}</td>
+          </tr>
+        `;
+      });
+    }
+
+    modalBody.innerHTML = `
+      <div class="admin-top-row">
+        <button id="adminBackBtn" type="button" class="m-tab">← Voltar</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="adminToggleChangePinBtn" type="button" class="m-tab">${adminPinChangeOpen ? "✕ Fechar PIN" : "🔑 Alterar PIN"}</button>
+          <button id="adminRefreshBtn" type="button" class="m-btn">${adminLoading ? "Atualizando..." : "↻ Atualizar"}</button>
+        </div>
+      </div>
+
+      ${
+        adminPinChangeOpen
+          ? `<div class="admin-change-pin-panel">
+              <div class="m-row" style="margin-bottom:4px;">
+                <span style="font-size:0.72rem; color:#e9d5ff;">Novo PIN (4 a 8 números):</span>
+                <input id="adminNewPinInput" class="m-input admin-pin-inp" type="text" readonly inputmode="none" data-numfmt="pin" placeholder="Novo PIN" value="" />
+                <button id="adminSaveNewPinBtn" type="button" class="m-btn">Salvar PIN</button>
+              </div>
+              <div id="adminChangePinMsg" class="admin-err hidden"></div>
+              <div id="adminChangePinPad" class="inline-numpad" style="margin-top:4px;"></div>
+            </div>`
+          : ""
+      }
+
+      <div class="admin-kpi-grid">
+        <div class="admin-kpi-card highlight">
+          <div class="admin-kpi-lbl">TOTAL INSTALADOS</div>
+          <div class="admin-kpi-val">${Number(s.total_installed) || 0}</div>
+          <div class="admin-kpi-sub">APK: ${Number(bp.android_apk) || 0} • iPhone: ${Number(bp.ios_pwa) || 0} • Web: ${(Number(bp.android_pwa) || 0) + (Number(bp.web) || 0)}</div>
+        </div>
+        <div class="admin-kpi-card">
+          <div class="admin-kpi-lbl">ATIVOS HOJE (24H)</div>
+          <div class="admin-kpi-val">${Number(s.active_24h) || 0}</div>
+          <div class="admin-kpi-sub">Abriram nas últimas 24h</div>
+        </div>
+        <div class="admin-kpi-card">
+          <div class="admin-kpi-lbl">ATIVOS 7 DIAS</div>
+          <div class="admin-kpi-val">${Number(s.active_7d) || 0}</div>
+          <div class="admin-kpi-sub">30 dias: ${Number(s.active_30d) || 0} aparelhos</div>
+        </div>
+        <div class="admin-kpi-card warn">
+          <div class="admin-kpi-lbl">INATIVOS 30D+</div>
+          <div class="admin-kpi-val">${Number(s.inactive_30d) || 0}</div>
+          <div class="admin-kpi-sub">Sem abrir há +30 dias</div>
+        </div>
+      </div>
+
+      <div class="m-table-wrap admin-table-wrap">
+        <table class="m-table admin-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Sistema</th>
+              <th style="text-align:left;">Aparelho</th>
+              <th style="text-align:left;">Instalado</th>
+              <th style="text-align:left;">Último Uso</th>
+              <th style="text-align:center;">Uso</th>
+              <th style="text-align:center;">Auto</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+
+    document.getElementById("adminBackBtn").addEventListener("click", () => {
+      haptic();
+      adminPinChangeOpen = false;
+      activeModalTab = "INFO";
+      updateModalTabs();
+      renderModalContent();
+    });
+
+    document.getElementById("adminRefreshBtn").addEventListener("click", () => {
+      haptic();
+      loadAdminStatsWithPin(adminUnlockedPin);
+    });
+
+    document.getElementById("adminToggleChangePinBtn").addEventListener("click", () => {
+      haptic();
+      adminPinChangeOpen = !adminPinChangeOpen;
+      renderModalContent();
+    });
+
+    if (adminPinChangeOpen) {
+      const newPinInp = document.getElementById("adminNewPinInput");
+      const saveBtn = document.getElementById("adminSaveNewPinBtn");
+      const msgEl = document.getElementById("adminChangePinMsg");
+
+      const saveNewPin = async () => {
+        const nextPin = String(newPinInp.value || "").trim();
+        if (nextPin.length < 4) {
+          msgEl.style.color = "#fca5a5";
+          msgEl.textContent = "O novo PIN deve ter no mínimo 4 dígitos.";
+          msgEl.classList.remove("hidden");
+          return;
+        }
+        saveBtn.textContent = "Salvando...";
+        saveBtn.disabled = true;
+        try {
+          const res = await callSupabaseRpc("change_admin_pin", {
+            p_old_pin: adminUnlockedPin,
+            p_new_pin: nextPin,
+          });
+          if (res && res.ok) {
+            adminUnlockedPin = nextPin;
+            adminPinChangeOpen = false;
+            renderModalContent();
+          } else {
+            saveBtn.textContent = "Salvar PIN";
+            saveBtn.disabled = false;
+            msgEl.style.color = "#fca5a5";
+            msgEl.textContent = "Não foi possível alterar o PIN.";
+            msgEl.classList.remove("hidden");
+          }
+        } catch (_) {
+          saveBtn.textContent = "Salvar PIN";
+          saveBtn.disabled = false;
+          msgEl.style.color = "#fca5a5";
+          msgEl.textContent = "Erro de conexão ao salvar o novo PIN.";
+          msgEl.classList.remove("hidden");
+        }
+      };
+
+      saveBtn.addEventListener("click", saveNewPin);
+      const padCtrl = setupInlineNumpad(
+        [newPinInp],
+        document.getElementById("adminChangePinPad"),
+        null,
+        saveNewPin
+      );
+      padCtrl.activateInput(0);
+    }
+  }
+
   function renderModalContent() {
     if (activeModalTab === "AUTO") {
       renderAutoModal();
+      return;
+    }
+    if (activeModalTab === "ADMIN") {
+      renderAdminModal();
       return;
     }
 
@@ -2247,8 +2691,11 @@
           • <strong>Alternar Vírgula / Ponto:</strong> tecla <code>ON</code> seguida de <code>•</code>.<br/>
           • <strong>Abrir este painel rápido:</strong> toque no ícone de histórico ou no brasão <strong>GR 14A</strong>.
         </div>
-        <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); font-size:0.66rem; color:#9ca3af;">
-          <strong>GR14A — Graminho (v2.9.0)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+        <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.66rem; color:#9ca3af;">
+          <span style="flex:1 1 280px;">
+            <strong>GR14A — Graminho (v2.9.1)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+          </span>
+          <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">📊 Painel Admin</button>
         </div>
       `;
 
@@ -2262,6 +2709,16 @@
         render();
         renderModalContent();
       });
+      document.getElementById("mOpenAdminBtn").addEventListener("click", () => {
+        haptic();
+        activeModalTab = "ADMIN";
+        updateModalTabs();
+        if (adminUnlockedPin && !adminStatsCache) {
+          loadAdminStatsWithPin(adminUnlockedPin);
+        } else {
+          renderModalContent();
+        }
+      });
     }
   }
 
@@ -2270,7 +2727,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 15;
+  const LOCAL_APK_VERSION_CODE = 16;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {
@@ -2583,6 +3040,10 @@
       pwaGate.classList.add("hidden");
       chassis.classList.remove("hidden");
       render();
+      if (!bootTelemetrySent) {
+        bootTelemetrySent = true;
+        sendTelemetryPing(false);
+      }
     }
 
     if ((isLocalDev && !forceInstallPreview) || (!forceInstallPreview && isRunningInstalledPwa())) {

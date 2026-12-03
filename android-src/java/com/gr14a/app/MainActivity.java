@@ -214,7 +214,7 @@ public class MainActivity extends Activity {
                     if (remoteCacheTag.isEmpty()) return;
 
                     SharedPreferences prefs = getSharedPreferences("gr14a_ota", Context.MODE_PRIVATE);
-                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v40");
+                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v41");
                     if (remoteCacheTag.equals(savedTag) && prefs.getInt("apk_ver", 0) == localVer) {
                         return;
                     }
@@ -383,6 +383,67 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return 15;
             }
+        }
+
+        @JavascriptInterface
+        public String getDeviceModel() {
+            try {
+                String man = Build.MANUFACTURER != null ? Build.MANUFACTURER.trim() : "";
+                String mod = Build.MODEL != null ? Build.MODEL.trim() : "";
+                String brandModel = mod.toLowerCase().startsWith(man.toLowerCase())
+                    ? mod
+                    : (man + " " + mod).trim();
+                if (!brandModel.isEmpty()) {
+                    brandModel = Character.toUpperCase(brandModel.charAt(0)) + brandModel.substring(1);
+                }
+                return brandModel + " (Android " + Build.VERSION.RELEASE + ")";
+            } catch (Exception e) {
+                return "Android APK";
+            }
+        }
+
+        @JavascriptInterface
+        public void postSupabaseRpc(final String reqId, final String rpcName, final String jsonBody) {
+            if (rpcName == null || (
+                !"ping_device".equals(rpcName)
+                && !"get_admin_stats".equals(rpcName)
+                && !"change_admin_pin".equals(rpcName)
+            )) {
+                deliverHttpResult(reqId, "");
+                return;
+            }
+            new Thread(() -> {
+                String result = "";
+                HttpURLConnection conn = null;
+                try {
+                    URL url = new URL("https://gqsuuzdzklpvogihkpvl.supabase.co/rest/v1/rpc/" + rpcName);
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("apikey", "sb_publishable_r1YQgoXS6N6I6iFcr9J3_w_QdoApPN7");
+                    conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                    conn.setRequestProperty("Accept", "application/json");
+                    byte[] payloadBytes = (jsonBody != null ? jsonBody : "{}").getBytes(StandardCharsets.UTF_8);
+                    conn.getOutputStream().write(payloadBytes);
+                    int code = conn.getResponseCode();
+                    if (code >= 200 && code < 300) {
+                        StringBuilder sb = new StringBuilder();
+                        try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                            String line;
+                            while ((line = br.readLine()) != null) {
+                                sb.append(line);
+                            }
+                        }
+                        result = sb.toString();
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+                deliverHttpResult(reqId, result);
+            }).start();
         }
 
         @JavascriptInterface

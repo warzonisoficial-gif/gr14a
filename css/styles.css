@@ -1722,3 +1722,179 @@ body {
   color: #4ade80;
   line-height: 1.45;
 }
+
+/* ==========================================================================
+   Owner Analytics Panel (ADMIN — Supabase Device Telemetry)
+   ========================================================================== */
+.admin-entry-btn {
+  font-size: 0.65rem;
+  padding: 4px 8px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.admin-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.admin-pin-box {
+  background: rgba(17, 12, 30, 0.82);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.admin-pin-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e9d5ff;
+  margin-bottom: 6px;
+}
+
+.admin-pin-inp {
+  width: 120px !important;
+  text-align: center;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.admin-err {
+  font-size: 0.72rem;
+  color: #fca5a5;
+  margin: 4px 0;
+}
+
+.admin-err.hidden {
+  display: none !important;
+}
+
+.admin-change-pin-panel {
+  background: rgba(24, 16, 42, 0.92);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.admin-kpi-card {
+  background: rgba(17, 12, 30, 0.85);
+  border: 1px solid rgba(168, 85, 247, 0.24);
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+
+.admin-kpi-card.highlight {
+  border-color: rgba(192, 132, 252, 0.55);
+  background: linear-gradient(180deg, rgba(88, 28, 135, 0.38), rgba(17, 12, 30, 0.9));
+}
+
+.admin-kpi-card.warn {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.admin-kpi-lbl {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #c4b5fd;
+}
+
+.admin-kpi-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.2;
+  margin: 2px 0;
+}
+
+.admin-kpi-sub {
+  font-size: 0.6rem;
+  color: #9ca3af;
+  line-height: 1.25;
+}
+
+.admin-table-wrap {
+  max-height: 150px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 85, 247, 0.45) rgba(17, 12, 30, 0.7);
+}
+
+.admin-table-wrap::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.admin-table-wrap::-webkit-scrollbar-track {
+  background: rgba(17, 12, 30, 0.7);
+}
+
+.admin-table-wrap::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.45);
+  border-radius: 999px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 4px 6px;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.admin-empty-td {
+  text-align: center;
+  color: #9ca3af;
+  padding: 10px 8px !important;
+  white-space: normal !important;
+}
+
+.admin-dev-lbl {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-plat-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.admin-plat-badge.apk {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.admin-plat-badge.ios {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.admin-plat-badge.pwa,
+.admin-plat-badge.web {
+  background: rgba(192, 132, 252, 0.18);
+  color: #d8b4fe;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+}
+
+@media (max-width: 640px) {
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
