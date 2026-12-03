@@ -214,7 +214,7 @@ public class MainActivity extends Activity {
                     if (remoteCacheTag.isEmpty()) return;
 
                     SharedPreferences prefs = getSharedPreferences("gr14a_ota", Context.MODE_PRIVATE);
-                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v41");
+                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v42");
                     if (remoteCacheTag.equals(savedTag) && prefs.getInt("apk_ver", 0) == localVer) {
                         return;
                     }
@@ -416,13 +416,13 @@ public class MainActivity extends Activity {
                 String result = "";
                 HttpURLConnection conn = null;
                 try {
-                    URL url = new URL("https://gqsuuzdzklpvogihkpvl.supabase.co/rest/v1/rpc/" + rpcName);
+                    URL url = new URL("https://zczetgwgcmwdaiwvwnep.supabase.co/rest/v1/rpc/" + rpcName);
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setRequestMethod("POST");
                     conn.setConnectTimeout(8000);
                     conn.setReadTimeout(8000);
                     conn.setDoOutput(true);
-                    conn.setRequestProperty("apikey", "sb_publishable_r1YQgoXS6N6I6iFcr9J3_w_QdoApPN7");
+                    conn.setRequestProperty("apikey", "sb_publishable_FnoTfGLO75J652fLQUpYrQ_-tlzXnlD");
                     conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
                     conn.setRequestProperty("Accept", "application/json");
                     byte[] payloadBytes = (jsonBody != null ? jsonBody : "{}").getBytes(StandardCharsets.UTF_8);
