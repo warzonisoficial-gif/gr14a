@@ -540,10 +540,10 @@ body {
   background: rgba(6, 4, 12, 0.85);
   backdrop-filter: blur(5px);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   z-index: 200;
-  padding: 10px;
+  padding: clamp(10px, 3dvh, 24px) 10px 10px 10px;
 }
 
 .modal-backdrop.hidden {
@@ -552,7 +552,7 @@ body {
 
 .modal-sheet {
   width: min(94vw, 640px);
-  max-height: 90dvh;
+  max-height: calc(100dvh - clamp(20px, 5dvh, 36px));
   background: #13101d;
   border: 1px solid #9333ea;
   border-radius: 10px;
@@ -564,6 +564,11 @@ body {
 }
 
 @media (orientation: portrait) and (max-width: 600px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 10px;
+  }
+
   .modal-sheet {
     width: 88dvh;
     max-height: 90vw;
