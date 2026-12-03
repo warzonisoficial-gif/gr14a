@@ -23,11 +23,15 @@
   const btnF = document.getElementById("btnF");
   const btnG = document.getElementById("btnG");
   const histPlateBtn = document.getElementById("histPlateBtn");
+  const autoPlateBtn = document.getElementById("autoPlateBtn");
   const histCountBadge = document.getElementById("histCountBadge");
   const grBadgeBtn = document.getElementById("grBadgeBtn");
   const bottomBrandBtn = document.getElementById("bottomBrandBtn");
 
   const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalSheet = modalBackdrop ? modalBackdrop.querySelector(".modal-sheet") : null;
+  const modalTitle = document.getElementById("modalTitle");
+  const modalTabs = document.getElementById("modalTabs");
   const modalBody = document.getElementById("modalBody");
   const modalCloseBtn = document.getElementById("modalCloseBtn");
 
@@ -212,9 +216,14 @@
     if (gateEl && !gateEl.classList.contains("hidden")) {
       return;
     }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!modalBackdrop.classList.contains("hidden")) {
       if (e.key === "Escape") {
         closeModal();
+        return;
+      }
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.tagName === "INPUT" && !activeEl.hasAttribute("readonly")) {
         return;
       }
       if (activePadController) {
@@ -299,6 +308,12 @@
       openModal("HIST");
     });
   }
+  if (autoPlateBtn) {
+    autoPlateBtn.addEventListener("click", () => {
+      haptic();
+      openModal("AUTO");
+    });
+  }
   grBadgeBtn.addEventListener("click", () => {
     haptic();
     openModal("HIST");
@@ -321,9 +336,19 @@
   });
 
   function updateModalTabs() {
+    const isAuto = activeModalTab === "AUTO";
     document.querySelectorAll(".m-tab").forEach((t) => {
       t.classList.toggle("active", t.dataset.tab === activeModalTab);
     });
+    if (modalSheet) {
+      modalSheet.classList.toggle("auto-wide", isAuto);
+    }
+    if (modalTabs) {
+      modalTabs.classList.toggle("hidden", isAuto);
+    }
+    if (modalTitle) {
+      modalTitle.textContent = isAuto ? "GR14A • MESA AUTOMÓVEL" : "GR14A";
+    }
   }
 
   function openModal(tabName) {
@@ -341,26 +366,48 @@
     render();
   }
 
-  function setupInlineNumpad(inputs, padEl, onChange, onOk) {
+  function setupInlineNumpad(inputs, padEl, onChange, onOk, opts) {
+    const docked = Boolean(opts && opts.docked);
+    const activeLabelEl = opts && opts.activeLabelEl ? opts.activeLabelEl : null;
     let currentIdx = 0;
     let replaceOnNextDigit = true;
 
-    const padHtml = [
-      { k: "1", lbl: "1" },
-      { k: "2", lbl: "2" },
-      { k: "3", lbl: "3" },
-      { k: "4", lbl: "4" },
-      { k: "5", lbl: "5" },
-      { k: "BACK", lbl: "⌫", cls: "fn" },
-      { k: "CLR", lbl: "Limpar", cls: "fn" },
-      { k: "6", lbl: "6" },
-      { k: "7", lbl: "7" },
-      { k: "8", lbl: "8" },
-      { k: "9", lbl: "9" },
-      { k: "0", lbl: "0" },
-      { k: ",", lbl: "," },
-      { k: "NEXT", lbl: "Próx ⇥", cls: "ok" },
-    ]
+    const rows = docked
+      ? [
+          { k: "1", lbl: "1" },
+          { k: "2", lbl: "2" },
+          { k: "3", lbl: "3" },
+          { k: "4", lbl: "4" },
+          { k: "5", lbl: "5" },
+          { k: "6", lbl: "6" },
+          { k: "7", lbl: "7" },
+          { k: "8", lbl: "8" },
+          { k: "9", lbl: "9" },
+          { k: ",", lbl: "," },
+          { k: "0", lbl: "0" },
+          { k: "BACK", lbl: "⌫", cls: "fn" },
+          { k: "CLR", lbl: "Limpar", cls: "fn" },
+          { k: "NEXT", lbl: "Próximo", cls: "ok span-2" },
+        ]
+      : [
+          { k: "1", lbl: "1" },
+          { k: "2", lbl: "2" },
+          { k: "3", lbl: "3" },
+          { k: "4", lbl: "4" },
+          { k: "5", lbl: "5" },
+          { k: "6", lbl: "6" },
+          { k: "7", lbl: "7" },
+          { k: "8", lbl: "8" },
+          { k: "9", lbl: "9" },
+          { k: ",", lbl: "," },
+          { k: "0", lbl: "0" },
+          { k: "BACK", lbl: "⌫", cls: "fn" },
+          { k: "CLR", lbl: "Limpar", cls: "fn" },
+          { k: "OK", lbl: "Fechar", cls: "fn" },
+          { k: "NEXT", lbl: "Próximo", cls: "ok" },
+        ];
+
+    const padHtml = rows
       .map(
         (b) =>
           `<button type="button" class="inpad-btn ${b.cls || ""}" data-padk="${b.k}">${b.lbl}</button>`
@@ -368,14 +415,23 @@
       .join("");
 
     padEl.innerHTML = padHtml;
+    if (docked) {
+      padEl.classList.remove("hidden");
+      padEl.classList.add("docked-pad");
+    }
 
     function highlightActive() {
+      const isVisible = docked || !padEl.classList.contains("hidden");
       inputs.forEach((inp, i) => {
-        inp.classList.toggle("active-pad-input", i === currentIdx && !padEl.classList.contains("hidden"));
+        inp.classList.toggle("active-pad-input", i === currentIdx && isVisible);
       });
+      if (activeLabelEl && inputs[currentIdx]) {
+        const lbl = inputs[currentIdx].dataset.padlabel || "";
+        activeLabelEl.textContent = lbl;
+      }
       const nextBtn = padEl.querySelector('[data-padk="NEXT"]');
-      if (nextBtn) {
-        nextBtn.textContent = currentIdx < inputs.length - 1 ? "Próx ⇥" : "✓ Pronto";
+      if (nextBtn && !docked) {
+        nextBtn.textContent = currentIdx < inputs.length - 1 ? "Próximo" : "Concluir";
       }
     }
 
@@ -397,6 +453,18 @@
         if (onChange) onChange();
         return;
       }
+      if (k === "LCD") {
+        engine.commitEntry();
+        const val = Math.abs(engine.X || 0);
+        if (inp.dataset.intonly === "1") {
+          inp.value = val >= 1 ? String(Math.round(val)) : "1";
+        } else {
+          inp.value = val > 0 ? String(Math.round(val * 100) / 100).replace(".", ",") : "0";
+        }
+        replaceOnNextDigit = true;
+        if (onChange) onChange();
+        return;
+      }
       if (k === "BACK") {
         inp.value = inp.value.slice(0, -1);
         replaceOnNextDigit = false;
@@ -406,6 +474,9 @@
       if (k === "NEXT") {
         if (currentIdx < inputs.length - 1) {
           activateInput(currentIdx + 1);
+        } else if (docked) {
+          activateInput(0);
+          if (onOk) onOk();
         } else {
           padEl.classList.add("hidden");
           highlightActive();
@@ -414,7 +485,9 @@
         return;
       }
       if (k === "OK") {
-        padEl.classList.add("hidden");
+        if (!docked) {
+          padEl.classList.add("hidden");
+        }
         highlightActive();
         if (onOk) onOk();
         return;
@@ -453,11 +526,16 @@
       btn.addEventListener("click", () => press(btn.dataset.padk));
     });
 
+    if (docked && inputs.length > 0) {
+      highlightActive();
+    }
+
     activePadController = { press, activateInput };
     return activePadController;
   }
 
   window.gr14aHandleBack = function () {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!modalBackdrop.classList.contains("hidden")) {
       closeModal();
       return true;
@@ -754,7 +832,1083 @@
     } catch (_) {}
   }
 
+  // ===========================================================================
+  // Mesa Auto — Dealership & Used-Car Sales Manager Desk (0km Varejo, Venda Direta & Seminovos)
+  // ===========================================================================
+  const AUTO_CFG_KEY = "gr14a_auto_cfg_v4";
+  const AUTO_DEAL_KEY = "gr14a_auto_deal_v4";
+  const AUTO_SAVED_KEY = "gr14a_auto_saved_v4";
+
+  function getDefaultAutoConfig() {
+    return {
+      vdCommPct: 4.0,
+      tacValue: 950,
+      iofPct: 2.38,
+      banks: [
+        { name: "Montadora", baseRate: 0.99 },
+        { name: "Santander", baseRate: 1.59 },
+        { name: "Itaú", baseRate: 1.65 },
+        { name: "BV", baseRate: 1.69 },
+      ],
+    };
+  }
+
+  function getDefaultAutoDeal() {
+    return {
+      segment: "0KM", // "0KM" | "VD" | "SEMINOVO"
+      // 0km Varejo
+      tablePrice: "129900",
+      cost0km: "120800",
+      discountUnit: "BRL", // "BRL" | "PCT"
+      discount: "2000",
+      down0km: "45000",
+      // Venda Direta (VD)
+      vdTablePrice: "129900",
+      vdDiscUnit: "PCT", // "PCT" | "BRL"
+      vdDiscount: "10,0",
+      vdCommUnit: "PCT", // "PCT" | "BRL"
+      vdCommInput: "4,0",
+      downVd: "45000",
+      // Seminovo
+      usedSale: "89900",
+      usedCost: "78500",
+      usedDiscUnit: "BRL", // "BRL" | "PCT"
+      usedDiscount: "0",
+      downUsed: "30000",
+      // Common Financing & Deal Extras
+      ratePct: "1,59",
+      bankIdx: 1,
+      term: "48",
+      balloonOn: false,
+      balloonPct: 30,
+      includeFees: true,
+      bonusUnit: "BRL", // "BRL" | "PCT"
+      bonusInput: "3000",
+      returnUnit: "BRL", // "BRL" | "PCT"
+      returnInput: "2000",
+      courtesyInput: "1500",
+    };
+  }
+
+  let autoConfig = getDefaultAutoConfig();
+  let autoDeal = getDefaultAutoDeal();
+  let autoSavedDeals = [];
+  let autoConfigOpen = false;
+
+  try {
+    const rawCfg = JSON.parse(localStorage.getItem(AUTO_CFG_KEY) || "null");
+    if (rawCfg && typeof rawCfg === "object") {
+      const def = getDefaultAutoConfig();
+      autoConfig = {
+        vdCommPct: Number.isFinite(Number(rawCfg.vdCommPct)) ? Number(rawCfg.vdCommPct) : def.vdCommPct,
+        tacValue: Number.isFinite(Number(rawCfg.tacValue)) ? Number(rawCfg.tacValue) : def.tacValue,
+        iofPct: Number.isFinite(Number(rawCfg.iofPct)) ? Number(rawCfg.iofPct) : def.iofPct,
+        banks: Array.isArray(rawCfg.banks) && rawCfg.banks.length === 4 ? rawCfg.banks : def.banks,
+      };
+    }
+  } catch (_) {}
+
+  try {
+    const rawDeal = JSON.parse(localStorage.getItem(AUTO_DEAL_KEY) || "null");
+    if (rawDeal && typeof rawDeal === "object") {
+      autoDeal = Object.assign(getDefaultAutoDeal(), rawDeal);
+    }
+  } catch (_) {}
+
+  try {
+    const rawSaved = JSON.parse(localStorage.getItem(AUTO_SAVED_KEY) || "null");
+    if (Array.isArray(rawSaved)) {
+      autoSavedDeals = rawSaved.slice(0, 6);
+    }
+  } catch (_) {}
+
+  function saveAutoConfig() {
+    try {
+      localStorage.setItem(AUTO_CFG_KEY, JSON.stringify(autoConfig));
+    } catch (_) {}
+  }
+
+  function saveAutoDeal() {
+    try {
+      localStorage.setItem(AUTO_DEAL_KEY, JSON.stringify(autoDeal));
+    } catch (_) {}
+  }
+
+  function saveAutoSavedList() {
+    try {
+      localStorage.setItem(AUTO_SAVED_KEY, JSON.stringify(autoSavedDeals));
+    } catch (_) {}
+  }
+
+  function computeAutoDealSnapshot() {
+    const seg = autoDeal.segment; // "0KM" | "VD" | "SEMINOVO"
+    let salePrice = 0;
+    let vehicleCost = 0;
+    let downPayment = 0;
+    let tablePrice = 0;
+    let discountAmount = 0;
+    let frontMargin = 0;
+    let frontLabel = "Carro";
+
+    if (seg === "0KM") {
+      tablePrice = Math.max(0, parseNum(String(autoDeal.tablePrice)) || 0);
+      vehicleCost = Math.max(0, parseNum(String(autoDeal.cost0km)) || 0);
+      const rawDisc = Math.max(0, parseNum(String(autoDeal.discount)) || 0);
+      discountAmount =
+        autoDeal.discountUnit === "PCT" ? tablePrice * (rawDisc / 100) : rawDisc;
+      salePrice = Math.max(0, tablePrice - discountAmount);
+      frontMargin = salePrice - vehicleCost;
+      frontLabel = "Margem Carro";
+      downPayment = Math.max(0, parseNum(String(autoDeal.down0km)) || 0);
+    } else if (seg === "VD") {
+      tablePrice = Math.max(0, parseNum(String(autoDeal.vdTablePrice)) || 0);
+      const rawVdDisc = Math.max(0, parseNum(String(autoDeal.vdDiscount)) || 0);
+      discountAmount =
+        autoDeal.vdDiscUnit === "PCT" ? tablePrice * (rawVdDisc / 100) : rawVdDisc;
+      salePrice = Math.max(0, tablePrice - discountAmount);
+      const rawVdComm = Math.max(0, parseNum(String(autoDeal.vdCommInput)) || 0);
+      frontMargin =
+        autoDeal.vdCommUnit === "PCT" ? salePrice * (rawVdComm / 100) : rawVdComm;
+      vehicleCost = salePrice - frontMargin;
+      frontLabel = "Comissão VD";
+      downPayment = Math.max(0, parseNum(String(autoDeal.downVd)) || 0);
+    } else {
+      tablePrice = Math.max(0, parseNum(String(autoDeal.usedSale)) || 0);
+      vehicleCost = Math.max(0, parseNum(String(autoDeal.usedCost)) || 0);
+      const rawUsedDisc = Math.max(0, parseNum(String(autoDeal.usedDiscount)) || 0);
+      discountAmount =
+        autoDeal.usedDiscUnit === "PCT" ? tablePrice * (rawUsedDisc / 100) : rawUsedDisc;
+      salePrice = Math.max(0, tablePrice - discountAmount);
+      frontMargin = salePrice - vehicleCost;
+      frontLabel = "Margem Carro";
+      downPayment = Math.max(0, parseNum(String(autoDeal.downUsed)) || 0);
+    }
+
+    const rawBalance = Math.max(0, salePrice - downPayment);
+    const changeBack = downPayment > salePrice ? downPayment - salePrice : 0;
+
+    let financedPrincipal = rawBalance;
+    if (rawBalance > 0 && autoDeal.includeFees) {
+      financedPrincipal =
+        (rawBalance + (autoConfig.tacValue || 0)) * (1 + (autoConfig.iofPct || 0) / 100);
+    }
+
+    const bankIdx =
+      autoDeal.bankIdx !== null && autoDeal.bankIdx >= 0 && autoDeal.bankIdx < 4
+        ? Number(autoDeal.bankIdx)
+        : -1;
+    const bankName =
+      bankIdx >= 0 && autoConfig.banks[bankIdx] ? autoConfig.banks[bankIdx].name : "Personalizado";
+    const appliedRatePct = Math.max(0, parseNum(String(autoDeal.ratePct)) || 0);
+
+    const rawBonus = Math.max(0, parseNum(String(autoDeal.bonusInput)) || 0);
+    const bonusValue =
+      seg !== "SEMINOVO" && autoDeal.bonusUnit === "PCT"
+        ? salePrice * (rawBonus / 100)
+        : rawBonus;
+
+    const rawReturn = Math.max(0, parseNum(String(autoDeal.returnInput)) || 0);
+    const bankReturnValue =
+      autoDeal.returnUnit === "PCT"
+        ? financedPrincipal > 0
+          ? financedPrincipal * (rawReturn / 100)
+          : 0
+        : rawReturn;
+
+    const parsedTerm = parseInt(String(autoDeal.term).trim(), 10);
+    const term = Number.isFinite(parsedTerm) && parsedTerm >= 1 ? Math.min(240, parsedTerm) : 1;
+    const balloonValue =
+      autoDeal.balloonOn && financedPrincipal > 0
+        ? Math.min(financedPrincipal * 0.8, salePrice * ((autoDeal.balloonPct || 30) / 100))
+        : 0;
+
+    let pmt = 0;
+    if (financedPrincipal > 0) {
+      if (appliedRatePct <= 0) {
+        pmt = Math.max(0, (financedPrincipal - balloonValue) / term);
+      } else {
+        const r = appliedRatePct / 100;
+        const pvNet = financedPrincipal - balloonValue * Math.pow(1 + r, -term);
+        pmt = (pvNet * r) / (1 - Math.pow(1 + r, -term));
+      }
+    }
+
+    const courtesiesCost = Math.max(0, parseNum(String(autoDeal.courtesyInput)) || 0);
+
+    const netProfit = frontMargin + bonusValue + bankReturnValue - courtesiesCost;
+    const netPct = salePrice > 0 ? (netProfit / salePrice) * 100 : 0;
+
+    return {
+      seg,
+      tablePrice,
+      discountAmount,
+      salePrice,
+      vehicleCost,
+      frontMargin,
+      frontLabel,
+      downPayment,
+      rawBalance,
+      changeBack,
+      financedPrincipal,
+      bankName,
+      bankIdx,
+      appliedRatePct,
+      bonusValue,
+      bankReturnValue,
+      term,
+      balloonValue,
+      pmt,
+      courtesiesCost,
+      netProfit,
+      netPct,
+    };
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAutoModal() {
+    if (autoConfigOpen) {
+      const bankRowsHtml = autoConfig.banks
+        .map(
+          (b, idx) => `
+          <div class="auto-cfg-row">
+            <input class="auto-cfg-name" data-cfg-bname="${idx}" type="text" maxlength="16" value="${escapeHtml(b.name)}" />
+            <span>Taxa padrão (%):</span>
+            <input class="auto-cfg-num" data-cfg-brate="${idx}" data-padlabel="Taxa ${escapeHtml(b.name)}" type="text" readonly inputmode="none" value="${engine.formatNumber(b.baseRate, 2)}" />
+          </div>
+        `
+        )
+        .join("");
+
+      modalBody.innerHTML = `
+        <div class="auto-desk">
+          <div class="auto-topbar">
+            <strong style="font-size:0.8rem; color:#f8fafc;">Tabelas Padrão da Loja (Salvo no aparelho)</strong>
+            <div class="auto-top-actions">
+              <button id="autoCfgResetBtn" class="auto-btn-secondary" type="button">Restaurar Padrão</button>
+              <button id="autoCfgBackBtn" class="auto-btn-secondary" type="button">Voltar à Mesa</button>
+            </div>
+          </div>
+
+          <div class="auto-lower-split">
+            <div class="auto-left-stack">
+              <div class="auto-group">
+                <div class="auto-group-head"><span>Venda Direta e Custos do Contrato Bancário</span></div>
+                <div class="auto-cfg-row">
+                  <span>Comissão Venda Direta Padrão (%):</span>
+                  <input id="cfgVdComm" class="auto-cfg-num" data-padlabel="Comissão VD (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.vdCommPct, 2)}" />
+                </div>
+                <div class="auto-cfg-row">
+                  <span>Tarifas Banco / Detran - TAC (R$):</span>
+                  <input id="cfgTacVal" class="auto-cfg-num" data-padlabel="TAC / Registro (R$)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.tacValue, 0)}" />
+                </div>
+                <div class="auto-cfg-row">
+                  <span>Imposto IOF Médio Financ. (%):</span>
+                  <input id="cfgIofPct" class="auto-cfg-num" data-padlabel="IOF Médio (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.iofPct, 2)}" />
+                </div>
+                <div style="font-size:0.63rem; color:#64748b; line-height:1.35; margin-top:2px;">
+                  TAC e IOF entram no saldo financiado apenas quando o botão <strong>+ IOF / TAC</strong> estiver ativo na mesa.
+                </div>
+              </div>
+
+              <div class="auto-group">
+                <div class="auto-group-head"><span>Atalhos de Bancos e Taxa Base</span></div>
+                ${bankRowsHtml}
+              </div>
+
+              <div class="auto-actions-bar">
+                <span style="font-size:0.65rem; color:#94a3b8;">Selecione um campo e ajuste no teclado ao lado.</span>
+                <button id="autoCfgSaveBtn" class="auto-btn-primary" type="button">Salvar Tabelas</button>
+              </div>
+            </div>
+
+            <div class="auto-pad-dock">
+              <div class="auto-pad-head">
+                <span>Teclado</span>
+                <strong id="autoCfgPadLabel"></strong>
+              </div>
+              <div id="autoCfgPad" class="inline-numpad docked-pad"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const numInputs = Array.from(modalBody.querySelectorAll(".auto-cfg-num"));
+      setupInlineNumpad(numInputs, document.getElementById("autoCfgPad"), null, null, {
+        docked: true,
+        activeLabelEl: document.getElementById("autoCfgPadLabel"),
+      });
+
+      const persistFromCfgDom = () => {
+        const vdc = parseNum(document.getElementById("cfgVdComm").value);
+        const tac = parseNum(document.getElementById("cfgTacVal").value);
+        const iof = parseNum(document.getElementById("cfgIofPct").value);
+
+        if (Number.isFinite(vdc) && vdc >= 0 && vdc < 40) {
+          autoConfig.vdCommPct = vdc;
+          if (autoDeal.vdCommUnit === "PCT") {
+            autoDeal.vdCommInput = engine.formatNumber(vdc, 1);
+          }
+        }
+        if (Number.isFinite(tac) && tac >= 0) autoConfig.tacValue = tac;
+        if (Number.isFinite(iof) && iof >= 0 && iof < 25) autoConfig.iofPct = iof;
+
+        modalBody.querySelectorAll("[data-cfg-bname]").forEach((el) => {
+          const i = parseInt(el.dataset.cfgBname, 10);
+          const v = el.value.trim();
+          if (autoConfig.banks[i] && v) autoConfig.banks[i].name = v;
+        });
+        modalBody.querySelectorAll("[data-cfg-brate]").forEach((el) => {
+          const i = parseInt(el.dataset.cfgBrate, 10);
+          const v = parseNum(el.value);
+          if (autoConfig.banks[i] && Number.isFinite(v) && v >= 0) autoConfig.banks[i].baseRate = v;
+        });
+        saveAutoConfig();
+      };
+
+      document.getElementById("autoCfgSaveBtn").addEventListener("click", () => {
+        haptic();
+        persistFromCfgDom();
+        if (autoDeal.bankIdx >= 0 && autoConfig.banks[autoDeal.bankIdx]) {
+          autoDeal.ratePct = engine.formatNumber(autoConfig.banks[autoDeal.bankIdx].baseRate, 2);
+        }
+        saveAutoDeal();
+        autoConfigOpen = false;
+        renderAutoModal();
+      });
+
+      document.getElementById("autoCfgBackBtn").addEventListener("click", () => {
+        haptic();
+        autoConfigOpen = false;
+        renderAutoModal();
+      });
+
+      document.getElementById("autoCfgResetBtn").addEventListener("click", () => {
+        haptic();
+        autoConfig = getDefaultAutoConfig();
+        saveAutoConfig();
+        renderAutoModal();
+      });
+      return;
+    }
+
+    const seg = autoDeal.segment; // "0KM" | "VD" | "SEMINOVO"
+    let row1Html = "";
+    let bonusFieldHtml = "";
+
+    if (seg === "0KM") {
+      row1Html = `
+        <div class="auto-inputs-grid-4">
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpPrice">Preço Tabela (R$)</label>
+            </div>
+            <input id="autoInpPrice" class="auto-input" data-padlabel="Preço Tabela" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tablePrice)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpCost">Custo do Carro (R$)</label>
+            </div>
+            <input id="autoInpCost" class="auto-input" data-padlabel="Custo do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.cost0km)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpDisc">Desconto Dado</label>
+              <div class="auto-unit-switch">
+                <button type="button" class="auto-unit-btn ${autoDeal.discountUnit === "BRL" ? "active" : ""}" data-disc0-unit="BRL">R$</button>
+                <button type="button" class="auto-unit-btn ${autoDeal.discountUnit === "PCT" ? "active" : ""}" data-disc0-unit="PCT">%</button>
+              </div>
+            </div>
+            <input id="autoInpDisc" class="auto-input" data-padlabel="Desconto Dado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.discount)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpDown">Entrada + Troca (R$)</label>
+            </div>
+            <input id="autoInpDown" class="auto-input" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.down0km)}" />
+          </div>
+        </div>
+      `;
+
+      bonusFieldHtml = `
+        <div class="auto-field">
+          <div class="auto-field-head">
+            <label for="autoInpBonus">Bônus Montadora</label>
+            <div class="auto-unit-switch">
+              <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "BRL" ? "active" : ""}" data-bonus-unit="BRL">R$</button>
+              <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
+            </div>
+          </div>
+          <input id="autoInpBonus" class="auto-input" data-padlabel="Bônus Montadora" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+        </div>
+      `;
+    } else if (seg === "VD") {
+      row1Html = `
+        <div class="auto-inputs-grid-4">
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpPrice">Preço Público Tabela (R$)</label>
+            </div>
+            <input id="autoInpPrice" class="auto-input" data-padlabel="Preço Tabela" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdTablePrice)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpDisc">Desconto Fábrica VD</label>
+              <div class="auto-unit-switch">
+                <button type="button" class="auto-unit-btn ${autoDeal.vdDiscUnit === "PCT" ? "active" : ""}" data-vddisc-unit="PCT">%</button>
+                <button type="button" class="auto-unit-btn ${autoDeal.vdDiscUnit === "BRL" ? "active" : ""}" data-vddisc-unit="BRL">R$</button>
+              </div>
+            </div>
+            <input id="autoInpDisc" class="auto-input" data-padlabel="Desconto VD" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdDiscount)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpVdComm">Comissão VD</label>
+              <div class="auto-unit-switch">
+                <button type="button" class="auto-unit-btn ${autoDeal.vdCommUnit === "PCT" ? "active" : ""}" data-vdcomm-unit="PCT">%</button>
+                <button type="button" class="auto-unit-btn ${autoDeal.vdCommUnit === "BRL" ? "active" : ""}" data-vdcomm-unit="BRL">R$</button>
+              </div>
+            </div>
+            <input id="autoInpVdComm" class="auto-input" data-padlabel="Comissão VD" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdCommInput)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpDown">Entrada + Troca (R$)</label>
+            </div>
+            <input id="autoInpDown" class="auto-input" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.downVd)}" />
+          </div>
+        </div>
+      `;
+
+      bonusFieldHtml = `
+        <div class="auto-field">
+          <div class="auto-field-head">
+            <label for="autoInpBonus">Bônus Montadora</label>
+            <div class="auto-unit-switch">
+              <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "BRL" ? "active" : ""}" data-bonus-unit="BRL">R$</button>
+              <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
+            </div>
+          </div>
+          <input id="autoInpBonus" class="auto-input" data-padlabel="Bônus Montadora" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+        </div>
+      `;
+    } else {
+      row1Html = `
+        <div class="auto-inputs-grid-4">
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpPrice">Preço Venda / Anúncio (R$)</label>
+            </div>
+            <input id="autoInpPrice" class="auto-input" data-padlabel="Preço Venda" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedSale)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpCost">Custo do Carro (R$)</label>
+            </div>
+            <input id="autoInpCost" class="auto-input" data-padlabel="Custo do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedCost)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpDisc">Desconto Dado</label>
+              <div class="auto-unit-switch">
+                <button type="button" class="auto-unit-btn ${autoDeal.usedDiscUnit === "BRL" ? "active" : ""}" data-useddisc-unit="BRL">R$</button>
+                <button type="button" class="auto-unit-btn ${autoDeal.usedDiscUnit === "PCT" ? "active" : ""}" data-useddisc-unit="PCT">%</button>
+              </div>
+            </div>
+            <input id="autoInpDisc" class="auto-input" data-padlabel="Desconto Dado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedDiscount)}" />
+          </div>
+
+          <div class="auto-field">
+            <div class="auto-field-head">
+              <label for="autoInpDown">Entrada + Troca (R$)</label>
+            </div>
+            <input id="autoInpDown" class="auto-input" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.downUsed)}" />
+          </div>
+        </div>
+      `;
+
+      bonusFieldHtml = `
+        <div class="auto-field">
+          <div class="auto-field-head">
+            <label for="autoInpBonus">Bônus / Apoio Troca (R$)</label>
+          </div>
+          <input id="autoInpBonus" class="auto-input" data-padlabel="Bônus Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+        </div>
+      `;
+    }
+
+    const banksHtml = autoConfig.banks
+      .map(
+        (b, idx) =>
+          `<button type="button" class="auto-chip ${Number(autoDeal.bankIdx) === idx ? "active" : ""}" data-auto-bank="${idx}">${escapeHtml(b.name)} ${engine.formatNumber(b.baseRate, 2)}%</button>`
+      )
+      .join("");
+
+    const savedDealsHtml =
+      autoSavedDeals.length > 0
+        ? `
+          <div class="auto-saved-strip">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.63rem; font-weight:700; color:#64748b; text-transform:uppercase;">Fichas Salvas Recentes (Toque p/ reabrir)</span>
+              <button id="autoClearSavedBtn" type="button" class="auto-pull-lcd">Limpar</button>
+            </div>
+            ${autoSavedDeals
+              .map(
+                (sd, idx) => `
+                <div class="auto-saved-item" data-saved-idx="${idx}">
+                  <span><strong>${escapeHtml(sd.title)}</strong> • ${escapeHtml(sd.clientLine)}</span>
+                  <strong style="font-family:monospace; color:${sd.netProfit >= 0 ? "#4ade80" : "#f87171"};">Líq: R$ ${engine.formatNumber(sd.netProfit, 0)}</strong>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        `
+        : "";
+
+    modalBody.innerHTML = `
+      <div class="auto-desk">
+        <div class="auto-topbar">
+          <div class="auto-seg-switch">
+            <button type="button" class="auto-seg-btn ${seg === "0KM" ? "active" : ""}" data-auto-seg="0KM">0km Varejo</button>
+            <button type="button" class="auto-seg-btn ${seg === "VD" ? "active" : ""}" data-auto-seg="VD">Venda Direta</button>
+            <button type="button" class="auto-seg-btn ${seg === "SEMINOVO" ? "active" : ""}" data-auto-seg="SEMINOVO">Seminovo</button>
+          </div>
+          <div id="autoSubMetaLine" class="auto-submeta"></div>
+          <div class="auto-top-actions">
+            <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas da Loja</button>
+          </div>
+        </div>
+
+        ${row1Html}
+
+        <div class="auto-lower-split">
+          <div class="auto-left-stack">
+            <div class="auto-mid-box">
+              <div class="auto-inputs-row-3">
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="autoInpTerm">Prazo (x)</label>
+                  </div>
+                  <input id="autoInpTerm" class="auto-input" data-padlabel="Prazo (x)" type="text" readonly inputmode="none" data-intonly="1" value="${escapeHtml(String(autoDeal.term))}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="autoInpRate">Taxa Juros (% a.m.)</label>
+                  </div>
+                  <input id="autoInpRate" class="auto-input" data-padlabel="Taxa (% a.m.)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="autoInpReturn">Retorno Banco</label>
+                    <div class="auto-unit-switch">
+                      <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "BRL" ? "active" : ""}" data-ret-unit="BRL">R$</button>
+                      <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "PCT" ? "active" : ""}" data-ret-unit="PCT">%</button>
+                    </div>
+                  </div>
+                  <input id="autoInpReturn" class="auto-input" data-padlabel="Retorno Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
+                </div>
+              </div>
+
+              <div class="auto-inputs-row-2">
+                ${bonusFieldHtml}
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="autoInpCourtesy">Cortesias (R$)</label>
+                  </div>
+                  <input id="autoInpCourtesy" class="auto-input" data-padlabel="Cortesias (R$)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
+                </div>
+              </div>
+            </div>
+
+            <div class="auto-group">
+              <div class="auto-group-head">
+                <span>Atalho de Bancos e Opções do Contrato</span>
+                <span id="autoRateMeta" class="auto-group-meta"></span>
+              </div>
+              <div class="auto-chip-row" style="justify-content:space-between;">
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                  ${banksHtml}
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                  <button id="autoBalloonBtn" type="button" class="auto-chip ${autoDeal.balloonOn ? "toggle-on" : ""}">Balão ${autoDeal.balloonPct}%</button>
+                  <button id="autoFeesBtn" type="button" class="auto-chip ${autoDeal.includeFees ? "toggle-on" : ""}">+ IOF / TAC</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="auto-summary-grid">
+              <div class="auto-card-client">
+                <div class="auto-card-label">
+                  <span>Condição Cliente</span>
+                  <span id="autoClientSubLabel"></span>
+                </div>
+                <div id="autoClientMain" class="auto-main-val"></div>
+                <div id="autoClientBreak" class="auto-breakdown"></div>
+              </div>
+
+              <div class="auto-card-manager">
+                <div class="auto-card-label">
+                  <span>Resultado Líquido (Gerente)</span>
+                  <span id="autoMgrPctLabel"></span>
+                </div>
+                <div id="autoMgrMain" class="auto-main-val"></div>
+                <div id="autoMgrBreak" class="auto-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="auto-actions-bar">
+              <div class="auto-actions-left">
+                <button id="autoSaveDealBtn" type="button" class="auto-btn-secondary">Salvar Ficha</button>
+                <button id="autoToLcdBtn" type="button" class="auto-btn-secondary">Parcela no Visor</button>
+              </div>
+              <button id="autoShareClientBtn" type="button" class="auto-btn-primary">Enviar Proposta ao Cliente</button>
+            </div>
+          </div>
+
+          <div class="auto-pad-dock">
+            <div class="auto-pad-head">
+              <span>Campo:</span>
+              <strong id="autoActiveFieldLabel"></strong>
+            </div>
+            <div id="autoInlinePad" class="inline-numpad docked-pad"></div>
+          </div>
+        </div>
+
+        ${savedDealsHtml}
+      </div>
+    `;
+
+    const inpPrice = document.getElementById("autoInpPrice");
+    const inpCost = document.getElementById("autoInpCost");
+    const inpDisc = document.getElementById("autoInpDisc");
+    const inpDown = document.getElementById("autoInpDown");
+    const inpVdComm = document.getElementById("autoInpVdComm");
+    const inpBonus = document.getElementById("autoInpBonus");
+    const inpTerm = document.getElementById("autoInpTerm");
+    const inpRate = document.getElementById("autoInpRate");
+    const inpReturn = document.getElementById("autoInpReturn");
+    const inpCourtesy = document.getElementById("autoInpCourtesy");
+
+    const syncInputsToDeal = () => {
+      if (autoDeal.segment === "0KM") {
+        autoDeal.tablePrice = inpPrice.value;
+        if (inpCost) autoDeal.cost0km = inpCost.value;
+        autoDeal.discount = inpDisc.value;
+        autoDeal.down0km = inpDown.value;
+      } else if (autoDeal.segment === "VD") {
+        autoDeal.vdTablePrice = inpPrice.value;
+        autoDeal.vdDiscount = inpDisc.value;
+        autoDeal.downVd = inpDown.value;
+        if (inpVdComm) autoDeal.vdCommInput = inpVdComm.value;
+      } else {
+        autoDeal.usedSale = inpPrice.value;
+        if (inpCost) autoDeal.usedCost = inpCost.value;
+        autoDeal.usedDiscount = inpDisc.value;
+        autoDeal.downUsed = inpDown.value;
+      }
+
+      if (inpTerm) {
+        autoDeal.term = inpTerm.value;
+      }
+
+      const prevRate = autoDeal.ratePct;
+      autoDeal.ratePct = inpRate.value;
+      if (autoDeal.ratePct !== prevRate && autoDeal.bankIdx >= 0) {
+        const currentBank = autoConfig.banks[autoDeal.bankIdx];
+        if (!currentBank || Math.abs((parseNum(inpRate.value) || 0) - currentBank.baseRate) > 0.001) {
+          autoDeal.bankIdx = -1;
+          modalBody.querySelectorAll("[data-auto-bank]").forEach((b) => b.classList.remove("active"));
+        }
+      }
+
+      autoDeal.bonusInput = inpBonus.value;
+      autoDeal.returnInput = inpReturn.value;
+      autoDeal.courtesyInput = inpCourtesy.value;
+      saveAutoDeal();
+      refreshAutoLiveDom();
+    };
+
+    const refreshAutoLiveDom = () => {
+      const snap = computeAutoDealSnapshot();
+
+      const subMeta = document.getElementById("autoSubMetaLine");
+      if (subMeta) {
+        if (snap.seg === "0KM") {
+          const grossPct = snap.salePrice > 0 ? (snap.frontMargin / snap.salePrice) * 100 : 0;
+          subMeta.innerHTML = `<span>Venda Final: <strong>R$ ${engine.formatNumber(snap.salePrice, 0)}</strong></span><span>Margem Carro: <strong>R$ ${engine.formatNumber(snap.frontMargin, 0)} (${engine.formatNumber(grossPct, 1)}%)</strong></span>`;
+        } else if (snap.seg === "VD") {
+          subMeta.innerHTML = `<span>Faturado Fábrica: <strong>R$ ${engine.formatNumber(snap.salePrice, 0)}</strong></span><span>Ganho VD: <strong>R$ ${engine.formatNumber(snap.frontMargin, 0)}</strong></span>`;
+        } else {
+          const grossPct = snap.salePrice > 0 ? (snap.frontMargin / snap.salePrice) * 100 : 0;
+          subMeta.innerHTML = `<span>Venda Final: <strong>R$ ${engine.formatNumber(snap.salePrice, 0)}</strong></span><span>Margem Carro: <strong>R$ ${engine.formatNumber(snap.frontMargin, 0)} (${engine.formatNumber(grossPct, 1)}%)</strong></span>`;
+        }
+      }
+
+      const rateMeta = document.getElementById("autoRateMeta");
+      if (rateMeta) {
+        rateMeta.textContent = `Taxa aplicada: ${engine.formatNumber(snap.appliedRatePct, 2)}% a.m.`;
+      }
+
+      const clientSub = document.getElementById("autoClientSubLabel");
+      if (clientSub) {
+        clientSub.textContent = snap.bankName;
+      }
+
+      const clientMain = document.getElementById("autoClientMain");
+      if (clientMain) {
+        if (snap.financedPrincipal <= 0) {
+          clientMain.textContent =
+            snap.changeBack > 0
+              ? `À Vista • Troco R$ ${engine.formatNumber(snap.changeBack, 2)}`
+              : "Pagamento à Vista";
+        } else {
+          clientMain.textContent = `${snap.term}x de R$ ${engine.formatNumber(snap.pmt, 2)}`;
+        }
+      }
+
+      const clientBreak = document.getElementById("autoClientBreak");
+      if (clientBreak) {
+        const parts = [
+          `<span>Veículo: <strong>R$ ${engine.formatNumber(snap.salePrice, 0)}</strong></span>`,
+          `<span>Entrada: <strong>R$ ${engine.formatNumber(snap.downPayment, 0)}</strong></span>`,
+          `<span>Financiado: <strong>R$ ${engine.formatNumber(snap.financedPrincipal, 0)}</strong></span>`,
+        ];
+        if (snap.balloonValue > 0) {
+          parts.push(`<span>Balão Final: <strong>R$ ${engine.formatNumber(snap.balloonValue, 0)}</strong></span>`);
+        }
+        clientBreak.innerHTML = parts.join("");
+      }
+
+      const mgrPct = document.getElementById("autoMgrPctLabel");
+      if (mgrPct) {
+        mgrPct.textContent = `${engine.formatNumber(snap.netPct, 2)}% s/ venda`;
+      }
+
+      const mgrMain = document.getElementById("autoMgrMain");
+      if (mgrMain) {
+        mgrMain.textContent = `R$ ${engine.formatNumber(snap.netProfit, 2)}`;
+        mgrMain.classList.toggle("pos", snap.netProfit > 0);
+        mgrMain.classList.toggle("neg", snap.netProfit < 0);
+      }
+
+      const mgrBreak = document.getElementById("autoMgrBreak");
+      if (mgrBreak) {
+        mgrBreak.innerHTML = [
+          `<span>${snap.frontLabel}: <strong>${snap.frontMargin >= 0 ? "+" : ""}${engine.formatNumber(snap.frontMargin, 0)}</strong></span>`,
+          `<span>Bônus: <strong>+${engine.formatNumber(snap.bonusValue, 0)}</strong></span>`,
+          `<span>Retorno: <strong>+${engine.formatNumber(snap.bankReturnValue, 0)}</strong></span>`,
+          `<span>Cortesias: <strong>-${engine.formatNumber(snap.courtesiesCost, 0)}</strong></span>`,
+        ].join("");
+      }
+    };
+
+    const padInputs = [
+      inpPrice,
+      inpCost,
+      inpDisc,
+      inpVdComm,
+      inpDown,
+      inpTerm,
+      inpRate,
+      inpReturn,
+      inpBonus,
+      inpCourtesy,
+    ].filter(Boolean);
+
+    setupInlineNumpad(
+      padInputs,
+      document.getElementById("autoInlinePad"),
+      syncInputsToDeal,
+      null,
+      {
+        docked: true,
+        activeLabelEl: document.getElementById("autoActiveFieldLabel"),
+      }
+    );
+
+    modalBody.querySelectorAll("[data-pull-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        engine.commitEntry();
+        const target = document.getElementById(btn.dataset.pullTarget);
+        if (!target) return;
+        const val = Math.abs(engine.X || 0);
+        target.value = val > 0 ? String(Math.round(val * 100) / 100).replace(".", ",") : "0";
+        syncInputsToDeal();
+      });
+    });
+
+    modalBody.querySelectorAll("[data-disc0-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        const u = btn.dataset.disc0Unit;
+        if (autoDeal.discountUnit === u) return;
+        autoDeal.discountUnit = u;
+        autoDeal.discount = u === "PCT" ? "2,0" : "2000";
+        inpDisc.value = autoDeal.discount;
+        saveAutoDeal();
+        modalBody.querySelectorAll("[data-disc0-unit]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.disc0Unit === u)
+        );
+        refreshAutoLiveDom();
+      });
+    });
+
+    modalBody.querySelectorAll("[data-useddisc-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        const u = btn.dataset.useddiscUnit;
+        if (autoDeal.usedDiscUnit === u) return;
+        autoDeal.usedDiscUnit = u;
+        autoDeal.usedDiscount = u === "PCT" ? "2,0" : "1000";
+        inpDisc.value = autoDeal.usedDiscount;
+        saveAutoDeal();
+        modalBody.querySelectorAll("[data-useddisc-unit]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.useddiscUnit === u)
+        );
+        refreshAutoLiveDom();
+      });
+    });
+
+    modalBody.querySelectorAll("[data-vddisc-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        const u = btn.dataset.vddiscUnit;
+        if (autoDeal.vdDiscUnit === u) return;
+        autoDeal.vdDiscUnit = u;
+        autoDeal.vdDiscount = u === "PCT" ? "10,0" : "12000";
+        inpDisc.value = autoDeal.vdDiscount;
+        saveAutoDeal();
+        modalBody.querySelectorAll("[data-vddisc-unit]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.vddiscUnit === u)
+        );
+        refreshAutoLiveDom();
+      });
+    });
+
+    modalBody.querySelectorAll("[data-vdcomm-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        const u = btn.dataset.vdcommUnit;
+        if (autoDeal.vdCommUnit === u) return;
+        autoDeal.vdCommUnit = u;
+        autoDeal.vdCommInput = u === "PCT" ? engine.formatNumber(autoConfig.vdCommPct, 1) : "4500";
+        if (inpVdComm) inpVdComm.value = autoDeal.vdCommInput;
+        saveAutoDeal();
+        modalBody.querySelectorAll("[data-vdcomm-unit]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.vdcommUnit === u)
+        );
+        refreshAutoLiveDom();
+      });
+    });
+
+    modalBody.querySelectorAll("[data-bonus-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        const u = btn.dataset.bonusUnit;
+        if (autoDeal.bonusUnit === u) return;
+        autoDeal.bonusUnit = u;
+        autoDeal.bonusInput = u === "PCT" ? "2,0" : "3000";
+        inpBonus.value = autoDeal.bonusInput;
+        saveAutoDeal();
+        modalBody.querySelectorAll("[data-bonus-unit]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.bonusUnit === u)
+        );
+        refreshAutoLiveDom();
+      });
+    });
+
+    modalBody.querySelectorAll("[data-ret-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        const newUnit = btn.dataset.retUnit;
+        if (autoDeal.returnUnit === newUnit) return;
+        autoDeal.returnUnit = newUnit;
+        autoDeal.returnInput = newUnit === "PCT" ? "2,4" : "2000";
+        inpReturn.value = autoDeal.returnInput;
+        saveAutoDeal();
+        modalBody.querySelectorAll("[data-ret-unit]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.retUnit === autoDeal.returnUnit)
+        );
+        refreshAutoLiveDom();
+      });
+    });
+
+    modalBody.querySelectorAll("[data-auto-seg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        autoDeal.segment = btn.dataset.autoSeg;
+        saveAutoDeal();
+        renderAutoModal();
+      });
+    });
+
+    document.getElementById("autoOpenCfgBtn").addEventListener("click", () => {
+      haptic();
+      autoConfigOpen = true;
+      renderAutoModal();
+    });
+
+    modalBody.querySelectorAll("[data-auto-bank]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic();
+        const idx = parseInt(btn.dataset.autoBank, 10) || 0;
+        autoDeal.bankIdx = idx;
+        if (autoConfig.banks[idx]) {
+          autoDeal.ratePct = engine.formatNumber(autoConfig.banks[idx].baseRate, 2);
+          inpRate.value = autoDeal.ratePct;
+        }
+        saveAutoDeal();
+        modalBody.querySelectorAll("[data-auto-bank]").forEach((b) =>
+          b.classList.toggle("active", parseInt(b.dataset.autoBank, 10) === idx)
+        );
+        refreshAutoLiveDom();
+      });
+    });
+
+    document.getElementById("autoBalloonBtn").addEventListener("click", (ev) => {
+      haptic();
+      autoDeal.balloonOn = !autoDeal.balloonOn;
+      saveAutoDeal();
+      ev.currentTarget.classList.toggle("toggle-on", autoDeal.balloonOn);
+      refreshAutoLiveDom();
+    });
+
+    document.getElementById("autoFeesBtn").addEventListener("click", (ev) => {
+      haptic();
+      autoDeal.includeFees = !autoDeal.includeFees;
+      saveAutoDeal();
+      ev.currentTarget.classList.toggle("toggle-on", autoDeal.includeFees);
+      refreshAutoLiveDom();
+    });
+
+    document.getElementById("autoToLcdBtn").addEventListener("click", () => {
+      const snap = computeAutoDealSnapshot();
+      const targetVal = snap.financedPrincipal > 0 ? snap.pmt : snap.salePrice;
+      if (!Number.isFinite(targetVal)) return;
+      haptic();
+      engine.commitEntry();
+      if (engine.mode === "RPN" && engine.stackLift) engine.liftStack();
+      engine.X = parseFloat(targetVal.toFixed(2));
+      engine.stackLift = true;
+      engine.tvmJustUsed = false;
+      engine.saveToLocalStorage();
+      closeModal();
+    });
+
+    document.getElementById("autoSaveDealBtn").addEventListener("click", () => {
+      const snap = computeAutoDealSnapshot();
+      haptic();
+      const segLabel =
+        snap.seg === "0KM" ? "0km Varejo" : snap.seg === "VD" ? "Venda Direta" : "Seminovo";
+      const title = `${segLabel} R$ ${engine.formatNumber(snap.salePrice, 0)}`;
+      const clientLine =
+        snap.financedPrincipal > 0
+          ? `Ent. ${engine.formatNumber(snap.downPayment, 0)} + ${snap.term}x R$ ${engine.formatNumber(snap.pmt, 2)} (${snap.bankName})`
+          : `À Vista R$ ${engine.formatNumber(snap.salePrice, 0)}`;
+
+      autoSavedDeals.unshift({
+        title,
+        clientLine,
+        netProfit: snap.netProfit,
+        dealCopy: JSON.parse(JSON.stringify(autoDeal)),
+      });
+      if (autoSavedDeals.length > 6) autoSavedDeals.length = 6;
+      saveAutoSavedList();
+
+      engine.addHistory(
+        `Ficha ${title} | ${snap.term}x ${engine.formatNumber(snap.pmt, 2)}`,
+        snap.netProfit,
+        "AUTO"
+      );
+      engine.saveToLocalStorage();
+      render();
+      renderAutoModal();
+    });
+
+    document.getElementById("autoShareClientBtn").addEventListener("click", () => {
+      const snap = computeAutoDealSnapshot();
+      haptic();
+      const segTitle =
+        snap.seg === "0KM"
+          ? "Veículo 0km"
+          : snap.seg === "VD"
+          ? "Venda Direta 0km"
+          : "Veículo Seminovo";
+      const lines = [`*Proposta Comercial — ${segTitle}*`];
+      if ((snap.seg === "0KM" || snap.seg === "VD") && snap.discountAmount > 0) {
+        lines.push(`• Preço Público: R$ ${engine.formatNumber(snap.tablePrice, 2)}`);
+        lines.push(`• Valor com Desconto: *R$ ${engine.formatNumber(snap.salePrice, 2)}*`);
+      } else {
+        lines.push(`• Valor do Veículo: *R$ ${engine.formatNumber(snap.salePrice, 2)}*`);
+      }
+      if (snap.downPayment > 0) {
+        lines.push(`• Entrada / Troca: R$ ${engine.formatNumber(snap.downPayment, 2)}`);
+      }
+      if (snap.changeBack > 0) {
+        lines.push(`• Troco na Troca: R$ ${engine.formatNumber(snap.changeBack, 2)}`);
+      }
+      if (snap.financedPrincipal > 0) {
+        lines.push(`• Financiamento: *${snap.term}x de R$ ${engine.formatNumber(snap.pmt, 2)}*`);
+        if (snap.balloonValue > 0) {
+          lines.push(`• Parcela Final Residual: R$ ${engine.formatNumber(snap.balloonValue, 2)}`);
+        }
+      } else {
+        lines.push(`• Pagamento à Vista`);
+      }
+      lines.push(`_Simulação sujeita à aprovação de crédito._`);
+      shareViaWhatsApp(lines.join("\n"));
+    });
+
+    const clearSavedBtn = document.getElementById("autoClearSavedBtn");
+    if (clearSavedBtn) {
+      clearSavedBtn.addEventListener("click", () => {
+        haptic();
+        autoSavedDeals = [];
+        saveAutoSavedList();
+        renderAutoModal();
+      });
+    }
+
+    modalBody.querySelectorAll("[data-saved-idx]").forEach((row) => {
+      row.addEventListener("click", () => {
+        const idx = parseInt(row.dataset.savedIdx, 10);
+        const item = autoSavedDeals[idx];
+        if (!item || !item.dealCopy) return;
+        haptic();
+        autoDeal = Object.assign(getDefaultAutoDeal(), item.dealCopy);
+        saveAutoDeal();
+        renderAutoModal();
+      });
+    });
+
+    refreshAutoLiveDom();
+  }
+
   function renderModalContent() {
+    if (activeModalTab === "AUTO") {
+      renderAutoModal();
+      return;
+    }
+
     if (activeModalTab === "HIST") {
       const items = engine.history || [];
 
@@ -1088,7 +2242,7 @@
           • <strong>Abrir este painel rápido:</strong> toque no ícone de histórico ou no brasão <strong>GR 14A</strong>.
         </div>
         <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); font-size:0.66rem; color:#9ca3af;">
-          <strong>GR14A — Graminho (v2.8.0)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+          <strong>GR14A — Graminho (v2.9.0)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
         </div>
       `;
 
@@ -1336,9 +2490,28 @@
   }
 
   if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
+    if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister());
+      });
+    } else {
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then((reg) => {
+            if (reg && typeof reg.update === "function") {
+              reg.update().catch(() => {});
+            }
+          })
+          .catch(() => {});
+      });
+    }
   }
 
   render();

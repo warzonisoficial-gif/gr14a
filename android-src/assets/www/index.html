@@ -18,14 +18,19 @@
   <main class="calc-chassis" aria-label="Calculadora Financeira GR14A">
     <!-- Upper Brushed Champagne-Silver Faceplate -->
     <header class="upper-plate">
-      <!-- Minimal Clean History Icon Button -->
-      <button id="histPlateBtn" class="hist-icon-only-btn" type="button" aria-label="Histórico" title="Histórico">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-          <path d="M3 3v5h5" />
-          <path d="M12 7v5l3.2 2" />
-        </svg>
-      </button>
+      <!-- Left Quick Actions: History & Auto Desk -->
+      <div class="plate-left-group">
+        <button id="histPlateBtn" class="hist-icon-only-btn" type="button" aria-label="Histórico" title="Histórico">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l3.2 2" />
+          </svg>
+        </button>
+        <button id="autoPlateBtn" class="auto-plate-btn" type="button" aria-label="Automóvel" title="Abrir Mesa Automóvel (0km e Seminovos)">
+          AUTOMÓVEL
+        </button>
+      </div>
 
       <div class="lcd-gold-bezel">
         <div id="lcdGlass" class="lcd-glass" title="Toque para copiar o valor do visor">
@@ -398,8 +403,8 @@
   <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 class="modal-title">GR14A</h3>
-        <div class="modal-tabs">
+        <h3 id="modalTitle" class="modal-title">GR14A</h3>
+        <div id="modalTabs" class="modal-tabs">
           <button class="m-tab active" data-tab="HIST" type="button">Histórico</button>
           <button class="m-tab" data-tab="AMORT" type="button">Price/SAC</button>
           <button class="m-tab" data-tab="CF" type="button">Fluxo</button>
