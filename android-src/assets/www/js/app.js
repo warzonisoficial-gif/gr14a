@@ -931,6 +931,7 @@
 
   function getDefaultAutoDeal() {
     return {
+      deskTab: "MAIN", // "MAIN" | "TRADE" | "TARGET" | "DUEL"
       segment: "0KM", // "0KM" | "VD" | "SEMINOVO"
       // 0km Varejo
       tablePrice: "129900",
@@ -963,6 +964,21 @@
       returnUnit: "BRL", // "BRL" | "PCT"
       returnInput: "2000",
       courtesyInput: "1500",
+      // Sub-desk 2: Trade-In (Troca c/ Usado — Avaliação vs. Pago & Quitação)
+      tradeActive: false,
+      tradeCashDown: "15000",
+      tradeAppraisal: "52000",
+      tradeAllowance: "56000",
+      tradePayoff: "0",
+      // Sub-desk 3: Reverse Target PMT (Chegar na Parcela do Cliente)
+      targetPmtInput: "1790",
+      minProfitFloor: "2000",
+      // Sub-desk 4: Taxa 0% Montadora vs. Banco c/ Bônus & Retorno
+      duelDiscA: "0",
+      duelRateA: "0,00",
+      duelTermA: "24",
+      duelSubsidyA: "3000",
+      duelBonusA: "0",
     };
   }
 
@@ -1017,11 +1033,12 @@
     } catch (_) {}
   }
 
-  function computeAutoDealSnapshot() {
+  function computeAutoDealSnapshot(overrides) {
+    const ov = overrides || {};
     const seg = autoDeal.segment; // "0KM" | "VD" | "SEMINOVO"
     let salePrice = 0;
     let vehicleCost = 0;
-    let downPayment = 0;
+    let manualDownPayment = 0;
     let tablePrice = 0;
     let discountAmount = 0;
     let frontMargin = 0;
@@ -1032,37 +1049,73 @@
       vehicleCost = Math.max(0, parseNum(String(autoDeal.cost0km)) || 0);
       const rawDisc = Math.max(0, parseNum(String(autoDeal.discount)) || 0);
       discountAmount =
-        autoDeal.discountUnit === "PCT" ? tablePrice * (rawDisc / 100) : rawDisc;
+        ov.discountAmountOverride !== undefined
+          ? Math.max(0, ov.discountAmountOverride)
+          : autoDeal.discountUnit === "PCT"
+          ? tablePrice * (rawDisc / 100)
+          : rawDisc;
       salePrice = Math.max(0, tablePrice - discountAmount);
       frontMargin = salePrice - vehicleCost;
       frontLabel = "Margem Carro";
-      downPayment = Math.max(0, parseNum(String(autoDeal.down0km)) || 0);
+      manualDownPayment = Math.max(0, parseNum(String(autoDeal.down0km)) || 0);
     } else if (seg === "VD") {
       tablePrice = Math.max(0, parseNum(String(autoDeal.vdTablePrice)) || 0);
       const rawVdDisc = Math.max(0, parseNum(String(autoDeal.vdDiscount)) || 0);
       discountAmount =
-        autoDeal.vdDiscUnit === "PCT" ? tablePrice * (rawVdDisc / 100) : rawVdDisc;
+        ov.discountAmountOverride !== undefined
+          ? Math.max(0, ov.discountAmountOverride)
+          : autoDeal.vdDiscUnit === "PCT"
+          ? tablePrice * (rawVdDisc / 100)
+          : rawVdDisc;
       salePrice = Math.max(0, tablePrice - discountAmount);
       const rawVdComm = Math.max(0, parseNum(String(autoDeal.vdCommInput)) || 0);
       frontMargin =
         autoDeal.vdCommUnit === "PCT" ? salePrice * (rawVdComm / 100) : rawVdComm;
       vehicleCost = salePrice - frontMargin;
       frontLabel = "Comissão VD";
-      downPayment = Math.max(0, parseNum(String(autoDeal.downVd)) || 0);
+      manualDownPayment = Math.max(0, parseNum(String(autoDeal.downVd)) || 0);
     } else {
       tablePrice = Math.max(0, parseNum(String(autoDeal.usedSale)) || 0);
       vehicleCost = Math.max(0, parseNum(String(autoDeal.usedCost)) || 0);
       const rawUsedDisc = Math.max(0, parseNum(String(autoDeal.usedDiscount)) || 0);
       discountAmount =
-        autoDeal.usedDiscUnit === "PCT" ? tablePrice * (rawUsedDisc / 100) : rawUsedDisc;
+        ov.discountAmountOverride !== undefined
+          ? Math.max(0, ov.discountAmountOverride)
+          : autoDeal.usedDiscUnit === "PCT"
+          ? tablePrice * (rawUsedDisc / 100)
+          : rawUsedDisc;
       salePrice = Math.max(0, tablePrice - discountAmount);
       frontMargin = salePrice - vehicleCost;
       frontLabel = "Margem Carro";
-      downPayment = Math.max(0, parseNum(String(autoDeal.downUsed)) || 0);
+      manualDownPayment = Math.max(0, parseNum(String(autoDeal.downUsed)) || 0);
     }
 
-    const rawBalance = Math.max(0, salePrice - downPayment);
-    const changeBack = downPayment > salePrice ? downPayment - salePrice : 0;
+    // Structured Trade-In Calculation (Troca c/ Usado)
+    const tradeActive = Boolean(autoDeal.tradeActive);
+    const tradeCashDown = Math.max(0, parseNum(String(autoDeal.tradeCashDown)) || 0);
+    const tradeAppraisal = Math.max(0, parseNum(String(autoDeal.tradeAppraisal)) || 0);
+    const tradeAllowance = Math.max(0, parseNum(String(autoDeal.tradeAllowance)) || 0);
+    const tradePayoff = Math.max(0, parseNum(String(autoDeal.tradePayoff)) || 0);
+    const tradeNetCredit = tradeAllowance - tradePayoff; // can be negative if payoff > allowance
+    const tradeSpread = tradeActive ? tradeAppraisal - tradeAllowance : 0; // <0 = Over/Estouro, >0 = Ganho extra
+
+    let downPayment = manualDownPayment;
+    let negativeEquityExtra = 0;
+    if (ov.downPaymentOverride !== undefined) {
+      downPayment = Math.max(0, ov.downPaymentOverride);
+    } else if (tradeActive) {
+      const combinedEntry = tradeCashDown + tradeNetCredit;
+      if (combinedEntry >= 0) {
+        downPayment = combinedEntry;
+      } else {
+        downPayment = 0;
+        negativeEquityExtra = Math.abs(combinedEntry);
+      }
+    }
+
+    const rawBalance = Math.max(0, salePrice - downPayment) + negativeEquityExtra;
+    const changeBack =
+      negativeEquityExtra === 0 && downPayment > salePrice ? downPayment - salePrice : 0;
 
     let financedPrincipal = rawBalance;
     if (rawBalance > 0 && autoDeal.includeFees) {
@@ -1076,7 +1129,10 @@
         : -1;
     const bankName =
       bankIdx >= 0 && autoConfig.banks[bankIdx] ? autoConfig.banks[bankIdx].name : "Personalizado";
-    const appliedRatePct = Math.max(0, parseNum(String(autoDeal.ratePct)) || 0);
+    const appliedRatePct =
+      ov.ratePctOverride !== undefined
+        ? Math.max(0, ov.ratePctOverride)
+        : Math.max(0, parseNum(String(autoDeal.ratePct)) || 0);
 
     const rawBonus = Math.max(0, parseNum(String(autoDeal.bonusInput)) || 0);
     const bonusValue =
@@ -1085,14 +1141,18 @@
         : rawBonus;
 
     const rawReturn = Math.max(0, parseNum(String(autoDeal.returnInput)) || 0);
-    const bankReturnValue =
-      autoDeal.returnUnit === "PCT"
-        ? financedPrincipal > 0
-          ? financedPrincipal * (rawReturn / 100)
-          : 0
-        : rawReturn;
+    const bankReturnValue = ov.zeroReturnOverride
+      ? 0
+      : autoDeal.returnUnit === "PCT"
+      ? financedPrincipal > 0
+        ? financedPrincipal * (rawReturn / 100)
+        : 0
+      : rawReturn;
 
-    const parsedTerm = parseInt(String(autoDeal.term).trim(), 10);
+    const parsedTerm =
+      ov.termOverride !== undefined
+        ? ov.termOverride
+        : parseInt(String(autoDeal.term).trim(), 10);
     const term = Number.isFinite(parsedTerm) && parsedTerm >= 1 ? Math.min(240, parsedTerm) : 1;
     const balloonValue =
       autoDeal.balloonOn && financedPrincipal > 0
@@ -1111,9 +1171,12 @@
     }
 
     const courtesiesCost = Math.max(0, parseNum(String(autoDeal.courtesyInput)) || 0);
-
-    const netProfit = frontMargin + bonusValue + bankReturnValue - courtesiesCost;
+    const profitBeforeTrade = frontMargin + bonusValue + bankReturnValue - courtesiesCost;
+    const netProfit = profitBeforeTrade + tradeSpread;
     const netPct = salePrice > 0 ? (netProfit / salePrice) * 100 : 0;
+    const minFloorVal = Math.max(0, parseNum(String(autoDeal.minProfitFloor)) || 0);
+    const maxTradeBreakEven = Math.max(0, tradeAppraisal + profitBeforeTrade);
+    const maxTradeWithFloor = Math.max(0, tradeAppraisal + profitBeforeTrade - minFloorVal);
 
     return {
       seg,
@@ -1124,6 +1187,18 @@
       frontMargin,
       frontLabel,
       downPayment,
+      negativeEquityExtra,
+      tradeActive,
+      tradeCashDown,
+      tradeAppraisal,
+      tradeAllowance,
+      tradePayoff,
+      tradeNetCredit,
+      tradeSpread,
+      profitBeforeTrade,
+      maxTradeBreakEven,
+      maxTradeWithFloor,
+      minFloorVal,
       rawBalance,
       changeBack,
       financedPrincipal,
@@ -1138,6 +1213,204 @@
       courtesiesCost,
       netProfit,
       netPct,
+    };
+  }
+
+  function solveAutoTargetPmtPaths(baseSnap) {
+    const targetPmt = Math.max(1, parseNum(String(autoDeal.targetPmtInput)) || 0);
+    const floor = baseSnap.minFloorVal;
+
+    // Path 1: Solve by Discount (varying discountAmount in [0, tablePrice])
+    let pathDisc = { feasible: false };
+    if (baseSnap.tablePrice > 0) {
+      const snapZeroDisc = computeAutoDealSnapshot({ discountAmountOverride: 0 });
+      const snapFullDisc = computeAutoDealSnapshot({ discountAmountOverride: baseSnap.tablePrice });
+      if (targetPmt >= snapZeroDisc.pmt) {
+        pathDisc = {
+          feasible: true,
+          alreadyFitsNoDisc: true,
+          reqDiscount: 0,
+          extraDiscount: -baseSnap.discountAmount,
+          newSalePrice: snapZeroDisc.salePrice,
+          netProfit: snapZeroDisc.netProfit,
+          meetsFloor: snapZeroDisc.netProfit >= floor,
+        };
+      } else if (targetPmt > snapFullDisc.pmt) {
+        let lo = 0;
+        let hi = baseSnap.tablePrice;
+        for (let i = 0; i < 45; i++) {
+          const mid = (lo + hi) / 2;
+          const s = computeAutoDealSnapshot({ discountAmountOverride: mid });
+          if (s.pmt > targetPmt) lo = mid;
+          else hi = mid;
+        }
+        const solved = computeAutoDealSnapshot({ discountAmountOverride: hi });
+        pathDisc = {
+          feasible: true,
+          alreadyFitsNoDisc: false,
+          reqDiscount: solved.discountAmount,
+          extraDiscount: solved.discountAmount - baseSnap.discountAmount,
+          newSalePrice: solved.salePrice,
+          netProfit: solved.netProfit,
+          meetsFloor: solved.netProfit >= floor,
+        };
+      }
+    }
+
+    // Path 2: Solve by Down Payment (varying downPayment in [0, salePrice + negativeEquityExtra])
+    let pathDown = { feasible: false };
+    const maxNeedDown = baseSnap.salePrice + baseSnap.negativeEquityExtra;
+    if (maxNeedDown > 0) {
+      const snapZeroDown = computeAutoDealSnapshot({ downPaymentOverride: 0 });
+      if (targetPmt >= snapZeroDown.pmt) {
+        pathDown = {
+          feasible: true,
+          reqDown: 0,
+          extraDown: -baseSnap.downPayment,
+          netProfit: snapZeroDown.netProfit,
+          meetsFloor: snapZeroDown.netProfit >= floor,
+        };
+      } else {
+        let lo = 0;
+        let hi = maxNeedDown;
+        for (let i = 0; i < 45; i++) {
+          const mid = (lo + hi) / 2;
+          const s = computeAutoDealSnapshot({ downPaymentOverride: mid });
+          if (s.pmt > targetPmt) lo = mid;
+          else hi = mid;
+        }
+        const solved = computeAutoDealSnapshot({ downPaymentOverride: hi });
+        pathDown = {
+          feasible: true,
+          reqDown: solved.downPayment,
+          extraDown: solved.downPayment - baseSnap.downPayment,
+          netProfit: solved.netProfit,
+          meetsFloor: solved.netProfit >= floor,
+        };
+      }
+    }
+
+    // Path 3: Solve by Monthly Interest Rate (varying ratePct in [0, 15])
+    let pathRate = { feasible: false, minPossiblePmt: 0 };
+    if (baseSnap.financedPrincipal > 0) {
+      const snapZeroRate = computeAutoDealSnapshot({ ratePctOverride: 0 });
+      const snapZeroRateNoRet = computeAutoDealSnapshot({
+        ratePctOverride: 0,
+        zeroReturnOverride: true,
+      });
+      if (targetPmt < snapZeroRate.pmt - 0.01) {
+        pathRate = {
+          feasible: false,
+          minPossiblePmt: snapZeroRate.pmt,
+          profitAtZeroRateNoRet: snapZeroRateNoRet.netProfit,
+        };
+      } else {
+        const snapHighRate = computeAutoDealSnapshot({ ratePctOverride: 15 });
+        if (targetPmt >= snapHighRate.pmt) {
+          pathRate = {
+            feasible: true,
+            reqRate: 15,
+            netProfitWithRet: snapHighRate.netProfit,
+            netProfitNoRet: snapZeroRateNoRet.netProfit,
+            meetsFloor: snapHighRate.netProfit >= floor,
+          };
+        } else {
+          let lo = 0;
+          let hi = 15;
+          for (let i = 0; i < 45; i++) {
+            const mid = (lo + hi) / 2;
+            const s = computeAutoDealSnapshot({ ratePctOverride: mid });
+            if (s.pmt > targetPmt) hi = mid;
+            else lo = mid;
+          }
+          const solved = computeAutoDealSnapshot({ ratePctOverride: lo });
+          const solvedNoRet = computeAutoDealSnapshot({
+            ratePctOverride: lo,
+            zeroReturnOverride: true,
+          });
+          pathRate = {
+            feasible: true,
+            reqRate: solved.appliedRatePct,
+            netProfitWithRet: solved.netProfit,
+            netProfitNoRet: solvedNoRet.netProfit,
+            meetsFloor: solved.netProfit >= floor,
+          };
+        }
+      }
+    }
+
+    return { targetPmt, floor, pathDisc, pathDown, pathRate };
+  }
+
+  function computeAutoDuelComparison(baseSnap) {
+    const discA = Math.max(0, parseNum(String(autoDeal.duelDiscA)) || 0);
+    const saleA = Math.max(0, baseSnap.tablePrice - discA);
+    const rawVdComm = Math.max(0, parseNum(String(autoDeal.vdCommInput)) || 0);
+    const frontA =
+      baseSnap.seg === "VD"
+        ? autoDeal.vdCommUnit === "PCT"
+          ? saleA * (rawVdComm / 100)
+          : rawVdComm
+        : saleA - baseSnap.vehicleCost;
+
+    const rawBalA = Math.max(0, saleA - baseSnap.downPayment) + baseSnap.negativeEquityExtra;
+    const finA =
+      rawBalA > 0 && autoDeal.includeFees
+        ? (rawBalA + (autoConfig.tacValue || 0)) * (1 + (autoConfig.iofPct || 0) / 100)
+        : rawBalA;
+
+    const rateA = Math.max(0, parseNum(String(autoDeal.duelRateA)) || 0);
+    const parsedTermA = parseInt(String(autoDeal.duelTermA).trim(), 10);
+    const termA = Number.isFinite(parsedTermA) && parsedTermA >= 1 ? Math.min(240, parsedTermA) : 24;
+
+    let pmtA = 0;
+    if (finA > 0) {
+      if (rateA <= 0) {
+        pmtA = finA / termA;
+      } else {
+        const r = rateA / 100;
+        pmtA = (finA * r) / (1 - Math.pow(1 + r, -termA));
+      }
+    }
+
+    const subsidyA = Math.max(0, parseNum(String(autoDeal.duelSubsidyA)) || 0);
+    const bonusA = Math.max(0, parseNum(String(autoDeal.duelBonusA)) || 0);
+    const profitA = frontA + bonusA - subsidyA - baseSnap.courtesiesCost + baseSnap.tradeSpread;
+    const clientTotalA = baseSnap.downPayment + pmtA * termA;
+
+    // Option B = Current Main Desk Deal (Bank + Discount + Factory Bonus + Bank Return)
+    const profitB = baseSnap.netProfit;
+    const clientTotalB =
+      baseSnap.downPayment + baseSnap.pmt * baseSnap.term + baseSnap.balloonValue;
+
+    return {
+      optA: {
+        disc: discA,
+        sale: saleA,
+        fin: finA,
+        rate: rateA,
+        term: termA,
+        pmt: pmtA,
+        subsidy: subsidyA,
+        bonus: bonusA,
+        profit: profitA,
+        clientTotal: clientTotalA,
+      },
+      optB: {
+        disc: baseSnap.discountAmount,
+        sale: baseSnap.salePrice,
+        fin: baseSnap.financedPrincipal,
+        rate: baseSnap.appliedRatePct,
+        term: baseSnap.term,
+        pmt: baseSnap.pmt,
+        balloon: baseSnap.balloonValue,
+        bonus: baseSnap.bonusValue,
+        ret: baseSnap.bankReturnValue,
+        bankName: baseSnap.bankName,
+        profit: profitB,
+        clientTotal: clientTotalB,
+      },
+      storeDiffBMinusA: profitB - profitA,
     };
   }
 
@@ -1330,7 +1603,768 @@
       return;
     }
 
+    const deskTab = autoDeal.deskTab || "MAIN"; // "MAIN" | "TRADE" | "TARGET" | "DUEL"
     const seg = autoDeal.segment; // "0KM" | "VD" | "SEMINOVO"
+
+    const buildDeskNavHtml = () => `
+      <div class="auto-desk-nav">
+        <button type="button" class="auto-desk-tab ${deskTab === "MAIN" ? "active" : ""}" data-desk-tab="MAIN">Mesa</button>
+        <button type="button" class="auto-desk-tab ${deskTab === "TRADE" ? "active" : ""}" data-desk-tab="TRADE">🚗 Troca${autoDeal.tradeActive ? " ●" : ""}</button>
+        <button type="button" class="auto-desk-tab ${deskTab === "TARGET" ? "active" : ""}" data-desk-tab="TARGET">🎯 Meta Parcela</button>
+        <button type="button" class="auto-desk-tab ${deskTab === "DUEL" ? "active" : ""}" data-desk-tab="DUEL">⚖️ 0% vs Banco</button>
+      </div>
+    `;
+
+    const bindCommonTopBarEvents = () => {
+      modalBody.querySelectorAll("[data-desk-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          haptic();
+          autoDeal.deskTab = btn.dataset.deskTab;
+          saveAutoDeal();
+          renderAutoModal();
+        });
+      });
+      const openSaved = document.getElementById("autoOpenSavedBtn");
+      if (openSaved) {
+        openSaved.addEventListener("click", () => {
+          haptic();
+          autoSavedOpen = true;
+          renderAutoModal();
+        });
+      }
+      const openCfg = document.getElementById("autoOpenCfgBtn");
+      if (openCfg) {
+        openCfg.addEventListener("click", () => {
+          haptic();
+          autoConfigOpen = true;
+          renderAutoModal();
+        });
+      }
+    };
+
+    // =========================================================================
+    // SUB-DESK 2: TROCA COM USADO (Avaliação Real, Valor Pago, Quitação e Teto)
+    // =========================================================================
+    if (deskTab === "TRADE") {
+      modalBody.innerHTML = `
+        <div class="auto-desk">
+          <div class="auto-topbar">
+            ${buildDeskNavHtml()}
+            <div id="trdTopMeta" class="auto-submeta"></div>
+            <div class="auto-top-actions">
+              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
+              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas</button>
+            </div>
+          </div>
+
+          <div class="auto-lower-split">
+            <div class="auto-left-stack">
+              <div class="auto-inputs-grid-4">
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="trdInpAppraisal">Avaliação Real / Estoque</label>
+                  </div>
+                  <input id="trdInpAppraisal" class="auto-input" data-numfmt="brl" data-padlabel="Avaliação Real" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeAppraisal)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="trdInpAllowance">Pago na Proposta (R$)</label>
+                  </div>
+                  <input id="trdInpAllowance" class="auto-input" data-numfmt="brl" data-padlabel="Valor Pago Cliente" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeAllowance)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="trdInpPayoff">Quitação / Débitos (R$)</label>
+                  </div>
+                  <input id="trdInpPayoff" class="auto-input" data-numfmt="brl" data-padlabel="Quitação Usado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradePayoff)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="trdInpCash">Volta Dinheiro / PIX</label>
+                  </div>
+                  <input id="trdInpCash" class="auto-input" data-numfmt="brl" data-padlabel="Volta em Dinheiro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeCashDown)}" />
+                </div>
+              </div>
+
+              <div class="auto-inputs-grid">
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="trdInpBonus">Bônus Fábrica / Trade-In</label>
+                  </div>
+                  <input id="trdInpBonus" class="auto-input" data-numfmt="${seg !== "SEMINOVO" && autoDeal.bonusUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Bônus Fábrica" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="trdInpCourtesy">Cortesias (R$)</label>
+                  </div>
+                  <input id="trdInpCourtesy" class="auto-input" data-numfmt="brl" data-padlabel="Cortesias" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="trdInpFloor">Piso Mínimo Loja (R$)</label>
+                  </div>
+                  <input id="trdInpFloor" class="auto-input" data-numfmt="brl" data-padlabel="Piso Lucro Loja" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.minProfitFloor)}" />
+                </div>
+              </div>
+
+              <div class="auto-summary-grid">
+                <div class="auto-card-client">
+                  <div class="auto-card-label">
+                    <span>Entrada Gerada na Ficha</span>
+                    <span id="trdStatusBadge"></span>
+                  </div>
+                  <div id="trdEntryMain" class="auto-main-val"></div>
+                  <div id="trdEntryBreak" class="auto-breakdown"></div>
+                </div>
+
+                <div class="auto-card-manager">
+                  <div class="auto-card-label">
+                    <span>Impacto da Troca & Teto no Usado</span>
+                    <span id="trdSpreadBadge"></span>
+                  </div>
+                  <div id="trdProfitMain" class="auto-main-val"></div>
+                  <div id="trdProfitBreak" class="auto-breakdown"></div>
+                </div>
+              </div>
+
+              <div class="auto-actions-bar">
+                <div class="auto-actions-left">
+                  <button id="trdToggleActiveBtn" type="button" class="auto-btn-secondary"></button>
+                </div>
+                <button id="trdConfirmGoMainBtn" type="button" class="auto-btn-primary">✓ Aplicar Troca na Mesa Principal</button>
+              </div>
+            </div>
+
+            <div class="auto-pad-dock">
+              <div class="auto-pad-head">
+                <span>Campo:</span>
+                <strong id="trdActiveFieldLabel"></strong>
+              </div>
+              <div id="trdInlinePad" class="inline-numpad docked-pad"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindCommonTopBarEvents();
+
+      const inpAppraisal = document.getElementById("trdInpAppraisal");
+      const inpAllowance = document.getElementById("trdInpAllowance");
+      const inpPayoff = document.getElementById("trdInpPayoff");
+      const inpCash = document.getElementById("trdInpCash");
+      const inpBonus = document.getElementById("trdInpBonus");
+      const inpCourtesy = document.getElementById("trdInpCourtesy");
+      const inpFloor = document.getElementById("trdInpFloor");
+      const toggleBtn = document.getElementById("trdToggleActiveBtn");
+
+      const refreshTradeDom = () => {
+        // Always preview live impact as if trade is active so manager sees exact numbers immediately
+        const prevFlag = autoDeal.tradeActive;
+        autoDeal.tradeActive = true;
+        const sim = computeAutoDealSnapshot();
+        autoDeal.tradeActive = prevFlag;
+
+        const topMeta = document.getElementById("trdTopMeta");
+        if (topMeta) {
+          topMeta.innerHTML = `<span>Carro Novo: <strong>R$ ${engine.formatNumber(sim.salePrice, 2)}</strong></span><span>Gordura 0km: <strong>R$ ${engine.formatNumber(sim.profitBeforeTrade, 2)}</strong></span>`;
+        }
+
+        const statusBadge = document.getElementById("trdStatusBadge");
+        if (statusBadge) {
+          statusBadge.textContent = autoDeal.tradeActive ? "● ATIVA NA FICHA" : "PRÉVIA";
+          statusBadge.style.color = autoDeal.tradeActive ? "#4ade80" : "#fbbf24";
+        }
+
+        const entryMain = document.getElementById("trdEntryMain");
+        if (entryMain) {
+          if (sim.negativeEquityExtra > 0) {
+            entryMain.textContent = `Deságio +R$ ${engine.formatNumber(sim.negativeEquityExtra, 2)}`;
+            entryMain.classList.add("neg");
+          } else {
+            entryMain.textContent = `R$ ${engine.formatNumber(sim.downPayment, 2)}`;
+            entryMain.classList.remove("neg");
+          }
+        }
+
+        const entryBreak = document.getElementById("trdEntryBreak");
+        if (entryBreak) {
+          entryBreak.innerHTML = [
+            `<span>Líq. Usado: <strong>R$ ${engine.formatNumber(sim.tradeNetCredit, 2)}</strong></span>`,
+            `<span>Volta PIX: <strong>R$ ${engine.formatNumber(sim.tradeCashDown, 2)}</strong></span>`,
+            sim.financedPrincipal > 0
+              ? `<span>Nova Parc.: <strong>${sim.term}x R$ ${engine.formatNumber(sim.pmt, 2)}</strong></span>`
+              : `<span>Troco Cliente: <strong>R$ ${engine.formatNumber(sim.changeBack, 2)}</strong></span>`,
+          ].join("");
+        }
+
+        const spreadBadge = document.getElementById("trdSpreadBadge");
+        if (spreadBadge) {
+          if (sim.tradeSpread < 0) {
+            spreadBadge.textContent = `Estouro: -R$ ${engine.formatNumber(Math.abs(sim.tradeSpread), 2)}`;
+            spreadBadge.style.color = "#f87171";
+          } else if (sim.tradeSpread > 0) {
+            spreadBadge.textContent = `Ganho Usado: +R$ ${engine.formatNumber(sim.tradeSpread, 2)}`;
+            spreadBadge.style.color = "#4ade80";
+          } else {
+            spreadBadge.textContent = "Na Avaliação (0 a 0)";
+            spreadBadge.style.color = "#94a3b8";
+          }
+        }
+
+        const profitMain = document.getElementById("trdProfitMain");
+        if (profitMain) {
+          profitMain.textContent = `Lucro Final: R$ ${engine.formatNumber(sim.netProfit, 2)}`;
+          profitMain.classList.toggle("pos", sim.netProfit >= sim.minFloorVal && sim.netProfit > 0);
+          profitMain.classList.toggle("neg", sim.netProfit < 0);
+        }
+
+        const profitBreak = document.getElementById("trdProfitBreak");
+        if (profitBreak) {
+          profitBreak.innerHTML = [
+            `<span>Teto Usado (0x0): <strong style="color:#f8fafc;">R$ ${engine.formatNumber(sim.maxTradeBreakEven, 2)}</strong></span>`,
+            `<span>Teto c/ Piso: <strong style="color:#c084fc;">R$ ${engine.formatNumber(sim.maxTradeWithFloor, 2)}</strong></span>`,
+          ].join("");
+        }
+
+        if (toggleBtn) {
+          toggleBtn.textContent = autoDeal.tradeActive
+            ? "✕ Desativar Troca da Ficha"
+            : "○ Ativar Troca sem Sair";
+        }
+      };
+
+      const syncTradeInputs = () => {
+        autoDeal.tradeAppraisal = inpAppraisal.value;
+        autoDeal.tradeAllowance = inpAllowance.value;
+        autoDeal.tradePayoff = inpPayoff.value;
+        autoDeal.tradeCashDown = inpCash.value;
+        autoDeal.bonusInput = inpBonus.value;
+        autoDeal.courtesyInput = inpCourtesy.value;
+        autoDeal.minProfitFloor = inpFloor.value;
+        autoDeal.tradeActive = true;
+        saveAutoDeal();
+        const tabBtn = modalBody.querySelector('[data-desk-tab="TRADE"]');
+        if (tabBtn) tabBtn.textContent = "🚗 Troca ●";
+        refreshTradeDom();
+      };
+
+      setupInlineNumpad(
+        [inpAppraisal, inpAllowance, inpPayoff, inpCash, inpBonus, inpCourtesy, inpFloor],
+        document.getElementById("trdInlinePad"),
+        syncTradeInputs,
+        null,
+        {
+          docked: true,
+          activeLabelEl: document.getElementById("trdActiveFieldLabel"),
+        }
+      );
+
+      toggleBtn.addEventListener("click", () => {
+        haptic();
+        autoDeal.tradeActive = !autoDeal.tradeActive;
+        saveAutoDeal();
+        renderAutoModal();
+      });
+
+      document.getElementById("trdConfirmGoMainBtn").addEventListener("click", () => {
+        haptic();
+        syncTradeInputs();
+        autoDeal.tradeActive = true;
+        autoDeal.deskTab = "MAIN";
+        saveAutoDeal();
+        renderAutoModal();
+      });
+
+      refreshTradeDom();
+      return;
+    }
+
+    // =========================================================================
+    // SUB-DESK 3: META DE PARCELA (Conta Reversa em 3 Caminhos p/ Fechamento)
+    // =========================================================================
+    if (deskTab === "TARGET") {
+      modalBody.innerHTML = `
+        <div class="auto-desk">
+          <div class="auto-topbar">
+            ${buildDeskNavHtml()}
+            <div id="tgtTopMeta" class="auto-submeta"></div>
+            <div class="auto-top-actions">
+              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
+              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas</button>
+            </div>
+          </div>
+
+          <div class="auto-lower-split">
+            <div class="auto-left-stack">
+              <div class="auto-inputs-grid-4">
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="tgtInpPmt">Parcela Alvo Cliente (R$)</label>
+                  </div>
+                  <input id="tgtInpPmt" class="auto-input" data-numfmt="brl" data-padlabel="Parcela Alvo" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.targetPmtInput)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="tgtInpTerm">Prazo (x)</label>
+                  </div>
+                  <input id="tgtInpTerm" class="auto-input" data-intonly="1" data-padlabel="Prazo (x)" type="text" readonly inputmode="none" value="${escapeHtml(String(autoDeal.term))}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="tgtInpRate">Taxa Base (% a.m.)</label>
+                  </div>
+                  <input id="tgtInpRate" class="auto-input" data-numfmt="pct" data-padlabel="Taxa Base (%)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="tgtInpFloor">Piso Lucro Loja (R$)</label>
+                  </div>
+                  <input id="tgtInpFloor" class="auto-input" data-numfmt="brl" data-padlabel="Piso Lucro Loja" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.minProfitFloor)}" />
+                </div>
+              </div>
+
+              <div class="auto-group">
+                <div class="auto-chip-row" style="justify-content:space-between; align-items:center;">
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    <span style="font-size:0.62rem; color:#94a3b8; font-weight:700; margin-right:2px;">PRAZO RÁPIDO:</span>
+                    ${[24, 36, 48, 60]
+                      .map(
+                        (n) =>
+                          `<button type="button" class="auto-chip ${parseInt(autoDeal.term, 10) === n ? "active" : ""}" data-tgt-term="${n}">${n}x</button>`
+                      )
+                      .join("")}
+                  </div>
+                  <button id="tgtPullCurrentPmtBtn" type="button" class="auto-chip" title="Puxar parcela atual menos R$ 100">Usar Atual − R$ 100</button>
+                </div>
+              </div>
+
+              <div id="tgtCardsGrid" class="auto-target-grid"></div>
+            </div>
+
+            <div class="auto-pad-dock">
+              <div class="auto-pad-head">
+                <span>Campo:</span>
+                <strong id="tgtActiveFieldLabel"></strong>
+              </div>
+              <div id="tgtInlinePad" class="inline-numpad docked-pad"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindCommonTopBarEvents();
+
+      const inpTarget = document.getElementById("tgtInpPmt");
+      const inpTerm = document.getElementById("tgtInpTerm");
+      const inpRate = document.getElementById("tgtInpRate");
+      const inpFloor = document.getElementById("tgtInpFloor");
+      const cardsGrid = document.getElementById("tgtCardsGrid");
+
+      const refreshTargetDom = () => {
+        const snap = computeAutoDealSnapshot();
+        const solved = solveAutoTargetPmtPaths(snap);
+
+        const topMeta = document.getElementById("tgtTopMeta");
+        if (topMeta) {
+          topMeta.innerHTML = `<span>Hoje: <strong>${snap.term}x R$ ${engine.formatNumber(snap.pmt, 2)}</strong></span><span>Lucro Hoje: <strong>R$ ${engine.formatNumber(snap.netProfit, 2)}</strong></span>`;
+        }
+
+        // Card 1: By Discount
+        let c1Body = "";
+        if (!solved.pathDisc.feasible) {
+          c1Body = `<div class="auto-tcard-na">Inviável apenas no desconto para este prazo/entrada.</div>`;
+        } else {
+          const d = solved.pathDisc;
+          const cls = d.netProfit < 0 ? "neg" : d.meetsFloor ? "pos" : "warn";
+          const extraTxt =
+            d.extraDiscount > 0
+              ? `+R$ ${engine.formatNumber(d.extraDiscount, 2)} desc. extra`
+              : `Já cabe s/ desc. extra`;
+          c1Body = `
+            <div class="auto-tcard-main">Desc. R$ ${engine.formatNumber(d.reqDiscount, 2)}</div>
+            <div class="auto-tcard-sub">${extraTxt} • Venda R$ ${engine.formatNumber(d.newSalePrice, 2)}</div>
+            <div class="auto-tcard-profit ${cls}">Lucro Loja: R$ ${engine.formatNumber(d.netProfit, 2)}</div>
+            <button type="button" class="auto-tcard-btn" data-apply-path="DISC" data-val="${d.reqDiscount.toFixed(2)}">Aplicar no Preço</button>
+          `;
+        }
+
+        // Card 2: By Down Payment
+        let c2Body = "";
+        if (!solved.pathDown.feasible) {
+          c2Body = `<div class="auto-tcard-na">Inviável pela entrada.</div>`;
+        } else {
+          const dw = solved.pathDown;
+          const cls = dw.netProfit < 0 ? "neg" : dw.meetsFloor ? "pos" : "warn";
+          const diffTxt =
+            dw.extraDown > 0
+              ? `Pedir +R$ ${engine.formatNumber(dw.extraDown, 2)}`
+              : `Pode reduzir R$ ${engine.formatNumber(Math.abs(dw.extraDown), 2)}`;
+          c2Body = `
+            <div class="auto-tcard-main">${diffTxt}</div>
+            <div class="auto-tcard-sub">Entrada Total: R$ ${engine.formatNumber(dw.reqDown, 2)}</div>
+            <div class="auto-tcard-profit ${cls}">Lucro Loja: R$ ${engine.formatNumber(dw.netProfit, 2)}</div>
+            <button type="button" class="auto-tcard-btn" data-apply-path="DOWN" data-val="${dw.reqDown.toFixed(2)}">Aplicar Entrada</button>
+          `;
+        }
+
+        // Card 3: By Rate / Bank Table
+        let c3Body = "";
+        if (!solved.pathRate.feasible) {
+          c3Body = `
+            <div class="auto-tcard-main" style="color:#fbbf24;">Mín. R$ ${engine.formatNumber(solved.pathRate.minPossiblePmt, 2)}</div>
+            <div class="auto-tcard-sub">Mesmo c/ <strong>Taxa 0,00%</strong> em ${snap.term}x não chega em R$ ${engine.formatNumber(solved.targetPmt, 2)}.</div>
+            <div class="auto-tcard-profit">Combine +Entrada ou Desconto</div>
+          `;
+        } else {
+          const rt = solved.pathRate;
+          const cls = rt.netProfitNoRet < 0 ? "neg" : rt.netProfitNoRet >= solved.floor ? "pos" : "warn";
+          c3Body = `
+            <div class="auto-tcard-main">Taxa ${engine.formatNumber(rt.reqRate, 2)}% a.m.</div>
+            <div class="auto-tcard-sub">c/ Retorno: R$ ${engine.formatNumber(rt.netProfitWithRet, 2)}</div>
+            <div class="auto-tcard-profit ${cls}">s/ Retorno (R0): R$ ${engine.formatNumber(rt.netProfitNoRet, 2)}</div>
+            <button type="button" class="auto-tcard-btn" data-apply-path="RATE" data-val="${rt.reqRate.toFixed(2)}">Aplicar Taxa</button>
+          `;
+        }
+
+        cardsGrid.innerHTML = `
+          <div class="auto-tcard">
+            <div class="auto-tcard-title">1. PELO DESCONTO</div>
+            ${c1Body}
+          </div>
+          <div class="auto-tcard">
+            <div class="auto-tcard-title">2. PELA ENTRADA</div>
+            ${c2Body}
+          </div>
+          <div class="auto-tcard">
+            <div class="auto-tcard-title">3. PELA TAXA / BANCO</div>
+            ${c3Body}
+          </div>
+        `;
+
+        cardsGrid.querySelectorAll("[data-apply-path]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            haptic();
+            const kind = btn.dataset.applyPath;
+            const numVal = parseFloat(btn.dataset.val) || 0;
+            if (kind === "DISC") {
+              if (autoDeal.segment === "0KM") {
+                autoDeal.discountUnit = "BRL";
+                autoDeal.discount = engine.formatNumber(numVal, 2);
+              } else if (autoDeal.segment === "VD") {
+                autoDeal.vdDiscUnit = "BRL";
+                autoDeal.vdDiscount = engine.formatNumber(numVal, 2);
+              } else {
+                autoDeal.usedDiscUnit = "BRL";
+                autoDeal.usedDiscount = engine.formatNumber(numVal, 2);
+              }
+            } else if (kind === "DOWN") {
+              if (autoDeal.tradeActive) {
+                const netUsed =
+                  (parseNum(String(autoDeal.tradeAllowance)) || 0) -
+                  (parseNum(String(autoDeal.tradePayoff)) || 0);
+                autoDeal.tradeCashDown = engine.formatNumber(Math.max(0, numVal - netUsed), 2);
+              } else if (autoDeal.segment === "0KM") {
+                autoDeal.down0km = engine.formatNumber(numVal, 2);
+              } else if (autoDeal.segment === "VD") {
+                autoDeal.downVd = engine.formatNumber(numVal, 2);
+              } else {
+                autoDeal.downUsed = engine.formatNumber(numVal, 2);
+              }
+            } else if (kind === "RATE") {
+              autoDeal.ratePct = engine.formatNumber(numVal, 2);
+              autoDeal.bankIdx = -1;
+            }
+            autoDeal.deskTab = "MAIN";
+            saveAutoDeal();
+            renderAutoModal();
+          });
+        });
+      };
+
+      const syncTargetInputs = () => {
+        autoDeal.targetPmtInput = inpTarget.value;
+        autoDeal.term = inpTerm.value;
+        autoDeal.ratePct = inpRate.value;
+        autoDeal.minProfitFloor = inpFloor.value;
+        saveAutoDeal();
+        modalBody.querySelectorAll("[data-tgt-term]").forEach((b) =>
+          b.classList.toggle("active", parseInt(b.dataset.tgtTerm, 10) === parseInt(autoDeal.term, 10))
+        );
+        refreshTargetDom();
+      };
+
+      setupInlineNumpad(
+        [inpTarget, inpTerm, inpRate, inpFloor],
+        document.getElementById("tgtInlinePad"),
+        syncTargetInputs,
+        null,
+        {
+          docked: true,
+          activeLabelEl: document.getElementById("tgtActiveFieldLabel"),
+        }
+      );
+
+      modalBody.querySelectorAll("[data-tgt-term]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          haptic();
+          inpTerm.value = btn.dataset.tgtTerm;
+          syncTargetInputs();
+        });
+      });
+
+      document.getElementById("tgtPullCurrentPmtBtn").addEventListener("click", () => {
+        haptic();
+        const snap = computeAutoDealSnapshot();
+        const suggested = Math.max(100, Math.floor((snap.pmt - 100) / 10) * 10);
+        inpTarget.value = engine.formatNumber(suggested, 2);
+        syncTargetInputs();
+      });
+
+      refreshTargetDom();
+      return;
+    }
+
+    // =========================================================================
+    // SUB-DESK 4: DUELO TAXA 0% MONTADORA vs. BANCO C/ BÔNUS & RETORNO
+    // =========================================================================
+    if (deskTab === "DUEL") {
+      modalBody.innerHTML = `
+        <div class="auto-desk">
+          <div class="auto-topbar">
+            ${buildDeskNavHtml()}
+            <div id="duelTopMeta" class="auto-submeta"></div>
+            <div class="auto-top-actions">
+              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
+              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas</button>
+            </div>
+          </div>
+
+          <div class="auto-lower-split">
+            <div class="auto-left-stack">
+              <div class="auto-inputs-grid-5">
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="duelInpRateA">Taxa Campanha (%)</label>
+                  </div>
+                  <input id="duelInpRateA" class="auto-input" data-numfmt="pct" data-padlabel="Taxa Montadora" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelRateA)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="duelInpTermA">Prazo Camp. (x)</label>
+                  </div>
+                  <input id="duelInpTermA" class="auto-input" data-intonly="1" data-padlabel="Prazo Montadora" type="text" readonly inputmode="none" value="${escapeHtml(String(autoDeal.duelTermA))}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="duelInpDiscA">Desc. Cliente A (R$)</label>
+                  </div>
+                  <input id="duelInpDiscA" class="auto-input" data-numfmt="brl" data-padlabel="Desconto em A" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelDiscA)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="duelInpSubA">Subsídio Loja (R$)</label>
+                  </div>
+                  <input id="duelInpSubA" class="auto-input" data-numfmt="brl" data-padlabel="Subsídio Taxa Loja" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelSubsidyA)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="duelInpBonusA">Bônus em A (R$)</label>
+                  </div>
+                  <input id="duelInpBonusA" class="auto-input" data-numfmt="brl" data-padlabel="Bônus Campanha A" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelBonusA)}" />
+                </div>
+              </div>
+
+              <div class="auto-group">
+                <div class="auto-chip-row" style="justify-content:space-between; align-items:center;">
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    <span style="font-size:0.62rem; color:#94a3b8; font-weight:700; margin-right:2px;">CAMPANHA RÁPIDA:</span>
+                    <button type="button" class="auto-chip" data-duel-preset="0,00|18">0% em 18x</button>
+                    <button type="button" class="auto-chip" data-duel-preset="0,00|24">0% em 24x</button>
+                    <button type="button" class="auto-chip" data-duel-preset="0,00|36">0% em 36x</button>
+                    <button type="button" class="auto-chip" data-duel-preset="0,99|36">0,99% em 36x</button>
+                    <button type="button" class="auto-chip" data-duel-preset="0,99|48">0,99% em 48x</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="auto-summary-grid">
+                <div id="duelCardA" class="auto-card-client"></div>
+                <div id="duelCardB" class="auto-card-manager"></div>
+              </div>
+
+              <div class="auto-actions-bar">
+                <div class="auto-actions-left">
+                  <button id="duelUseABtn" type="button" class="auto-btn-secondary">Levar Opção A p/ Mesa</button>
+                </div>
+                <button id="duelShareBothBtn" type="button" class="auto-btn-primary">Enviar As 2 Opções p/ Cliente</button>
+              </div>
+            </div>
+
+            <div class="auto-pad-dock">
+              <div class="auto-pad-head">
+                <span>Campo:</span>
+                <strong id="duelActiveFieldLabel"></strong>
+              </div>
+              <div id="duelInlinePad" class="inline-numpad docked-pad"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindCommonTopBarEvents();
+
+      const inpRateA = document.getElementById("duelInpRateA");
+      const inpTermA = document.getElementById("duelInpTermA");
+      const inpDiscA = document.getElementById("duelInpDiscA");
+      const inpSubA = document.getElementById("duelInpSubA");
+      const inpBonusA = document.getElementById("duelInpBonusA");
+
+      const refreshDuelDom = () => {
+        const snap = computeAutoDealSnapshot();
+        const cmp = computeAutoDuelComparison(snap);
+        const aWins = cmp.optA.profit > cmp.optB.profit;
+        const diffAbs = Math.abs(cmp.storeDiffBMinusA);
+
+        const topMeta = document.getElementById("duelTopMeta");
+        if (topMeta) {
+          topMeta.innerHTML = `<span>Entrada Comum: <strong>R$ ${engine.formatNumber(snap.downPayment, 2)}</strong></span>`;
+        }
+
+        document.getElementById("duelCardA").innerHTML = `
+          <div class="auto-card-label">
+            <span>OPÇÃO A • TAXA MONTADORA (${engine.formatNumber(cmp.optA.rate, 2)}%)</span>
+            ${aWins && diffAbs > 1 ? `<span class="auto-win-pill">★ +R$ ${engine.formatNumber(diffAbs, 0)} LOJA</span>` : ""}
+          </div>
+          <div class="auto-main-val">${cmp.optA.fin > 0 ? `${cmp.optA.term}x de R$ ${engine.formatNumber(cmp.optA.pmt, 2)}` : "À Vista"}</div>
+          <div class="auto-breakdown">
+            <span>Venda: <strong>R$ ${engine.formatNumber(cmp.optA.sale, 2)}</strong></span>
+            <span>Subsídio: <strong>-R$ ${engine.formatNumber(cmp.optA.subsidy, 2)}</strong></span>
+            <span>Lucro Loja: <strong style="color:${cmp.optA.profit >= 0 ? "#4ade80" : "#f87171"};">R$ ${engine.formatNumber(cmp.optA.profit, 2)}</strong></span>
+          </div>
+        `;
+
+        document.getElementById("duelCardB").innerHTML = `
+          <div class="auto-card-label">
+            <span>OPÇÃO B • ${escapeHtml(cmp.optB.bankName.toUpperCase())} (${engine.formatNumber(cmp.optB.rate, 2)}%)</span>
+            ${!aWins && diffAbs > 1 ? `<span class="auto-win-pill">★ +R$ ${engine.formatNumber(diffAbs, 0)} LOJA</span>` : ""}
+          </div>
+          <div class="auto-main-val">${cmp.optB.fin > 0 ? `${cmp.optB.term}x de R$ ${engine.formatNumber(cmp.optB.pmt, 2)}` : "À Vista"}</div>
+          <div class="auto-breakdown">
+            <span>Venda: <strong>R$ ${engine.formatNumber(cmp.optB.sale, 2)}</strong></span>
+            <span>Ret.+Bônus: <strong>+R$ ${engine.formatNumber(cmp.optB.bonus + cmp.optB.ret, 2)}</strong></span>
+            <span>Lucro Loja: <strong style="color:${cmp.optB.profit >= 0 ? "#4ade80" : "#f87171"};">R$ ${engine.formatNumber(cmp.optB.profit, 2)}</strong></span>
+          </div>
+        `;
+      };
+
+      const syncDuelInputs = () => {
+        autoDeal.duelRateA = inpRateA.value;
+        autoDeal.duelTermA = inpTermA.value;
+        autoDeal.duelDiscA = inpDiscA.value;
+        autoDeal.duelSubsidyA = inpSubA.value;
+        autoDeal.duelBonusA = inpBonusA.value;
+        saveAutoDeal();
+        refreshDuelDom();
+      };
+
+      setupInlineNumpad(
+        [inpRateA, inpTermA, inpDiscA, inpSubA, inpBonusA],
+        document.getElementById("duelInlinePad"),
+        syncDuelInputs,
+        null,
+        {
+          docked: true,
+          activeLabelEl: document.getElementById("duelActiveFieldLabel"),
+        }
+      );
+
+      modalBody.querySelectorAll("[data-duel-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          haptic();
+          const [rStr, tStr] = btn.dataset.duelPreset.split("|");
+          inpRateA.value = rStr;
+          inpTermA.value = tStr;
+          syncDuelInputs();
+        });
+      });
+
+      document.getElementById("duelUseABtn").addEventListener("click", () => {
+        haptic();
+        const discVal = Math.max(0, parseNum(inpDiscA.value) || 0);
+        if (autoDeal.segment === "0KM") {
+          autoDeal.discountUnit = "BRL";
+          autoDeal.discount = engine.formatNumber(discVal, 2);
+        } else if (autoDeal.segment === "VD") {
+          autoDeal.vdDiscUnit = "BRL";
+          autoDeal.vdDiscount = engine.formatNumber(discVal, 2);
+        } else {
+          autoDeal.usedDiscUnit = "BRL";
+          autoDeal.usedDiscount = engine.formatNumber(discVal, 2);
+        }
+        autoDeal.ratePct = inpRateA.value;
+        autoDeal.term = inpTermA.value;
+        autoDeal.returnUnit = "BRL";
+        autoDeal.returnInput = "0,00";
+        autoDeal.bonusUnit = "BRL";
+        autoDeal.bonusInput = inpBonusA.value;
+        autoDeal.bankIdx = 0;
+        autoDeal.deskTab = "MAIN";
+        saveAutoDeal();
+        renderAutoModal();
+      });
+
+      document.getElementById("duelShareBothBtn").addEventListener("click", () => {
+        haptic();
+        const snap = computeAutoDealSnapshot();
+        const cmp = computeAutoDuelComparison(snap);
+        const lines = [
+          `*Comparativo de Condições — Veículo 0km*`,
+          `• Entrada / Troca: R$ ${engine.formatNumber(snap.downPayment, 2)}`,
+          ``,
+          `*Opção 1 — Campanha Taxa ${engine.formatNumber(cmp.optA.rate, 2)}% a.m.*`,
+          `• Valor do Veículo: R$ ${engine.formatNumber(cmp.optA.sale, 2)}`,
+          `• Financiamento: *${cmp.optA.term}x de R$ ${engine.formatNumber(cmp.optA.pmt, 2)}*`,
+          ``,
+          `*Opção 2 — Condição Especial c/ Desconto*`,
+          `• Valor com Desconto: R$ ${engine.formatNumber(cmp.optB.sale, 2)}`,
+          `• Financiamento: *${cmp.optB.term}x de R$ ${engine.formatNumber(cmp.optB.pmt, 2)}*`,
+          ``,
+          `_Simulação sujeita à aprovação de crédito._`,
+        ];
+        shareViaWhatsApp(lines.join("\n"));
+      });
+
+      refreshDuelDom();
+      return;
+    }
+
+    // =========================================================================
+    // SUB-DESK 1: MESA PRINCIPAL (0km Varejo, Venda Direta e Seminovo)
+    // =========================================================================
+    const initSnap = computeAutoDealSnapshot();
+    const downFieldLabel = autoDeal.tradeActive
+      ? `<label for="autoInpDown">Entrada + Troca</label><button type="button" class="auto-trade-pill" id="autoJumpTradeBtn">🚗 Troca ●</button>`
+      : `<label for="autoInpDown">Entrada + Troca (R$)</label><button type="button" class="auto-trade-link" id="autoJumpTradeBtn">+ Usado</button>`;
+    const downFieldDisplayVal = autoDeal.tradeActive
+      ? engine.formatNumber(initSnap.downPayment, 2)
+      : seg === "0KM"
+      ? autoDeal.down0km
+      : seg === "VD"
+      ? autoDeal.downVd
+      : autoDeal.downUsed;
+
     let row1Html = "";
     let bonusFieldHtml = "";
 
@@ -1364,9 +2398,9 @@
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpDown">Entrada + Troca (R$)</label>
+              ${downFieldLabel}
             </div>
-            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.down0km)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
           </div>
         </div>
       `;
@@ -1417,9 +2451,9 @@
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpDown">Entrada + Troca (R$)</label>
+              ${downFieldLabel}
             </div>
-            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.downVd)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
           </div>
         </div>
       `;
@@ -1466,9 +2500,9 @@
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpDown">Entrada + Troca (R$)</label>
+              ${downFieldLabel}
             </div>
-            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.downUsed)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
           </div>
         </div>
       `;
@@ -1493,15 +2527,15 @@
     modalBody.innerHTML = `
       <div class="auto-desk">
         <div class="auto-topbar">
+          ${buildDeskNavHtml()}
           <div class="auto-seg-switch">
-            <button type="button" class="auto-seg-btn ${seg === "0KM" ? "active" : ""}" data-auto-seg="0KM">0km Varejo</button>
-            <button type="button" class="auto-seg-btn ${seg === "VD" ? "active" : ""}" data-auto-seg="VD">Venda Direta</button>
+            <button type="button" class="auto-seg-btn ${seg === "0KM" ? "active" : ""}" data-auto-seg="0KM">0km</button>
+            <button type="button" class="auto-seg-btn ${seg === "VD" ? "active" : ""}" data-auto-seg="VD">VD</button>
             <button type="button" class="auto-seg-btn ${seg === "SEMINOVO" ? "active" : ""}" data-auto-seg="SEMINOVO">Seminovo</button>
           </div>
-          <div id="autoSubMetaLine" class="auto-submeta"></div>
           <div class="auto-top-actions">
             <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
-            <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas da Loja</button>
+            <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas</button>
           </div>
         </div>
 
@@ -1601,6 +2635,19 @@
       </div>
     `;
 
+    bindCommonTopBarEvents();
+
+    const jumpTradeBtn = document.getElementById("autoJumpTradeBtn");
+    if (jumpTradeBtn) {
+      jumpTradeBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        haptic();
+        autoDeal.deskTab = "TRADE";
+        saveAutoDeal();
+        renderAutoModal();
+      });
+    }
+
     const inpPrice = document.getElementById("autoInpPrice");
     const inpCost = document.getElementById("autoInpCost");
     const inpDisc = document.getElementById("autoInpDisc");
@@ -1613,21 +2660,37 @@
     const inpCourtesy = document.getElementById("autoInpCourtesy");
 
     const syncInputsToDeal = () => {
+      const syncDownField = (rawStr) => {
+        if (autoDeal.tradeActive) {
+          const desiredTotal = Math.max(0, parseNum(rawStr) || 0);
+          const netUsed =
+            (parseNum(String(autoDeal.tradeAllowance)) || 0) -
+            (parseNum(String(autoDeal.tradePayoff)) || 0);
+          autoDeal.tradeCashDown = engine.formatNumber(Math.max(0, desiredTotal - netUsed), 2);
+        } else if (autoDeal.segment === "0KM") {
+          autoDeal.down0km = rawStr;
+        } else if (autoDeal.segment === "VD") {
+          autoDeal.downVd = rawStr;
+        } else {
+          autoDeal.downUsed = rawStr;
+        }
+      };
+
       if (autoDeal.segment === "0KM") {
         autoDeal.tablePrice = inpPrice.value;
         if (inpCost) autoDeal.cost0km = inpCost.value;
         autoDeal.discount = inpDisc.value;
-        autoDeal.down0km = inpDown.value;
+        syncDownField(inpDown.value);
       } else if (autoDeal.segment === "VD") {
         autoDeal.vdTablePrice = inpPrice.value;
         autoDeal.vdDiscount = inpDisc.value;
-        autoDeal.downVd = inpDown.value;
+        syncDownField(inpDown.value);
         if (inpVdComm) autoDeal.vdCommInput = inpVdComm.value;
       } else {
         autoDeal.usedSale = inpPrice.value;
         if (inpCost) autoDeal.usedCost = inpCost.value;
         autoDeal.usedDiscount = inpDisc.value;
-        autoDeal.downUsed = inpDown.value;
+        syncDownField(inpDown.value);
       }
 
       if (inpTerm) {
@@ -1716,12 +2779,20 @@
 
       const mgrBreak = document.getElementById("autoMgrBreak");
       if (mgrBreak) {
-        mgrBreak.innerHTML = [
+        const mParts = [
           `<span>${snap.frontLabel}: <strong>${snap.frontMargin >= 0 ? "+" : ""}${engine.formatNumber(snap.frontMargin, 2)}</strong></span>`,
           `<span>Bônus: <strong>+${engine.formatNumber(snap.bonusValue, 2)}</strong></span>`,
           `<span>Retorno: <strong>+${engine.formatNumber(snap.bankReturnValue, 2)}</strong></span>`,
-          `<span>Cortesias: <strong>-${engine.formatNumber(snap.courtesiesCost, 2)}</strong></span>`,
-        ].join("");
+        ];
+        if (snap.tradeActive && Math.abs(snap.tradeSpread) > 0.005) {
+          const sign = snap.tradeSpread >= 0 ? "+" : "";
+          const col = snap.tradeSpread >= 0 ? "#4ade80" : "#f87171";
+          mParts.push(
+            `<span>Troca: <strong style="color:${col};">${sign}${engine.formatNumber(snap.tradeSpread, 2)}</strong></span>`
+          );
+        }
+        mParts.push(`<span>Cortesias: <strong>-${engine.formatNumber(snap.courtesiesCost, 2)}</strong></span>`);
+        mgrBreak.innerHTML = mParts.join("");
       }
     };
 
@@ -1872,18 +2943,6 @@
       });
     });
 
-    document.getElementById("autoOpenSavedBtn").addEventListener("click", () => {
-      haptic();
-      autoSavedOpen = true;
-      renderAutoModal();
-    });
-
-    document.getElementById("autoOpenCfgBtn").addEventListener("click", () => {
-      haptic();
-      autoConfigOpen = true;
-      renderAutoModal();
-    });
-
     modalBody.querySelectorAll("[data-auto-bank]").forEach((btn) => {
       btn.addEventListener("click", () => {
         haptic();
@@ -2004,7 +3063,7 @@
   const SUPABASE_RPC_BASE = "https://zczetgwgcmwdaiwvwnep.supabase.co/rest/v1/rpc/";
   const SUPABASE_PUB_KEY = "sb_publishable_FnoTfGLO75J652fLQUpYrQ_-tlzXnlD";
   const DEVICE_UUID_KEY = "gr14a_device_uuid_v1";
-  const APP_RELEASE_VERSION = "2.9.2";
+  const APP_RELEASE_VERSION = "3.0.0";
 
   let adminUnlockedPin = "";
   let adminStatsCache = null;
@@ -2693,7 +3752,7 @@
         </div>
         <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.66rem; color:#9ca3af;">
           <span style="flex:1 1 280px;">
-            <strong>GR14A — Graminho (v2.9.2)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+            <strong>GR14A — Graminho (v3.0.0)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
           </span>
           <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">📊 Painel Admin</button>
         </div>
@@ -2727,7 +3786,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 17;
+  const LOCAL_APK_VERSION_CODE = 18;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {
