@@ -418,11 +418,21 @@
     }
     const commaIdx = cleaned.indexOf(",");
     const hasComma = commaIdx >= 0;
+    const maxDec = mode === "rate" ? 4 : 2;
     let intPart = (hasComma ? cleaned.slice(0, commaIdx) : cleaned).replace(/^0+(?=\d)/, "");
-    let decPart = hasComma ? cleaned.slice(commaIdx + 1).replace(/,/g, "").slice(0, 2) : "";
+    let decPart = hasComma ? cleaned.slice(commaIdx + 1).replace(/,/g, "").slice(0, maxDec) : "";
     if (!intPart && hasComma) intPart = "0";
     const fmtInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     return hasComma ? `${fmtInt},${decPart}` : fmtInt;
+  }
+
+  function formatRateFlexible(v) {
+    if (!Number.isFinite(v)) return "0,00";
+    const rounded = Math.round(v * 10000) / 10000;
+    const fixed4 = Math.abs(rounded).toFixed(4);
+    const trimmedDec = fixed4.split(".")[1].replace(/0+$/, "");
+    const places = Math.max(2, trimmedDec.length);
+    return engine.formatNumber(rounded, places);
   }
 
   function formatPtBrCommit(rawStr, mode) {
@@ -432,17 +442,20 @@
     }
     if (!s) {
       if (mode === "int") return "1";
-      if (mode === "brl" || mode === "pct") return "0,00";
+      if (mode === "brl" || mode === "pct" || mode === "rate") return "0,00";
       return "";
     }
     const v = parseNum(s);
     if (!Number.isFinite(v)) {
       if (mode === "int") return "1";
-      if (mode === "brl" || mode === "pct") return "0,00";
+      if (mode === "brl" || mode === "pct" || mode === "rate") return "0,00";
       return "";
     }
     if (mode === "int") {
       return String(Math.max(1, Math.round(v)));
+    }
+    if (mode === "rate") {
+      return formatRateFlexible(v);
     }
     if (mode === "brl" || mode === "pct") {
       return engine.formatNumber(v, 2);
@@ -458,7 +471,7 @@
 
     inputs.forEach((inp) => {
       const mode = getInpFmtMode(inp);
-      if (mode === "brl" || mode === "pct" || mode === "int") {
+      if (mode === "brl" || mode === "pct" || mode === "rate" || mode === "int") {
         inp.value = formatPtBrCommit(inp.value, mode);
       }
     });
@@ -1426,6 +1439,7 @@
         engine.X = marketData.usd;
         engine.stackLift = true;
         engine.tvmJustUsed = false;
+        engine.algWaitingRight = false;
         engine.saveToLocalStorage();
         closeModal();
       });
@@ -1438,6 +1452,7 @@
         engine.X = parseFloat(marketData.ipca12m.toFixed(4));
         engine.stackLift = true;
         engine.tvmJustUsed = false;
+        engine.algWaitingRight = false;
         engine.saveToLocalStorage();
         closeModal();
       });
@@ -1461,6 +1476,7 @@
             engine.X = item.value;
             engine.stackLift = true;
             engine.tvmJustUsed = false;
+            engine.algWaitingRight = false;
             engine.saveToLocalStorage();
             closeModal();
           });
@@ -1502,8 +1518,8 @@
         <div class="m-row">
           <button class="m-tab ${amortSystem === "PRICE" ? "active" : ""}" data-sys="PRICE">PRICE</button>
           <button class="m-tab ${amortSystem === "SAC" ? "active" : ""}" data-sys="SAC">SAC</button>
-          <span>PV:</span><input id="mPv" class="m-input" type="text" readonly inputmode="none" value="${engine.formatNumber(pvVal, 2)}" />
-          <span>i%:</span><input id="mRate" class="m-input" style="width:70px" type="text" readonly inputmode="none" value="${engine.formatNumber(iVal, 2)}" />
+          <span>PV:</span><input id="mPv" class="m-input" type="text" readonly inputmode="none" data-numfmt="brl" value="${engine.formatNumber(pvVal, 2)}" />
+          <span>i%:</span><input id="mRate" class="m-input" style="width:74px" type="text" readonly inputmode="none" data-numfmt="rate" value="${formatRateFlexible(iVal)}" />
           <span>n:</span><input id="mN" class="m-input" style="width:60px" type="text" readonly inputmode="none" data-intonly="1" value="${nVal}" />
           <button id="mCalcAmort" class="m-btn">Simular</button>
         </div>
@@ -1613,7 +1629,7 @@
         </div>
         <div class="m-row" style="margin-bottom:10px; gap:6px;">
           <button id="mToggleHaptic" type="button" class="m-btn">${hapticEnabled ? "Retorno Tátil: Ativado" : "Retorno Tátil: Desativado"}</button>
-          <button id="mToggleMode" type="button" class="m-tab">Modo: ${engine.mode} (RPN/ALG)</button>
+          <button id="mToggleMode" type="button" class="m-tab">Modo: ${engine.mode === "ALG" ? "Padrão (ALG)" : "HP 12C (RPN)"}</button>
           <button id="mToggleSep" type="button" class="m-tab">Separador: ${engine.commaDecimal ? "Brasil (1.000,00)" : "EUA (1,000.00)"}</button>
         </div>
         <div style="font-size:0.74rem; line-height:1.45; color:#d1d5db;">
@@ -1623,7 +1639,7 @@
         </div>
         <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.65rem; color:#9ca3af;">
           <span style="flex:1 1 280px;">
-            <strong>GR14A — Graminho (v3.1.0)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+            <strong>GR14A — Graminho (v3.1.1)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
           </span>
           <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">Painel de Instalações</button>
         </div>
@@ -1707,7 +1723,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 22;
+  const LOCAL_APK_VERSION_CODE = 23;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {

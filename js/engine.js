@@ -21,6 +21,7 @@
   "use strict";
 
   const STORAGE_KEY = "gr14a_classic_state_v2";
+  const ALG_MIGRATION_KEY = "gr14a_alg_default_v1";
 
   function isFiniteNum(v) {
     return typeof v === "number" && Number.isFinite(v);
@@ -36,7 +37,7 @@
     }
 
     resetAll() {
-      this.mode = "RPN"; // 'RPN' | 'ALG'
+      this.mode = "ALG"; // 'ALG' (standard calculator default) | 'RPN' (classic HP 12C)
       this.X = 0;
       this.Y = 0;
       this.Z = 0;
@@ -188,7 +189,7 @@
         if (!jsonStr) return false;
         const d = JSON.parse(jsonStr);
         if (!d || typeof d !== "object") return false;
-        this.mode = d.mode === "ALG" ? "ALG" : "RPN";
+        this.mode = d.mode === "RPN" ? "RPN" : "ALG";
         this.X = isFiniteNum(d.X) ? d.X : 0;
         this.Y = isFiniteNum(d.Y) ? d.Y : 0;
         this.Z = isFiniteNum(d.Z) ? d.Z : 0;
@@ -242,7 +243,16 @@
     loadFromLocalStorage() {
       try {
         if (typeof localStorage !== "undefined") {
-          return this.restore(localStorage.getItem(STORAGE_KEY));
+          const ok = this.restore(localStorage.getItem(STORAGE_KEY));
+          if (localStorage.getItem(ALG_MIGRATION_KEY) !== "1") {
+            this.mode = "ALG";
+            this.algLeft = null;
+            this.algOp = null;
+            this.algWaitingRight = false;
+            localStorage.setItem(ALG_MIGRATION_KEY, "1");
+            this.saveToLocalStorage();
+          }
+          return ok;
         }
       } catch (_) {}
       return false;
@@ -464,6 +474,7 @@
           this.X = this.mem[regIdx];
           this.stackLift = true;
           this.tvmJustUsed = false;
+          this.algWaitingRight = false;
         }
         return true;
       }
@@ -486,6 +497,7 @@
           this.X = this.tvm[tk];
           this.stackLift = true;
           this.tvmJustUsed = false;
+          this.algWaitingRight = false;
         }
         return true;
       }
@@ -579,6 +591,7 @@
           this.X = cleanZero(1 / this.X);
           this.addHistory(`1 ÷ ${this.formatNumber(this.lastX)}`, this.X, "MAT");
           this.stackLift = true;
+          this.algWaitingRight = false;
           break;
 
         case "PCT":
@@ -848,6 +861,7 @@
           this.X = cleanZero(Math.sqrt(this.X));
           this.addHistory(`√(${this.formatNumber(this.lastX)})`, this.X, "MAT");
           this.stackLift = true;
+          this.algWaitingRight = false;
           break;
 
         case "INV": // eˣ
@@ -857,6 +871,7 @@
           this.X = cleanZero(Math.exp(this.X));
           this.addHistory(`e^(${this.formatNumber(this.lastX)})`, this.X, "MAT");
           this.stackLift = true;
+          this.algWaitingRight = false;
           break;
 
         case "PCT_TOTAL": // LN
@@ -870,6 +885,7 @@
           this.X = cleanZero(Math.log(this.X));
           this.addHistory(`LN(${this.formatNumber(this.lastX)})`, this.X, "MAT");
           this.stackLift = true;
+          this.algWaitingRight = false;
           break;
 
         case "DELTA_PCT": // FRAC
@@ -878,6 +894,7 @@
           this.lastX = this.X;
           this.X = cleanZero(this.X - Math.trunc(this.X));
           this.stackLift = true;
+          this.algWaitingRight = false;
           break;
 
         case "PCT": // INTG
@@ -886,6 +903,7 @@
           this.lastX = this.X;
           this.X = cleanZero(Math.trunc(this.X));
           this.stackLift = true;
+          this.algWaitingRight = false;
           break;
 
         case "EEX": // ΔDYS (days between date Y and date X)
@@ -931,6 +949,7 @@
           if (this.mode === "RPN" && this.stackLift) this.liftStack();
           this.X = this.lastX;
           this.stackLift = true;
+          this.algWaitingRight = false;
           break;
 
         case "D0": // x̄ (mean of X and Y)
@@ -999,6 +1018,7 @@
     }
 
     handleCHS() {
+      this.tvmJustUsed = false;
       if (this.entryBuffer !== null && this.expBuffer !== null) {
         this.expBuffer = this.expBuffer.startsWith("-")
           ? this.expBuffer.slice(1)
@@ -1011,6 +1031,7 @@
         this.X = this.parseLiveEntry();
       } else {
         this.X = cleanZero(-this.X);
+        this.algWaitingRight = false;
       }
     }
 
@@ -1047,9 +1068,8 @@
     }
 
     handleAlgOperator(op) {
-      const hadEntry = this.entryBuffer !== null;
       this.commitEntry();
-      if (this.algOp !== null && !this.algWaitingRight && hadEntry) {
+      if (this.algOp !== null && !this.algWaitingRight) {
         const left = this.algLeft;
         const right = this.X;
         const res = this.computeBinary(left, right, this.algOp);
@@ -1057,9 +1077,11 @@
           this.error = "Error 0";
           this.algOp = null;
           this.algLeft = null;
+          this.algWaitingRight = false;
           return;
         }
         const sym = { "+": "+", "-": "−", "*": "×", "/": "÷", POW: "^" }[this.algOp] || this.algOp;
+        this.lastX = right;
         this.X = cleanZero(res);
         this.addHistory(`${this.formatNumber(left)} ${sym} ${this.formatNumber(right)}`, this.X, "ALG");
       }
@@ -1071,6 +1093,8 @@
     handleAlgEquals() {
       this.commitEntry();
       if (this.algOp === null || this.algLeft === null) {
+        this.Y = this.X;
+        this.algWaitingRight = true;
         this.stackLift = true;
         return;
       }
@@ -1082,11 +1106,13 @@
         this.error = "Error 0";
         this.algOp = null;
         this.algLeft = null;
+        this.algWaitingRight = false;
         return;
       }
       const sym = { "+": "+", "-": "−", "*": "×", "/": "÷", POW: "^" }[op] || op;
       this.lastX = right;
       this.X = cleanZero(res);
+      this.Y = left;
       this.addHistory(`${this.formatNumber(left)} ${sym} ${this.formatNumber(right)}`, this.X, "ALG");
       this.algOp = null;
       this.algLeft = null;
@@ -1097,20 +1123,45 @@
     handlePercentage(keyId) {
       this.commitEntry();
       if (this.mode === "ALG" && keyId === "PCT") {
-        this.lastX = this.X;
+        const rate = this.X;
+        this.lastX = rate;
         if (this.algOp === "+" || this.algOp === "-") {
-          this.X = cleanZero((this.algLeft * this.X) / 100);
-          this.addHistory(`${this.formatNumber(this.lastX)}% de ${this.formatNumber(this.algLeft)}`, this.X, "%");
+          this.X = cleanZero((this.algLeft * rate) / 100);
+          this.addHistory(`${this.formatNumber(rate)}% de ${this.formatNumber(this.algLeft)}`, this.X, "%");
+          this.algWaitingRight = false;
+        } else if (this.algOp === "*" && this.algLeft !== null) {
+          this.X = cleanZero((this.algLeft * rate) / 100);
+          this.addHistory(`${this.formatNumber(rate)}% de ${this.formatNumber(this.algLeft)}`, this.X, "%");
+          this.algOp = null;
+          this.algLeft = null;
+          this.algWaitingRight = true;
+          this.stackLift = true;
+        } else if (this.algOp === "/" && this.algLeft !== null) {
+          if (rate === 0) {
+            this.error = "Error 0";
+            this.algOp = null;
+            this.algLeft = null;
+            this.algWaitingRight = false;
+            return;
+          }
+          this.X = cleanZero(this.algLeft / (rate / 100));
+          this.addHistory(`${this.formatNumber(this.algLeft)} ÷ ${this.formatNumber(rate)}%`, this.X, "%");
+          this.algOp = null;
+          this.algLeft = null;
+          this.algWaitingRight = true;
+          this.stackLift = true;
         } else {
-          this.X = cleanZero(this.X / 100);
-          this.addHistory(`${this.formatNumber(this.lastX)}%`, this.X, "%");
+          this.X = cleanZero(rate / 100);
+          this.addHistory(`${this.formatNumber(rate)}%`, this.X, "%");
+          this.algWaitingRight = true;
+          this.stackLift = true;
         }
-        this.algWaitingRight = false;
         return;
       }
 
-      // Classic RPN %, Δ%, %T (keeps Y intact!)
-      const baseY = this.Y;
+      // Classic RPN %, Δ%, %T (in ALG, Δ% and %T use algLeft when active or Y)
+      const baseY =
+        this.mode === "ALG" && this.algLeft !== null ? this.algLeft : this.Y;
       const rateX = this.X;
       let res;
       let label;
@@ -1139,6 +1190,11 @@
       this.lastX = rateX;
       this.X = cleanZero(res);
       this.addHistory(label, this.X, "%");
+      if (this.mode === "ALG") {
+        this.algOp = null;
+        this.algLeft = null;
+        this.algWaitingRight = true;
+      }
       this.stackLift = true;
     }
 
@@ -1395,11 +1451,14 @@
     // =========================================================================
     handleTVMKey(key) {
       const hadEntry = this.entryBuffer !== null;
-      if (this.mode === "ALG" && this.algOp !== null && !this.algWaitingRight && hadEntry) {
+      if (this.mode === "ALG" && this.algOp !== null && !this.algWaitingRight) {
         this.handleAlgEquals();
       } else {
         this.commitEntry();
       }
+      this.algOp = null;
+      this.algLeft = null;
+      this.algWaitingRight = false;
 
       if (!hadEntry && this.tvmJustUsed) {
         const solved = this.solveTVM(key);
