@@ -776,67 +776,6 @@ body {
   transform: scale(0.93);
 }
 
-/* Piece Margin Live Box inside History Tab */
-.margin-card {
-  background: linear-gradient(180deg, #1b142c 0%, #110d1c 100%);
-  border: 1px solid #7e22ce;
-  border-radius: 8px;
-  padding: 8px 10px;
-  margin-bottom: 10px;
-}
-
-.margin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #e9d5ff;
-  margin-bottom: 6px;
-}
-
-.margin-formula-hint {
-  font-family: monospace;
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: #a78bfa;
-}
-
-.margin-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.margin-field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.margin-field label {
-  font-size: 0.63rem;
-  font-weight: 700;
-  color: #c4b5fd;
-}
-
-.margin-input {
-  background: #08060d;
-  border: 1px solid #581c87;
-  color: #ffffff;
-  border-radius: 6px;
-  padding: 5px 8px;
-  font-family: monospace;
-  font-size: 0.84rem;
-  font-weight: 700;
-  width: 105px;
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-.margin-input:focus,
-.margin-input.active-pad-input,
 .m-input.active-pad-input {
   outline: none;
   border-color: #d8b4fe;
@@ -908,36 +847,6 @@ body {
   font-family: "Segoe UI", Arial, sans-serif;
   font-size: 0.74rem;
   font-weight: 700;
-}
-
-.margin-result-box {
-  flex: 1;
-  min-width: 145px;
-  background: #09070f;
-  border: 1px solid rgba(192, 132, 252, 0.35);
-  border-radius: 6px;
-  padding: 4px 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.margin-res-main {
-  font-family: monospace;
-  font-size: 0.96rem;
-  font-weight: 900;
-  color: #4ade80;
-  line-height: 1.15;
-}
-
-.margin-res-main.neg {
-  color: #fb7185;
-}
-
-.margin-res-sub {
-  font-family: monospace;
-  font-size: 0.66rem;
-  color: #c4b5fd;
 }
 
 /* History Tape Items */

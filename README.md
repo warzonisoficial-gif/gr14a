@@ -1,6 +1,6 @@
 # GR14A — Graminho | Calculadora Financeira Executiva
 
-Calculadora financeira profissional em formato horizontal clássico (**Edição Black Titanium & Roxo Ametista**), com modos **RPN** e **Algébrico**, funções completas `f` / `g`, histórico de contas, cálculo rápido de margem de peça e consulta diária automática de **Dólar Hoje** e **Inflação (IPCA)** direto do Banco Central do Brasil.
+Calculadora financeira profissional em formato horizontal clássico (**Edição Black Titanium & Roxo Ametista**), com modos **RPN** e **Algébrico**, funções completas `f` / `g`, módulo dedicado **Mesa Automóvel** (0km Varejo, Venda Direta e Seminovos), histórico de contas e consulta diária automática de **Dólar Hoje** e **Inflação (IPCA)** direto do Banco Central do Brasil.
 
 ## Instalação no Celular
 
@@ -18,9 +18,9 @@ Calculadora financeira profissional em formato horizontal clássico (**Edição 
 - **Financeiro Completo (TVM):** `n`, `i`, `PV`, `PMT`, `FV`, `12×`, `12÷`, `BEG`/`END`, `AMORT` e Tabela **Price / SAC** completa com envio para WhatsApp.
 - **Fluxo de Caixa:** `CFo`, `CFj`, `Nj`, `NPV` (VPL) e `IRR` (TIR).
 - **Porcentagens, Datas, Estatística e Depreciação:** `%`, `Δ%`, `%T`, `ΔDYS`, `DATE` (`D.MY` / `M.DY`), `Σ+`, `x̄`, `s`, `SL`, `SOYD`, `DB`.
+- **Mesa Automóvel (`AUTOMÓVEL`):** Módulo executivo dedicado para concessionárias (`0km Varejo` e `Venda Direta`) e lojas de `Seminovos`, com apuração ao vivo da condição comercial do cliente e resultado líquido do gerente (margem do carro / comissão VD, bônus montadora, retorno bancário e cortesias).
 - **Painel Rápido (Ícone de Histórico):**
   - **Dólar Hoje & Inflação IPCA (12m e mensal)** atualizados automaticamente via API oficial do Banco Central do Brasil.
-  - **Margem de Peça ao vivo:** `(Venda - Custo) / Venda`.
   - **Histórico das 10 últimas contas** com 1 toque para reutilizar no visor ou enviar no WhatsApp.
 
 ---

@@ -790,67 +790,6 @@ body {
   transform: scale(0.93);
 }
 
-/* Piece Margin Live Box inside History Tab */
-.margin-card {
-  background: linear-gradient(180deg, #1b142c 0%, #110d1c 100%);
-  border: 1px solid #7e22ce;
-  border-radius: 8px;
-  padding: 8px 10px;
-  margin-bottom: 10px;
-}
-
-.margin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #e9d5ff;
-  margin-bottom: 6px;
-}
-
-.margin-formula-hint {
-  font-family: monospace;
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: #a78bfa;
-}
-
-.margin-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.margin-field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.margin-field label {
-  font-size: 0.63rem;
-  font-weight: 700;
-  color: #c4b5fd;
-}
-
-.margin-input {
-  background: #08060d;
-  border: 1px solid #581c87;
-  color: #ffffff;
-  border-radius: 6px;
-  padding: 5px 8px;
-  font-family: monospace;
-  font-size: 0.84rem;
-  font-weight: 700;
-  width: 105px;
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-.margin-input:focus,
-.margin-input.active-pad-input,
 .m-input.active-pad-input {
   outline: none;
   border-color: #d8b4fe;
@@ -922,36 +861,6 @@ body {
   font-family: "Segoe UI", Arial, sans-serif;
   font-size: 0.74rem;
   font-weight: 700;
-}
-
-.margin-result-box {
-  flex: 1;
-  min-width: 145px;
-  background: #09070f;
-  border: 1px solid rgba(192, 132, 252, 0.35);
-  border-radius: 6px;
-  padding: 4px 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.margin-res-main {
-  font-family: monospace;
-  font-size: 0.96rem;
-  font-weight: 900;
-  color: #4ade80;
-  line-height: 1.15;
-}
-
-.margin-res-main.neg {
-  color: #fb7185;
-}
-
-.margin-res-sub {
-  font-family: monospace;
-  font-size: 0.66rem;
-  color: #c4b5fd;
 }
 
 /* History Tape Items */
@@ -4733,25 +4642,6 @@ body {
         : "IPCA Oficial Banco Central";
   }
 
-  let marginCostDraft = "";
-  let marginSaleDraft = "";
-  try {
-    const savedM = JSON.parse(localStorage.getItem("gr14a_margin_v1") || "null");
-    if (savedM && typeof savedM === "object") {
-      marginCostDraft = savedM.cost || "";
-      marginSaleDraft = savedM.sale || "";
-    }
-  } catch (_) {}
-
-  function saveMarginDraft() {
-    try {
-      localStorage.setItem(
-        "gr14a_margin_v1",
-        JSON.stringify({ cost: marginCostDraft, sale: marginSaleDraft })
-      );
-    } catch (_) {}
-  }
-
   // ===========================================================================
   // Mesa Auto — Dealership & Used-Car Sales Manager Desk (0km Varejo, Venda Direta & Seminovos)
   // ===========================================================================
@@ -5885,29 +5775,6 @@ body {
           </div>
           <button id="mktRefreshBtn" class="market-refresh-btn" type="button" title="Atualizar Dólar e IPCA agora">↻</button>
         </div>
-
-        <div class="margin-card">
-          <div class="margin-header">
-            <span>⚙️ Cálculo Rápido — Margem de Peça</span>
-            <span class="margin-formula-hint">(Venda − Custo) ÷ Venda</span>
-          </div>
-          <div class="margin-controls">
-            <div class="margin-field">
-              <label for="mPieceCost">Custo (R$)</label>
-              <input id="mPieceCost" class="margin-input" type="text" readonly inputmode="none" placeholder="Toque p/ digitar" value="${marginCostDraft}" />
-            </div>
-            <div class="margin-field">
-              <label for="mPieceSale">Valor Venda (R$)</label>
-              <input id="mPieceSale" class="margin-input" type="text" readonly inputmode="none" placeholder="Toque p/ digitar" value="${marginSaleDraft}" />
-            </div>
-            <div class="margin-result-box">
-              <div id="mPieceMarginVal" class="margin-res-main">Margem: —</div>
-              <div id="mPieceProfitVal" class="margin-res-sub">Lucro: —</div>
-            </div>
-            <button id="mSaveMarginBtn" class="m-btn" type="button" title="Gravar esta margem no histórico">+ Gravar</button>
-          </div>
-          <div id="marginInlinePad" class="inline-numpad hidden"></div>
-        </div>
         ${listSectionHtml}
       `;
 
@@ -5941,55 +5808,6 @@ body {
       document.getElementById("mktRefreshBtn").addEventListener("click", () => {
         haptic();
         refreshMarketIndicators(true);
-      });
-
-      const costEl = document.getElementById("mPieceCost");
-      const saleEl = document.getElementById("mPieceSale");
-      const marginOut = document.getElementById("mPieceMarginVal");
-      const profitOut = document.getElementById("mPieceProfitVal");
-      const saveMarginBtn = document.getElementById("mSaveMarginBtn");
-
-      const computeLiveMargin = () => {
-        marginCostDraft = costEl.value;
-        marginSaleDraft = saleEl.value;
-        saveMarginDraft();
-        const c = parseNum(costEl.value);
-        const v = parseNum(saleEl.value);
-        if (!Number.isFinite(c) || !Number.isFinite(v) || v === 0) {
-          marginOut.textContent = "Margem: —";
-          marginOut.classList.remove("neg");
-          profitOut.textContent = "Lucro: —";
-          return null;
-        }
-        const profit = v - c;
-        const marginPct = ((v - c) / v) * 100;
-        marginOut.textContent = `Margem: ${engine.formatNumber(marginPct, 2)}%`;
-        marginOut.classList.toggle("neg", marginPct < 0);
-        profitOut.textContent = `Lucro: R$ ${engine.formatNumber(profit, 2)} (${engine.formatNumber((v - c) / v, 4)})`;
-        return { c, v, profit, marginPct };
-      };
-
-      costEl.addEventListener("input", computeLiveMargin);
-      saleEl.addEventListener("input", computeLiveMargin);
-      computeLiveMargin();
-      setupInlineNumpad(
-        [costEl, saleEl],
-        document.getElementById("marginInlinePad"),
-        computeLiveMargin
-      );
-
-      saveMarginBtn.addEventListener("click", () => {
-        const res = computeLiveMargin();
-        if (!res) return;
-        haptic();
-        engine.addHistory(
-          `Peça (Custo ${engine.formatNumber(res.c, 2)} | Venda ${engine.formatNumber(res.v, 2)})`,
-          res.marginPct,
-          "MARGEM"
-        );
-        engine.saveToLocalStorage();
-        render();
-        renderModalContent();
       });
 
       if (items.length > 0) {
