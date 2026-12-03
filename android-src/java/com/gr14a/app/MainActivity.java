@@ -1,12 +1,14 @@
-package com.gr14a.finance;
+package com.gr14a.app;
 
 import android.app.Activity;
-import android.content.pm.ActivityInfo;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -38,6 +40,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
 
+    private static final String LEGACY_PACKAGE = "com.gr14a.finance";
     private WebView webView;
 
     @Override
@@ -129,6 +132,33 @@ public class MainActivity extends Activity {
             webView.loadUrl("file:///android_asset/www/index.html");
         }
         syncOtaAssetsAsync(localVer);
+        promptUninstallLegacyPackageIfPresent();
+    }
+
+    private void promptUninstallLegacyPackageIfPresent() {
+        try {
+            getPackageManager().getPackageInfo(LEGACY_PACKAGE, 0);
+        } catch (Exception notInstalled) {
+            return;
+        }
+        try {
+            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Remover versão antiga")
+                .setMessage("A nova versão GR14A 2.9.0 com o módulo Automóvel já está ativa. Deseja remover o aplicativo antigo para manter apenas um ícone no celular?")
+                .setPositiveButton("Remover antiga", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        try {
+                            Intent uninstall = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + LEGACY_PACKAGE));
+                            startActivity(uninstall);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                })
+                .setNegativeButton("Depois", null)
+                .show();
+        } catch (Exception ignored) {
+        }
     }
 
     private int readLocalVersionCode() {
@@ -184,7 +214,7 @@ public class MainActivity extends Activity {
                     if (remoteCacheTag.isEmpty()) return;
 
                     SharedPreferences prefs = getSharedPreferences("gr14a_ota", Context.MODE_PRIVATE);
-                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v34");
+                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v35");
                     if (remoteCacheTag.equals(savedTag) && prefs.getInt("apk_ver", 0) == localVer) {
                         return;
                     }
@@ -351,7 +381,7 @@ public class MainActivity extends Activity {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
             } catch (Exception e) {
-                return 12;
+                return 15;
             }
         }
 
@@ -391,7 +421,7 @@ public class MainActivity extends Activity {
                     conn.setConnectTimeout(8000);
                     conn.setReadTimeout(8000);
                     conn.setRequestProperty("Accept", "application/json");
-                    conn.setRequestProperty("User-Agent", "GR14A-Android/2.6");
+                    conn.setRequestProperty("User-Agent", "GR14A-Android/2.9");
                     int code = conn.getResponseCode();
                     if (code >= 200 && code < 300) {
                         StringBuilder sb = new StringBuilder();

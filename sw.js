@@ -1,4 +1,4 @@
-const CACHE_NAME = "gr14a-pwa-v34";
+const CACHE_NAME = "gr14a-pwa-v35";
 const ASSETS = [
   "./",
   "./index.html",
@@ -35,7 +35,13 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (!event.request.url.startsWith(self.location.origin)) return;
   if (self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1") return;
-  if (event.request.url.includes("app-control.json")) return;
+  if (
+    event.request.url.includes("app-control.json") ||
+    event.request.url.includes("GR14A.apk") ||
+    event.request.url.includes("atualizar.html")
+  ) {
+    return;
+  }
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
