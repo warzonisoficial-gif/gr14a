@@ -465,16 +465,20 @@
 
       <div id="pwaPromptActions" class="pwa-prompt-actions">
         <button id="pwaInstallBtn" class="auto-btn-primary pwa-install-btn" type="button">Instalar Aplicativo (PWA)</button>
+        <a id="pwaDirectApkBtn" class="auto-btn-secondary pwa-apk-link hidden" href="./GR14A.apk?v=311" download="GR14A.apk">Baixar Instalador Android (.APK)</a>
       </div>
 
       <div id="pwaFallbackHint" class="pwa-steps-box hidden" style="margin-top: 12px;">
-        <strong>O instalador automático não abriu neste navegador</strong>
+        <strong>Seu navegador criou atalho ou já possui o app</strong>
         <ol class="pwa-steps-list">
-          <li>Se abriu por uma <strong>aba interna</strong> (WhatsApp, Instagram ou painel integrado), copie o link abaixo e abra no <strong>Google Chrome</strong>, <strong>Edge</strong> ou <strong>Safari</strong>.</li>
-          <li>Se já instalou o <strong>GR14A</strong> antes no Chrome/Edge, clique no ícone <strong>Abrir no aplicativo</strong> no canto direito da barra de endereços (ou desinstale o anterior para instalar novamente).</li>
-          <li>No menu superior do navegador, você também pode selecionar <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+          <li>Se você já adicionou o atalho na tela inicial ou já instalou antes, toque em <strong>Abrir Calculadora Agora</strong> abaixo.</li>
+          <li>No Android, você também pode instalar o aplicativo nativo tocando em <strong>Baixar Instalador Android (.APK)</strong>.</li>
+          <li>Se abriu pelo WhatsApp ou Instagram, copie o link abaixo e cole no <strong>Chrome</strong> ou <strong>Safari</strong>.</li>
         </ol>
-        <button id="pwaCopyUrlBtn" class="auto-btn-secondary" style="width: 100%; margin-top: 10px; padding: 9px 14px;" type="button">
+        <button id="pwaUnlockNowBtn" class="auto-btn-primary" style="width: 100%; margin-top: 10px; padding: 10px 14px;" type="button">
+          Abrir Calculadora Agora
+        </button>
+        <button id="pwaCopyUrlBtn" class="auto-btn-secondary" style="width: 100%; margin-top: 8px; padding: 9px 14px;" type="button">
           Copiar link para abrir no Chrome / Safari
         </button>
       </div>

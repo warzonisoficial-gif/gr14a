@@ -1926,6 +1926,21 @@ body {
   border-radius: 8px;
 }
 
+.pwa-apk-link {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  border-radius: 8px;
+  text-decoration: none;
+  text-align: center;
+}
+
+.pwa-apk-link.hidden {
+  display: none !important;
+}
+
 .pwa-steps-box {
   background: #0b0f17;
   border: 1px solid #1e293b;
@@ -2580,16 +2595,20 @@ body {
 
       <div id="pwaPromptActions" class="pwa-prompt-actions">
         <button id="pwaInstallBtn" class="auto-btn-primary pwa-install-btn" type="button">Instalar Aplicativo (PWA)</button>
+        <a id="pwaDirectApkBtn" class="auto-btn-secondary pwa-apk-link hidden" href="./GR14A.apk?v=311" download="GR14A.apk">Baixar Instalador Android (.APK)</a>
       </div>
 
       <div id="pwaFallbackHint" class="pwa-steps-box hidden" style="margin-top: 12px;">
-        <strong>O instalador automático não abriu neste navegador</strong>
+        <strong>Seu navegador criou atalho ou já possui o app</strong>
         <ol class="pwa-steps-list">
-          <li>Se abriu por uma <strong>aba interna</strong> (WhatsApp, Instagram ou painel integrado), copie o link abaixo e abra no <strong>Google Chrome</strong>, <strong>Edge</strong> ou <strong>Safari</strong>.</li>
-          <li>Se já instalou o <strong>GR14A</strong> antes no Chrome/Edge, clique no ícone <strong>Abrir no aplicativo</strong> no canto direito da barra de endereços (ou desinstale o anterior para instalar novamente).</li>
-          <li>No menu superior do navegador, você também pode selecionar <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+          <li>Se você já adicionou o atalho na tela inicial ou já instalou antes, toque em <strong>Abrir Calculadora Agora</strong> abaixo.</li>
+          <li>No Android, você também pode instalar o aplicativo nativo tocando em <strong>Baixar Instalador Android (.APK)</strong>.</li>
+          <li>Se abriu pelo WhatsApp ou Instagram, copie o link abaixo e cole no <strong>Chrome</strong> ou <strong>Safari</strong>.</li>
         </ol>
-        <button id="pwaCopyUrlBtn" class="auto-btn-secondary" style="width: 100%; margin-top: 10px; padding: 9px 14px;" type="button">
+        <button id="pwaUnlockNowBtn" class="auto-btn-primary" style="width: 100%; margin-top: 10px; padding: 10px 14px;" type="button">
+          Abrir Calculadora Agora
+        </button>
+        <button id="pwaCopyUrlBtn" class="auto-btn-secondary" style="width: 100%; margin-top: 8px; padding: 9px 14px;" type="button">
           Copiar link para abrir no Chrome / Safari
         </button>
       </div>
@@ -6344,16 +6363,14 @@ body {
         swRefreshing = true;
         window.location.reload();
       });
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("./sw.js", { updateViaCache: "none" })
-          .then((reg) => {
-            if (reg && typeof reg.update === "function") {
-              reg.update().catch(() => {});
-            }
-          })
-          .catch(() => {});
-      });
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          if (reg && typeof reg.update === "function") {
+            reg.update().catch(() => {});
+          }
+        })
+        .catch(() => {});
     }
   }
 
@@ -6362,22 +6379,24 @@ body {
   checkRemoteControl();
 
   // ===========================================================================
-  // Exclusive PWA Install Gate on Web Link (Calculator opens inside installed PWA)
+  // Exclusive PWA Install Gate on Web Link (Supports WebAPK, iOS & Home Shortcuts)
   // ===========================================================================
   const PWA_UNLOCK_KEY = "gr14a_pwa_unlocked_v1";
 
   function isRunningInstalledPwa() {
-    try {
-      localStorage.removeItem(PWA_UNLOCK_KEY);
-    } catch (_) {}
-    if (window.location.search.includes("pwa=1")) {
+    const qs = window.location.search || "";
+    const launchedFromShortcut =
+      qs.includes("atalho=1") && sessionStorage.getItem("gr14a_gate_showing") !== "1";
+    if (qs.includes("pwa=1") || launchedFromShortcut) {
       try {
         sessionStorage.setItem("gr14a_pwa_session", "1");
+        localStorage.setItem(PWA_UNLOCK_KEY, "1");
       } catch (_) {}
       return true;
     }
     try {
       if (sessionStorage.getItem("gr14a_pwa_session") === "1") return true;
+      if (localStorage.getItem(PWA_UNLOCK_KEY) === "1") return true;
     } catch (_) {}
     if (window.navigator.standalone === true) {
       return true;
@@ -6416,6 +6435,9 @@ body {
     const forceInstallPreview = window.location.search.includes("install=1");
 
     function openCalculatorApp() {
+      try {
+        sessionStorage.removeItem("gr14a_gate_showing");
+      } catch (_) {}
       pwaGate.classList.add("hidden");
       chassis.classList.remove("hidden");
       render();
@@ -6431,13 +6453,24 @@ body {
     }
 
     // Running in a normal browser tab via the shared link -> show PWA Install Gate
+    // Set ?atalho=1 in address bar so if the browser creates a Home Screen Shortcut ("Criar atalho"),
+    // tapping that icon on the phone's home screen opens a new tab with ?atalho=1 and launches the calculator!
+    try {
+      sessionStorage.setItem("gr14a_gate_showing", "1");
+      if (!forceInstallPreview && window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", "./?atalho=1");
+      }
+    } catch (_) {}
+
     chassis.classList.add("hidden");
     pwaGate.classList.remove("hidden");
 
     const inAppWarn = document.getElementById("pwaInAppWarn");
     const promptBox = document.getElementById("pwaPromptActions");
     const installBtn = document.getElementById("pwaInstallBtn");
+    const directApkBtn = document.getElementById("pwaDirectApkBtn");
     const fallbackHint = document.getElementById("pwaFallbackHint");
+    const unlockNowBtn = document.getElementById("pwaUnlockNowBtn");
     const copyUrlBtn = document.getElementById("pwaCopyUrlBtn");
     const iosSteps = document.getElementById("pwaIosSteps");
     const genericSteps = document.getElementById("pwaGenericSteps");
@@ -6447,7 +6480,22 @@ body {
     const isIos =
       /iPad|iPhone|iPod/.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
     const isInApp = /FBAN|FBAV|Instagram|WhatsApp|Line|wv/i.test(ua);
+
+    if (directApkBtn && isAndroid) {
+      directApkBtn.classList.remove("hidden");
+    }
+
+    if (unlockNowBtn) {
+      unlockNowBtn.addEventListener("click", () => {
+        try {
+          localStorage.setItem(PWA_UNLOCK_KEY, "1");
+          sessionStorage.setItem("gr14a_pwa_session", "1");
+        } catch (_) {}
+        openCalculatorApp();
+      });
+    }
 
     let deferredPrompt = window.__gr14aDeferredPrompt || null;
 

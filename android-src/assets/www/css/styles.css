@@ -1902,6 +1902,21 @@ body {
   border-radius: 8px;
 }
 
+.pwa-apk-link {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  border-radius: 8px;
+  text-decoration: none;
+  text-align: center;
+}
+
+.pwa-apk-link.hidden {
+  display: none !important;
+}
+
 .pwa-steps-box {
   background: #0b0f17;
   border: 1px solid #1e293b;

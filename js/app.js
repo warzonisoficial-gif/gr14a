@@ -1945,16 +1945,14 @@
         swRefreshing = true;
         window.location.reload();
       });
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("./sw.js", { updateViaCache: "none" })
-          .then((reg) => {
-            if (reg && typeof reg.update === "function") {
-              reg.update().catch(() => {});
-            }
-          })
-          .catch(() => {});
-      });
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          if (reg && typeof reg.update === "function") {
+            reg.update().catch(() => {});
+          }
+        })
+        .catch(() => {});
     }
   }
 
@@ -1963,22 +1961,24 @@
   checkRemoteControl();
 
   // ===========================================================================
-  // Exclusive PWA Install Gate on Web Link (Calculator opens inside installed PWA)
+  // Exclusive PWA Install Gate on Web Link (Supports WebAPK, iOS & Home Shortcuts)
   // ===========================================================================
   const PWA_UNLOCK_KEY = "gr14a_pwa_unlocked_v1";
 
   function isRunningInstalledPwa() {
-    try {
-      localStorage.removeItem(PWA_UNLOCK_KEY);
-    } catch (_) {}
-    if (window.location.search.includes("pwa=1")) {
+    const qs = window.location.search || "";
+    const launchedFromShortcut =
+      qs.includes("atalho=1") && sessionStorage.getItem("gr14a_gate_showing") !== "1";
+    if (qs.includes("pwa=1") || launchedFromShortcut) {
       try {
         sessionStorage.setItem("gr14a_pwa_session", "1");
+        localStorage.setItem(PWA_UNLOCK_KEY, "1");
       } catch (_) {}
       return true;
     }
     try {
       if (sessionStorage.getItem("gr14a_pwa_session") === "1") return true;
+      if (localStorage.getItem(PWA_UNLOCK_KEY) === "1") return true;
     } catch (_) {}
     if (window.navigator.standalone === true) {
       return true;
@@ -2017,6 +2017,9 @@
     const forceInstallPreview = window.location.search.includes("install=1");
 
     function openCalculatorApp() {
+      try {
+        sessionStorage.removeItem("gr14a_gate_showing");
+      } catch (_) {}
       pwaGate.classList.add("hidden");
       chassis.classList.remove("hidden");
       render();
@@ -2032,13 +2035,24 @@
     }
 
     // Running in a normal browser tab via the shared link -> show PWA Install Gate
+    // Set ?atalho=1 in address bar so if the browser creates a Home Screen Shortcut ("Criar atalho"),
+    // tapping that icon on the phone's home screen opens a new tab with ?atalho=1 and launches the calculator!
+    try {
+      sessionStorage.setItem("gr14a_gate_showing", "1");
+      if (!forceInstallPreview && window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", "./?atalho=1");
+      }
+    } catch (_) {}
+
     chassis.classList.add("hidden");
     pwaGate.classList.remove("hidden");
 
     const inAppWarn = document.getElementById("pwaInAppWarn");
     const promptBox = document.getElementById("pwaPromptActions");
     const installBtn = document.getElementById("pwaInstallBtn");
+    const directApkBtn = document.getElementById("pwaDirectApkBtn");
     const fallbackHint = document.getElementById("pwaFallbackHint");
+    const unlockNowBtn = document.getElementById("pwaUnlockNowBtn");
     const copyUrlBtn = document.getElementById("pwaCopyUrlBtn");
     const iosSteps = document.getElementById("pwaIosSteps");
     const genericSteps = document.getElementById("pwaGenericSteps");
@@ -2048,7 +2062,22 @@
     const isIos =
       /iPad|iPhone|iPod/.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
     const isInApp = /FBAN|FBAV|Instagram|WhatsApp|Line|wv/i.test(ua);
+
+    if (directApkBtn && isAndroid) {
+      directApkBtn.classList.remove("hidden");
+    }
+
+    if (unlockNowBtn) {
+      unlockNowBtn.addEventListener("click", () => {
+        try {
+          localStorage.setItem(PWA_UNLOCK_KEY, "1");
+          sessionStorage.setItem("gr14a_pwa_session", "1");
+        } catch (_) {}
+        openCalculatorApp();
+      });
+    }
 
     let deferredPrompt = window.__gr14aDeferredPrompt || null;
 
