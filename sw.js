@@ -1,4 +1,4 @@
-const CACHE_NAME = "gr14a-pwa-v32";
+const CACHE_NAME = "gr14a-pwa-v33";
 const ASSETS = [
   "./",
   "./index.html",
@@ -37,7 +37,7 @@ self.addEventListener("fetch", (event) => {
   if (self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1") return;
   if (event.request.url.includes("app-control.json")) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((res) => {
@@ -47,7 +47,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match("./index.html"));
+        .catch(() => caches.match("./index.html", { ignoreSearch: true }));
     })
   );
 });

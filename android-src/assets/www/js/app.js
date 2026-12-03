@@ -2404,9 +2404,10 @@
         regs.forEach((r) => r.unregister());
       });
     } else {
+      const hadController = Boolean(navigator.serviceWorker.controller);
       let swRefreshing = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (swRefreshing) return;
+        if (!hadController || swRefreshing) return;
         swRefreshing = true;
         window.location.reload();
       });
@@ -2428,10 +2429,28 @@
   checkRemoteControl();
 
   // ===========================================================================
-  // Exclusive PWA Install Gate on Web Link (Calculator opens only inside PWA)
+  // Exclusive PWA Install Gate on Web Link (Calculator opens inside installed PWA)
   // ===========================================================================
+  const PWA_UNLOCK_KEY = "gr14a_pwa_unlocked_v1";
+
+  function unlockPwaLocally() {
+    try {
+      localStorage.setItem(PWA_UNLOCK_KEY, "1");
+    } catch (_) {}
+  }
+
   function isRunningInstalledPwa() {
-    if (window.navigator.standalone === true) return true;
+    if (window.location.search.includes("pwa=1")) {
+      unlockPwaLocally();
+      return true;
+    }
+    try {
+      if (localStorage.getItem(PWA_UNLOCK_KEY) === "1") return true;
+    } catch (_) {}
+    if (window.navigator.standalone === true) {
+      unlockPwaLocally();
+      return true;
+    }
     if (
       window.matchMedia &&
       (window.matchMedia("(display-mode: standalone)").matches ||
@@ -2439,9 +2458,13 @@
         window.matchMedia("(display-mode: minimal-ui)").matches ||
         window.matchMedia("(display-mode: window-controls-overlay)").matches)
     ) {
+      unlockPwaLocally();
       return true;
     }
-    if (document.referrer && document.referrer.startsWith("android-app://")) return true;
+    if (document.referrer && document.referrer.startsWith("android-app://")) {
+      unlockPwaLocally();
+      return true;
+    }
     if (
       window.AndroidBridge &&
       typeof window.AndroidBridge.isNativeApk === "function" &&
@@ -2463,19 +2486,25 @@
       window.location.hostname === "127.0.0.1";
     const forceInstallPreview = window.location.search.includes("install=1");
 
-    if ((isLocalDev && !forceInstallPreview) || isRunningInstalledPwa()) {
+    function openCalculatorApp() {
       pwaGate.classList.add("hidden");
       chassis.classList.remove("hidden");
+      render();
+    }
+
+    if ((isLocalDev && !forceInstallPreview) || (!forceInstallPreview && isRunningInstalledPwa())) {
+      openCalculatorApp();
       return;
     }
 
-    // Running in a normal browser tab via the shared link -> show only PWA Install Gate
+    // Running in a normal browser tab via the shared link -> show PWA Install Gate
     chassis.classList.add("hidden");
     pwaGate.classList.remove("hidden");
 
     const inAppWarn = document.getElementById("pwaInAppWarn");
     const promptBox = document.getElementById("pwaPromptActions");
     const installBtn = document.getElementById("pwaInstallBtn");
+    const alreadyBtn = document.getElementById("pwaAlreadyInstalledBtn");
     const iosSteps = document.getElementById("pwaIosSteps");
     const genericSteps = document.getElementById("pwaGenericSteps");
     const installedMsg = document.getElementById("pwaInstalledMsg");
@@ -2489,9 +2518,8 @@
     let deferredPrompt = null;
 
     function updateInstallUi() {
-      if (isRunningInstalledPwa()) {
-        pwaGate.classList.add("hidden");
-        chassis.classList.remove("hidden");
+      if (!forceInstallPreview && isRunningInstalledPwa()) {
+        openCalculatorApp();
         return;
       }
       if (isInApp) {
@@ -2527,19 +2555,31 @@
         try {
           const choice = await deferredPrompt.userChoice;
           if (choice && choice.outcome === "accepted") {
+            unlockPwaLocally();
             promptBox.classList.add("hidden");
             installedMsg.classList.remove("hidden");
+            setTimeout(openCalculatorApp, 900);
           }
         } catch (_) {}
         deferredPrompt = null;
       });
     }
 
+    if (alreadyBtn) {
+      alreadyBtn.addEventListener("click", () => {
+        haptic();
+        unlockPwaLocally();
+        openCalculatorApp();
+      });
+    }
+
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
+      unlockPwaLocally();
       promptBox.classList.add("hidden");
       genericSteps.classList.add("hidden");
       installedMsg.classList.remove("hidden");
+      setTimeout(openCalculatorApp, 900);
     });
 
     if (window.matchMedia) {

@@ -1,8 +1,9 @@
 {
+  "id": "./",
   "name": "GR14A — Calculadora Financeira Executiva",
   "short_name": "GR14A",
-  "description": "Calculadora financeira profissional com modos RPN e Algébrico, Juros Compostos (TVM), VPL, TIR, Amortização e Porcentagem.",
-  "start_url": "./index.html",
+  "description": "Calculadora financeira profissional com modos RPN e Algébrico, Mesa Automóvel, Juros Compostos (TVM), VPL, TIR e Amortização.",
+  "start_url": "./?pwa=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
