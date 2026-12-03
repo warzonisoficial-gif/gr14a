@@ -214,7 +214,7 @@ public class MainActivity extends Activity {
                     if (remoteCacheTag.isEmpty()) return;
 
                     SharedPreferences prefs = getSharedPreferences("gr14a_ota", Context.MODE_PRIVATE);
-                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v37");
+                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v38");
                     if (remoteCacheTag.equals(savedTag) && prefs.getInt("apk_ver", 0) == localVer) {
                         return;
                     }

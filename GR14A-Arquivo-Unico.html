@@ -1066,32 +1066,67 @@ body {
 }
 
 /* ==========================================================================
-   Mesa Auto Module (0km & Seminovos Dealership Desk) — Clean Sober Dark UI
+   Mesa Auto Module (0km & Seminovos Dealership Desk) — Full-Screen Zero-Scroll
    ========================================================================== */
+.modal-backdrop.auto-fullscreen {
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
 .modal-sheet.auto-wide {
-  width: min(96vw, 860px);
-  max-height: 95dvh;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
   background: #0b0f17;
-  border-color: #334155;
   color: #f1f5f9;
+  box-shadow: none;
 }
 
 @media (orientation: portrait) and (max-width: 600px) {
+  .modal-backdrop.auto-fullscreen {
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
   .modal-sheet.auto-wide {
-    width: 92dvh;
-    max-height: 94vw;
+    width: 100dvh;
+    height: 100vw;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    transform: rotate(90deg);
+    transform-origin: center center;
   }
 }
 
 .modal-sheet.auto-wide .modal-header {
   background: #111827;
   border-bottom: 1px solid #1e293b;
+  padding: clamp(4px, 0.9dvh, 10px) clamp(10px, 1.8vw, 18px);
+  flex-shrink: 0;
+}
+
+.modal-sheet.auto-wide .modal-body {
+  flex: 1;
+  min-height: 0;
+  padding: clamp(5px, 1.2dvh, 12px) clamp(10px, 1.8vw, 18px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .auto-desk {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: clamp(5px, 1.1dvh, 10px);
+  overflow: hidden;
   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
 }
 
@@ -1100,7 +1135,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .auto-seg-switch {
@@ -1110,17 +1146,19 @@ body {
   border-radius: 6px;
   padding: 2px;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .auto-seg-btn {
   background: transparent;
   border: none;
   color: #94a3b8;
-  font-size: 0.72rem;
+  font-size: clamp(0.66rem, 1.4dvh, 0.78rem);
   font-weight: 700;
-  padding: 4px 12px;
+  padding: clamp(3px, 0.6dvh, 6px) clamp(8px, 1.1vw, 14px);
   border-radius: 4px;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.12s ease, color 0.12s ease;
 }
 
@@ -1133,54 +1171,40 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .auto-inputs-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 0.9vw, 10px);
   background: #111827;
   border: 1px solid #1e293b;
   border-radius: 7px;
-  padding: 8px 10px;
+  padding: clamp(5px, 1dvh, 10px) clamp(8px, 1.2vw, 12px);
+  flex-shrink: 0;
 }
 
 .auto-inputs-grid-4 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 0.9vw, 10px);
   background: #111827;
   border: 1px solid #1e293b;
   border-radius: 7px;
-  padding: 8px 10px;
+  padding: clamp(5px, 1dvh, 10px) clamp(8px, 1.2vw, 12px);
+  flex-shrink: 0;
 }
 
 .auto-inputs-grid-5 {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(5px, 0.8vw, 10px);
   background: #111827;
   border: 1px solid #1e293b;
   border-radius: 7px;
-  padding: 8px 10px;
-}
-
-@media (max-width: 700px) {
-  .auto-inputs-grid-5 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 620px) {
-  .auto-inputs-grid-4 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 560px) {
-  .auto-inputs-grid {
-    grid-template-columns: 1fr;
-  }
+  padding: clamp(5px, 1dvh, 10px) clamp(8px, 1.2vw, 12px);
+  flex-shrink: 0;
 }
 
 .auto-unit-switch {
@@ -1189,15 +1213,16 @@ body {
   border: 1px solid #334155;
   border-radius: 4px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .auto-unit-btn {
   background: transparent;
   border: none;
   color: #94a3b8;
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 700;
-  padding: 1px 5px;
+  padding: 1px 4px;
   cursor: pointer;
 }
 
@@ -1209,7 +1234,7 @@ body {
 .auto-field {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: clamp(2px, 0.45dvh, 4px);
   min-width: 0;
 }
 
@@ -1217,14 +1242,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 3px;
 }
 
 .auto-field label {
-  font-size: 0.66rem;
+  font-size: clamp(0.6rem, 1.25dvh, 0.72rem);
   font-weight: 600;
   color: #94a3b8;
   letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .auto-pull-lcd {
@@ -1249,9 +1277,9 @@ body {
   border: 1px solid #334155;
   border-radius: 5px;
   color: #f8fafc;
-  padding: 5px 8px;
+  padding: clamp(3px, 0.7dvh, 7px) clamp(6px, 0.8vw, 10px);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.86rem;
+  font-size: clamp(0.78rem, 1.75dvh, 0.96rem);
   font-weight: 700;
 }
 
@@ -1263,14 +1291,16 @@ body {
 }
 
 .auto-submeta {
-  font-size: 0.64rem;
+  font-size: clamp(0.6rem, 1.25dvh, 0.72rem);
   color: #64748b;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 0 2px;
+  justify-content: center;
+  gap: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
 }
 
 .auto-submeta strong {
@@ -1278,58 +1308,42 @@ body {
   font-weight: 600;
 }
 
-/* Split Lower Workspace: Left Deal Controls + Bottom-Right Docked Keypad */
+/* Split Lower Workspace: Left Deal Controls + Full-Height Right Keypad */
 .auto-lower-split {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 236px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) clamp(205px, 24vw, 295px);
+  gap: clamp(8px, 1.2vw, 14px);
   align-items: stretch;
 }
 
 .auto-left-stack {
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: space-between;
+  gap: clamp(5px, 1.05dvh, 10px);
   min-width: 0;
 }
 
-.auto-inputs-row-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.auto-inputs-row-2 {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.auto-mid-box {
-  background: #111827;
-  border: 1px solid #1e293b;
-  border-radius: 7px;
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
 .auto-pad-dock {
+  min-height: 0;
+  height: 100%;
   background: #111827;
   border: 1px solid #1e293b;
   border-radius: 7px;
-  padding: 8px;
+  padding: clamp(6px, 1.1dvh, 10px);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: clamp(4px, 0.9dvh, 8px);
 }
 
 .auto-pad-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.62rem;
+  font-size: clamp(0.58rem, 1.2dvh, 0.68rem);
   font-weight: 700;
   color: #94a3b8;
   text-transform: uppercase;
@@ -1338,6 +1352,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
 .auto-pad-head strong {
@@ -1347,48 +1362,44 @@ body {
 
 .inline-numpad.docked-pad {
   flex: 1;
+  min-height: 0;
   max-width: none;
   margin: 0;
   padding: 0;
   background: transparent;
   border: none;
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(5, minmax(34px, 1fr));
-  gap: 5px;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: clamp(4px, 0.8dvh, 7px);
 }
 
 .inline-numpad.docked-pad .inpad-btn {
   height: 100%;
-  min-height: 34px;
-  font-size: 1rem;
+  min-height: 0;
+  font-size: clamp(0.92rem, 2.2dvh, 1.25rem);
 }
 
 .inline-numpad.docked-pad .inpad-btn.fn,
 .inline-numpad.docked-pad .inpad-btn.ok {
-  font-size: 0.72rem;
-}
-
-@media (max-width: 680px) {
-  .auto-lower-split {
-    grid-template-columns: 1fr;
-  }
+  font-size: clamp(0.68rem, 1.5dvh, 0.82rem);
 }
 
 .auto-group {
   background: #111827;
   border: 1px solid #1e293b;
   border-radius: 7px;
-  padding: 6px 9px;
+  padding: clamp(4px, 0.9dvh, 9px) clamp(8px, 1.2vw, 12px);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: clamp(3px, 0.7dvh, 6px);
+  flex-shrink: 0;
 }
 
 .auto-group-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.65rem;
+  font-size: clamp(0.58rem, 1.2dvh, 0.68rem);
   font-weight: 700;
   color: #94a3b8;
   text-transform: uppercase;
@@ -1397,7 +1408,7 @@ body {
 
 .auto-group-meta {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.64rem;
+  font-size: clamp(0.58rem, 1.2dvh, 0.68rem);
   color: #cbd5e1;
   text-transform: none;
   font-weight: 600;
@@ -1405,19 +1416,26 @@ body {
 
 .auto-chip-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: 4px;
+}
+
+.auto-chip-row::-webkit-scrollbar {
+  display: none;
 }
 
 .auto-chip {
   background: #0b0f17;
   border: 1px solid #334155;
   color: #cbd5e1;
-  font-size: 0.69rem;
+  font-size: clamp(0.63rem, 1.35dvh, 0.74rem);
   font-weight: 600;
-  padding: 4px 8px;
+  padding: clamp(3px, 0.65dvh, 6px) clamp(7px, 0.9vw, 11px);
   border-radius: 5px;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
 }
 
@@ -1438,29 +1456,26 @@ body {
   color: #f8fafc;
 }
 
-/* Dual Decision Summary Bar */
+/* Dual Decision Summary Bar — stretches to fill remaining viewport height */
 .auto-summary-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1.12fr;
-  gap: 8px;
-}
-
-@media (max-width: 620px) {
-  .auto-summary-grid {
-    grid-template-columns: 1fr;
-  }
+  gap: clamp(6px, 1vw, 12px);
 }
 
 .auto-card-client,
 .auto-card-manager {
+  min-height: 0;
   background: #111827;
   border: 1px solid #1e293b;
   border-radius: 7px;
-  padding: 8px 10px;
+  padding: clamp(6px, 1.3dvh, 14px) clamp(9px, 1.4vw, 16px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
+  gap: clamp(2px, 0.6dvh, 6px);
 }
 
 .auto-card-manager {
@@ -1472,7 +1487,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.63rem;
+  font-size: clamp(0.58rem, 1.25dvh, 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1481,10 +1496,10 @@ body {
 
 .auto-main-val {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 1.04rem;
+  font-size: clamp(0.96rem, 2.6dvh, 1.6rem);
   font-weight: 800;
   color: #f8fafc;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .auto-main-val.pos {
@@ -1496,12 +1511,12 @@ body {
 }
 
 .auto-breakdown {
-  font-size: 0.65rem;
+  font-size: clamp(0.59rem, 1.25dvh, 0.74rem);
   color: #94a3b8;
-  line-height: 1.35;
+  line-height: 1.3;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: clamp(4px, 0.8vw, 10px);
 }
 
 .auto-breakdown span {
@@ -1513,15 +1528,14 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
-  padding-top: 2px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .auto-actions-left {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
 }
 
 /* Sober Button Hierarchy: 1 Primary + Neutral Secondaries */
@@ -1529,11 +1543,12 @@ body {
   background: #7e22ce;
   border: 1px solid #9333ea;
   color: #ffffff;
-  font-size: 0.74rem;
+  font-size: clamp(0.68rem, 1.45dvh, 0.82rem);
   font-weight: 700;
-  padding: 6px 14px;
+  padding: clamp(4px, 0.9dvh, 8px) clamp(10px, 1.4vw, 18px);
   border-radius: 5px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .auto-btn-primary:hover {
@@ -1544,11 +1559,12 @@ body {
   background: #111827;
   border: 1px solid #334155;
   color: #cbd5e1;
-  font-size: 0.71rem;
+  font-size: clamp(0.65rem, 1.35dvh, 0.78rem);
   font-weight: 600;
-  padding: 5px 10px;
+  padding: clamp(4px, 0.85dvh, 7px) clamp(8px, 1.1vw, 13px);
   border-radius: 5px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .auto-btn-secondary:hover {
@@ -1559,14 +1575,8 @@ body {
 /* Store Presets Configuration Sub-panel */
 .auto-cfg-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-}
-
-@media (max-width: 600px) {
-  .auto-cfg-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 .auto-cfg-row {
@@ -4338,6 +4348,9 @@ body {
     document.querySelectorAll(".m-tab").forEach((t) => {
       t.classList.toggle("active", t.dataset.tab === activeModalTab);
     });
+    if (modalBackdrop) {
+      modalBackdrop.classList.toggle("auto-fullscreen", isAuto);
+    }
     if (modalSheet) {
       modalSheet.classList.toggle("auto-wide", isAuto);
     }
@@ -4360,6 +4373,8 @@ body {
 
   function closeModal() {
     activePadController = null;
+    autoConfigOpen = false;
+    autoSavedOpen = false;
     modalBackdrop.classList.add("hidden");
     render();
   }
@@ -4873,6 +4888,7 @@ body {
   let autoDeal = getDefaultAutoDeal();
   let autoSavedDeals = [];
   let autoConfigOpen = false;
+  let autoSavedOpen = false;
 
   try {
     const rawCfg = JSON.parse(localStorage.getItem(AUTO_CFG_KEY) || "null");
@@ -5077,28 +5093,30 @@ body {
 
           <div class="auto-lower-split">
             <div class="auto-left-stack">
-              <div class="auto-group">
-                <div class="auto-group-head"><span>Venda Direta e Custos do Contrato Bancário</span></div>
-                <div class="auto-cfg-row">
-                  <span>Comissão Venda Direta Padrão (%):</span>
-                  <input id="cfgVdComm" class="auto-cfg-num" data-padlabel="Comissão VD (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.vdCommPct, 2)}" />
+              <div class="auto-cfg-grid" style="flex:1; min-height:0; overflow-y:auto; align-content:start;">
+                <div class="auto-group">
+                  <div class="auto-group-head"><span>VD e Custos do Contrato</span></div>
+                  <div class="auto-cfg-row">
+                    <span>Comissão VD Padrão (%):</span>
+                    <input id="cfgVdComm" class="auto-cfg-num" data-padlabel="Comissão VD (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.vdCommPct, 2)}" />
+                  </div>
+                  <div class="auto-cfg-row">
+                    <span>Tarifas / TAC (R$):</span>
+                    <input id="cfgTacVal" class="auto-cfg-num" data-padlabel="TAC / Registro (R$)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.tacValue, 0)}" />
+                  </div>
+                  <div class="auto-cfg-row">
+                    <span>IOF Médio (%):</span>
+                    <input id="cfgIofPct" class="auto-cfg-num" data-padlabel="IOF Médio (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.iofPct, 2)}" />
+                  </div>
+                  <div style="font-size:0.61rem; color:#64748b; line-height:1.3; margin-top:2px;">
+                    TAC e IOF entram quando <strong>+ IOF / TAC</strong> estiver ativo.
+                  </div>
                 </div>
-                <div class="auto-cfg-row">
-                  <span>Tarifas Banco / Detran - TAC (R$):</span>
-                  <input id="cfgTacVal" class="auto-cfg-num" data-padlabel="TAC / Registro (R$)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.tacValue, 0)}" />
-                </div>
-                <div class="auto-cfg-row">
-                  <span>Imposto IOF Médio Financ. (%):</span>
-                  <input id="cfgIofPct" class="auto-cfg-num" data-padlabel="IOF Médio (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.iofPct, 2)}" />
-                </div>
-                <div style="font-size:0.63rem; color:#64748b; line-height:1.35; margin-top:2px;">
-                  TAC e IOF entram no saldo financiado apenas quando o botão <strong>+ IOF / TAC</strong> estiver ativo na mesa.
-                </div>
-              </div>
 
-              <div class="auto-group">
-                <div class="auto-group-head"><span>Atalhos de Bancos e Taxa Base</span></div>
-                ${bankRowsHtml}
+                <div class="auto-group">
+                  <div class="auto-group-head"><span>Atalhos de Bancos e Taxa Base</span></div>
+                  ${bankRowsHtml}
+                </div>
               </div>
 
               <div class="auto-actions-bar">
@@ -5177,6 +5195,67 @@ body {
       return;
     }
 
+    if (autoSavedOpen) {
+      const rowsHtml =
+        autoSavedDeals.length > 0
+          ? autoSavedDeals
+              .map(
+                (sd, idx) => `
+                <div class="auto-saved-item" data-saved-idx="${idx}">
+                  <span><strong>${escapeHtml(sd.title)}</strong> • ${escapeHtml(sd.clientLine)}</span>
+                  <strong style="font-family:monospace; color:${sd.netProfit >= 0 ? "#4ade80" : "#f87171"};">Líq: R$ ${engine.formatNumber(sd.netProfit, 0)}</strong>
+                </div>
+              `
+              )
+              .join("")
+          : `<div style="padding:18px 10px; text-align:center; color:#94a3b8; font-size:0.78rem;">Nenhuma ficha salva ainda. Na mesa principal, toque em <strong>Salvar Ficha</strong> para guardar simulações aqui.</div>`;
+
+      modalBody.innerHTML = `
+        <div class="auto-desk">
+          <div class="auto-topbar">
+            <strong style="font-size:0.8rem; color:#f8fafc;">Fichas Salvas Recentes (Toque para carregar na Mesa)</strong>
+            <div class="auto-top-actions">
+              ${autoSavedDeals.length > 0 ? `<button id="autoClearSavedBtn" class="auto-btn-secondary" type="button">Limpar Fichas</button>` : ""}
+              <button id="autoSavedBackBtn" class="auto-btn-primary" type="button">Voltar à Mesa</button>
+            </div>
+          </div>
+          <div class="auto-saved-strip" style="border-top:none; flex:1; min-height:0; overflow-y:auto;">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("autoSavedBackBtn").addEventListener("click", () => {
+        haptic();
+        autoSavedOpen = false;
+        renderAutoModal();
+      });
+
+      const clearBtn = document.getElementById("autoClearSavedBtn");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          haptic();
+          autoSavedDeals = [];
+          saveAutoSavedList();
+          renderAutoModal();
+        });
+      }
+
+      modalBody.querySelectorAll("[data-saved-idx]").forEach((row) => {
+        row.addEventListener("click", () => {
+          const idx = parseInt(row.dataset.savedIdx, 10);
+          const item = autoSavedDeals[idx];
+          if (!item || !item.dealCopy) return;
+          haptic();
+          autoDeal = Object.assign(getDefaultAutoDeal(), item.dealCopy);
+          saveAutoDeal();
+          autoSavedOpen = false;
+          renderAutoModal();
+        });
+      });
+      return;
+    }
+
     const seg = autoDeal.segment; // "0KM" | "VD" | "SEMINOVO"
     let row1Html = "";
     let bonusFieldHtml = "";
@@ -5221,7 +5300,7 @@ body {
       bonusFieldHtml = `
         <div class="auto-field">
           <div class="auto-field-head">
-            <label for="autoInpBonus">Bônus Montadora</label>
+            <label for="autoInpBonus">Bônus Fábrica</label>
             <div class="auto-unit-switch">
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "BRL" ? "active" : ""}" data-bonus-unit="BRL">R$</button>
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
@@ -5274,7 +5353,7 @@ body {
       bonusFieldHtml = `
         <div class="auto-field">
           <div class="auto-field-head">
-            <label for="autoInpBonus">Bônus Montadora</label>
+            <label for="autoInpBonus">Bônus Fábrica</label>
             <div class="auto-unit-switch">
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "BRL" ? "active" : ""}" data-bonus-unit="BRL">R$</button>
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
@@ -5323,7 +5402,7 @@ body {
       bonusFieldHtml = `
         <div class="auto-field">
           <div class="auto-field-head">
-            <label for="autoInpBonus">Bônus / Apoio Troca (R$)</label>
+            <label for="autoInpBonus">Bônus Troca (R$)</label>
           </div>
           <input id="autoInpBonus" class="auto-input" data-padlabel="Bônus Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
         </div>
@@ -5337,28 +5416,6 @@ body {
       )
       .join("");
 
-    const savedDealsHtml =
-      autoSavedDeals.length > 0
-        ? `
-          <div class="auto-saved-strip">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:0.63rem; font-weight:700; color:#64748b; text-transform:uppercase;">Fichas Salvas Recentes (Toque p/ reabrir)</span>
-              <button id="autoClearSavedBtn" type="button" class="auto-pull-lcd">Limpar</button>
-            </div>
-            ${autoSavedDeals
-              .map(
-                (sd, idx) => `
-                <div class="auto-saved-item" data-saved-idx="${idx}">
-                  <span><strong>${escapeHtml(sd.title)}</strong> • ${escapeHtml(sd.clientLine)}</span>
-                  <strong style="font-family:monospace; color:${sd.netProfit >= 0 ? "#4ade80" : "#f87171"};">Líq: R$ ${engine.formatNumber(sd.netProfit, 0)}</strong>
-                </div>
-              `
-              )
-              .join("")}
-          </div>
-        `
-        : "";
-
     modalBody.innerHTML = `
       <div class="auto-desk">
         <div class="auto-topbar">
@@ -5369,51 +5426,48 @@ body {
           </div>
           <div id="autoSubMetaLine" class="auto-submeta"></div>
           <div class="auto-top-actions">
+            <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
             <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas da Loja</button>
           </div>
         </div>
 
-        ${row1Html}
-
         <div class="auto-lower-split">
           <div class="auto-left-stack">
-            <div class="auto-mid-box">
-              <div class="auto-inputs-row-3">
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="autoInpTerm">Prazo (x)</label>
-                  </div>
-                  <input id="autoInpTerm" class="auto-input" data-padlabel="Prazo (x)" type="text" readonly inputmode="none" data-intonly="1" value="${escapeHtml(String(autoDeal.term))}" />
-                </div>
+            ${row1Html}
 
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="autoInpRate">Taxa Juros (% a.m.)</label>
-                  </div>
-                  <input id="autoInpRate" class="auto-input" data-padlabel="Taxa (% a.m.)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
+            <div class="auto-inputs-grid-5">
+              <div class="auto-field">
+                <div class="auto-field-head">
+                  <label for="autoInpTerm">Prazo (x)</label>
                 </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="autoInpReturn">Retorno Banco</label>
-                    <div class="auto-unit-switch">
-                      <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "BRL" ? "active" : ""}" data-ret-unit="BRL">R$</button>
-                      <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "PCT" ? "active" : ""}" data-ret-unit="PCT">%</button>
-                    </div>
-                  </div>
-                  <input id="autoInpReturn" class="auto-input" data-padlabel="Retorno Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
-                </div>
+                <input id="autoInpTerm" class="auto-input" data-padlabel="Prazo (x)" type="text" readonly inputmode="none" data-intonly="1" value="${escapeHtml(String(autoDeal.term))}" />
               </div>
 
-              <div class="auto-inputs-row-2">
-                ${bonusFieldHtml}
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="autoInpCourtesy">Cortesias (R$)</label>
-                  </div>
-                  <input id="autoInpCourtesy" class="auto-input" data-padlabel="Cortesias (R$)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
+              <div class="auto-field">
+                <div class="auto-field-head">
+                  <label for="autoInpRate">Taxa (% a.m.)</label>
                 </div>
+                <input id="autoInpRate" class="auto-input" data-padlabel="Taxa (% a.m.)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
+              </div>
+
+              <div class="auto-field">
+                <div class="auto-field-head">
+                  <label for="autoInpReturn">Retorno Banco</label>
+                  <div class="auto-unit-switch">
+                    <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "BRL" ? "active" : ""}" data-ret-unit="BRL">R$</button>
+                    <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "PCT" ? "active" : ""}" data-ret-unit="PCT">%</button>
+                  </div>
+                </div>
+                <input id="autoInpReturn" class="auto-input" data-padlabel="Retorno Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
+              </div>
+
+              ${bonusFieldHtml}
+
+              <div class="auto-field">
+                <div class="auto-field-head">
+                  <label for="autoInpCourtesy">Cortesias (R$)</label>
+                </div>
+                <input id="autoInpCourtesy" class="auto-input" data-padlabel="Cortesias (R$)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
               </div>
             </div>
 
@@ -5470,8 +5524,6 @@ body {
             <div id="autoInlinePad" class="inline-numpad docked-pad"></div>
           </div>
         </div>
-
-        ${savedDealsHtml}
       </div>
     `;
 
@@ -5740,6 +5792,12 @@ body {
       });
     });
 
+    document.getElementById("autoOpenSavedBtn").addEventListener("click", () => {
+      haptic();
+      autoSavedOpen = true;
+      renderAutoModal();
+    });
+
     document.getElementById("autoOpenCfgBtn").addEventListener("click", () => {
       haptic();
       autoConfigOpen = true;
@@ -5855,28 +5913,6 @@ body {
       }
       lines.push(`_Simulação sujeita à aprovação de crédito._`);
       shareViaWhatsApp(lines.join("\n"));
-    });
-
-    const clearSavedBtn = document.getElementById("autoClearSavedBtn");
-    if (clearSavedBtn) {
-      clearSavedBtn.addEventListener("click", () => {
-        haptic();
-        autoSavedDeals = [];
-        saveAutoSavedList();
-        renderAutoModal();
-      });
-    }
-
-    modalBody.querySelectorAll("[data-saved-idx]").forEach((row) => {
-      row.addEventListener("click", () => {
-        const idx = parseInt(row.dataset.savedIdx, 10);
-        const item = autoSavedDeals[idx];
-        if (!item || !item.dealCopy) return;
-        haptic();
-        autoDeal = Object.assign(getDefaultAutoDeal(), item.dealCopy);
-        saveAutoDeal();
-        renderAutoModal();
-      });
     });
 
     refreshAutoLiveDom();

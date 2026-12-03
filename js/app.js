@@ -340,6 +340,9 @@
     document.querySelectorAll(".m-tab").forEach((t) => {
       t.classList.toggle("active", t.dataset.tab === activeModalTab);
     });
+    if (modalBackdrop) {
+      modalBackdrop.classList.toggle("auto-fullscreen", isAuto);
+    }
     if (modalSheet) {
       modalSheet.classList.toggle("auto-wide", isAuto);
     }
@@ -362,6 +365,8 @@
 
   function closeModal() {
     activePadController = null;
+    autoConfigOpen = false;
+    autoSavedOpen = false;
     modalBackdrop.classList.add("hidden");
     render();
   }
@@ -875,6 +880,7 @@
   let autoDeal = getDefaultAutoDeal();
   let autoSavedDeals = [];
   let autoConfigOpen = false;
+  let autoSavedOpen = false;
 
   try {
     const rawCfg = JSON.parse(localStorage.getItem(AUTO_CFG_KEY) || "null");
@@ -1079,28 +1085,30 @@
 
           <div class="auto-lower-split">
             <div class="auto-left-stack">
-              <div class="auto-group">
-                <div class="auto-group-head"><span>Venda Direta e Custos do Contrato Bancário</span></div>
-                <div class="auto-cfg-row">
-                  <span>Comissão Venda Direta Padrão (%):</span>
-                  <input id="cfgVdComm" class="auto-cfg-num" data-padlabel="Comissão VD (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.vdCommPct, 2)}" />
+              <div class="auto-cfg-grid" style="flex:1; min-height:0; overflow-y:auto; align-content:start;">
+                <div class="auto-group">
+                  <div class="auto-group-head"><span>VD e Custos do Contrato</span></div>
+                  <div class="auto-cfg-row">
+                    <span>Comissão VD Padrão (%):</span>
+                    <input id="cfgVdComm" class="auto-cfg-num" data-padlabel="Comissão VD (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.vdCommPct, 2)}" />
+                  </div>
+                  <div class="auto-cfg-row">
+                    <span>Tarifas / TAC (R$):</span>
+                    <input id="cfgTacVal" class="auto-cfg-num" data-padlabel="TAC / Registro (R$)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.tacValue, 0)}" />
+                  </div>
+                  <div class="auto-cfg-row">
+                    <span>IOF Médio (%):</span>
+                    <input id="cfgIofPct" class="auto-cfg-num" data-padlabel="IOF Médio (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.iofPct, 2)}" />
+                  </div>
+                  <div style="font-size:0.61rem; color:#64748b; line-height:1.3; margin-top:2px;">
+                    TAC e IOF entram quando <strong>+ IOF / TAC</strong> estiver ativo.
+                  </div>
                 </div>
-                <div class="auto-cfg-row">
-                  <span>Tarifas Banco / Detran - TAC (R$):</span>
-                  <input id="cfgTacVal" class="auto-cfg-num" data-padlabel="TAC / Registro (R$)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.tacValue, 0)}" />
-                </div>
-                <div class="auto-cfg-row">
-                  <span>Imposto IOF Médio Financ. (%):</span>
-                  <input id="cfgIofPct" class="auto-cfg-num" data-padlabel="IOF Médio (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.iofPct, 2)}" />
-                </div>
-                <div style="font-size:0.63rem; color:#64748b; line-height:1.35; margin-top:2px;">
-                  TAC e IOF entram no saldo financiado apenas quando o botão <strong>+ IOF / TAC</strong> estiver ativo na mesa.
-                </div>
-              </div>
 
-              <div class="auto-group">
-                <div class="auto-group-head"><span>Atalhos de Bancos e Taxa Base</span></div>
-                ${bankRowsHtml}
+                <div class="auto-group">
+                  <div class="auto-group-head"><span>Atalhos de Bancos e Taxa Base</span></div>
+                  ${bankRowsHtml}
+                </div>
               </div>
 
               <div class="auto-actions-bar">
@@ -1179,6 +1187,67 @@
       return;
     }
 
+    if (autoSavedOpen) {
+      const rowsHtml =
+        autoSavedDeals.length > 0
+          ? autoSavedDeals
+              .map(
+                (sd, idx) => `
+                <div class="auto-saved-item" data-saved-idx="${idx}">
+                  <span><strong>${escapeHtml(sd.title)}</strong> • ${escapeHtml(sd.clientLine)}</span>
+                  <strong style="font-family:monospace; color:${sd.netProfit >= 0 ? "#4ade80" : "#f87171"};">Líq: R$ ${engine.formatNumber(sd.netProfit, 0)}</strong>
+                </div>
+              `
+              )
+              .join("")
+          : `<div style="padding:18px 10px; text-align:center; color:#94a3b8; font-size:0.78rem;">Nenhuma ficha salva ainda. Na mesa principal, toque em <strong>Salvar Ficha</strong> para guardar simulações aqui.</div>`;
+
+      modalBody.innerHTML = `
+        <div class="auto-desk">
+          <div class="auto-topbar">
+            <strong style="font-size:0.8rem; color:#f8fafc;">Fichas Salvas Recentes (Toque para carregar na Mesa)</strong>
+            <div class="auto-top-actions">
+              ${autoSavedDeals.length > 0 ? `<button id="autoClearSavedBtn" class="auto-btn-secondary" type="button">Limpar Fichas</button>` : ""}
+              <button id="autoSavedBackBtn" class="auto-btn-primary" type="button">Voltar à Mesa</button>
+            </div>
+          </div>
+          <div class="auto-saved-strip" style="border-top:none; flex:1; min-height:0; overflow-y:auto;">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("autoSavedBackBtn").addEventListener("click", () => {
+        haptic();
+        autoSavedOpen = false;
+        renderAutoModal();
+      });
+
+      const clearBtn = document.getElementById("autoClearSavedBtn");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          haptic();
+          autoSavedDeals = [];
+          saveAutoSavedList();
+          renderAutoModal();
+        });
+      }
+
+      modalBody.querySelectorAll("[data-saved-idx]").forEach((row) => {
+        row.addEventListener("click", () => {
+          const idx = parseInt(row.dataset.savedIdx, 10);
+          const item = autoSavedDeals[idx];
+          if (!item || !item.dealCopy) return;
+          haptic();
+          autoDeal = Object.assign(getDefaultAutoDeal(), item.dealCopy);
+          saveAutoDeal();
+          autoSavedOpen = false;
+          renderAutoModal();
+        });
+      });
+      return;
+    }
+
     const seg = autoDeal.segment; // "0KM" | "VD" | "SEMINOVO"
     let row1Html = "";
     let bonusFieldHtml = "";
@@ -1223,7 +1292,7 @@
       bonusFieldHtml = `
         <div class="auto-field">
           <div class="auto-field-head">
-            <label for="autoInpBonus">Bônus Montadora</label>
+            <label for="autoInpBonus">Bônus Fábrica</label>
             <div class="auto-unit-switch">
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "BRL" ? "active" : ""}" data-bonus-unit="BRL">R$</button>
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
@@ -1276,7 +1345,7 @@
       bonusFieldHtml = `
         <div class="auto-field">
           <div class="auto-field-head">
-            <label for="autoInpBonus">Bônus Montadora</label>
+            <label for="autoInpBonus">Bônus Fábrica</label>
             <div class="auto-unit-switch">
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "BRL" ? "active" : ""}" data-bonus-unit="BRL">R$</button>
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
@@ -1325,7 +1394,7 @@
       bonusFieldHtml = `
         <div class="auto-field">
           <div class="auto-field-head">
-            <label for="autoInpBonus">Bônus / Apoio Troca (R$)</label>
+            <label for="autoInpBonus">Bônus Troca (R$)</label>
           </div>
           <input id="autoInpBonus" class="auto-input" data-padlabel="Bônus Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
         </div>
@@ -1339,28 +1408,6 @@
       )
       .join("");
 
-    const savedDealsHtml =
-      autoSavedDeals.length > 0
-        ? `
-          <div class="auto-saved-strip">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:0.63rem; font-weight:700; color:#64748b; text-transform:uppercase;">Fichas Salvas Recentes (Toque p/ reabrir)</span>
-              <button id="autoClearSavedBtn" type="button" class="auto-pull-lcd">Limpar</button>
-            </div>
-            ${autoSavedDeals
-              .map(
-                (sd, idx) => `
-                <div class="auto-saved-item" data-saved-idx="${idx}">
-                  <span><strong>${escapeHtml(sd.title)}</strong> • ${escapeHtml(sd.clientLine)}</span>
-                  <strong style="font-family:monospace; color:${sd.netProfit >= 0 ? "#4ade80" : "#f87171"};">Líq: R$ ${engine.formatNumber(sd.netProfit, 0)}</strong>
-                </div>
-              `
-              )
-              .join("")}
-          </div>
-        `
-        : "";
-
     modalBody.innerHTML = `
       <div class="auto-desk">
         <div class="auto-topbar">
@@ -1371,51 +1418,48 @@
           </div>
           <div id="autoSubMetaLine" class="auto-submeta"></div>
           <div class="auto-top-actions">
+            <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
             <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas da Loja</button>
           </div>
         </div>
 
-        ${row1Html}
-
         <div class="auto-lower-split">
           <div class="auto-left-stack">
-            <div class="auto-mid-box">
-              <div class="auto-inputs-row-3">
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="autoInpTerm">Prazo (x)</label>
-                  </div>
-                  <input id="autoInpTerm" class="auto-input" data-padlabel="Prazo (x)" type="text" readonly inputmode="none" data-intonly="1" value="${escapeHtml(String(autoDeal.term))}" />
-                </div>
+            ${row1Html}
 
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="autoInpRate">Taxa Juros (% a.m.)</label>
-                  </div>
-                  <input id="autoInpRate" class="auto-input" data-padlabel="Taxa (% a.m.)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
+            <div class="auto-inputs-grid-5">
+              <div class="auto-field">
+                <div class="auto-field-head">
+                  <label for="autoInpTerm">Prazo (x)</label>
                 </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="autoInpReturn">Retorno Banco</label>
-                    <div class="auto-unit-switch">
-                      <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "BRL" ? "active" : ""}" data-ret-unit="BRL">R$</button>
-                      <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "PCT" ? "active" : ""}" data-ret-unit="PCT">%</button>
-                    </div>
-                  </div>
-                  <input id="autoInpReturn" class="auto-input" data-padlabel="Retorno Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
-                </div>
+                <input id="autoInpTerm" class="auto-input" data-padlabel="Prazo (x)" type="text" readonly inputmode="none" data-intonly="1" value="${escapeHtml(String(autoDeal.term))}" />
               </div>
 
-              <div class="auto-inputs-row-2">
-                ${bonusFieldHtml}
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="autoInpCourtesy">Cortesias (R$)</label>
-                  </div>
-                  <input id="autoInpCourtesy" class="auto-input" data-padlabel="Cortesias (R$)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
+              <div class="auto-field">
+                <div class="auto-field-head">
+                  <label for="autoInpRate">Taxa (% a.m.)</label>
                 </div>
+                <input id="autoInpRate" class="auto-input" data-padlabel="Taxa (% a.m.)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
+              </div>
+
+              <div class="auto-field">
+                <div class="auto-field-head">
+                  <label for="autoInpReturn">Retorno Banco</label>
+                  <div class="auto-unit-switch">
+                    <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "BRL" ? "active" : ""}" data-ret-unit="BRL">R$</button>
+                    <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "PCT" ? "active" : ""}" data-ret-unit="PCT">%</button>
+                  </div>
+                </div>
+                <input id="autoInpReturn" class="auto-input" data-padlabel="Retorno Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
+              </div>
+
+              ${bonusFieldHtml}
+
+              <div class="auto-field">
+                <div class="auto-field-head">
+                  <label for="autoInpCourtesy">Cortesias (R$)</label>
+                </div>
+                <input id="autoInpCourtesy" class="auto-input" data-padlabel="Cortesias (R$)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
               </div>
             </div>
 
@@ -1472,8 +1516,6 @@
             <div id="autoInlinePad" class="inline-numpad docked-pad"></div>
           </div>
         </div>
-
-        ${savedDealsHtml}
       </div>
     `;
 
@@ -1742,6 +1784,12 @@
       });
     });
 
+    document.getElementById("autoOpenSavedBtn").addEventListener("click", () => {
+      haptic();
+      autoSavedOpen = true;
+      renderAutoModal();
+    });
+
     document.getElementById("autoOpenCfgBtn").addEventListener("click", () => {
       haptic();
       autoConfigOpen = true;
@@ -1857,28 +1905,6 @@
       }
       lines.push(`_Simulação sujeita à aprovação de crédito._`);
       shareViaWhatsApp(lines.join("\n"));
-    });
-
-    const clearSavedBtn = document.getElementById("autoClearSavedBtn");
-    if (clearSavedBtn) {
-      clearSavedBtn.addEventListener("click", () => {
-        haptic();
-        autoSavedDeals = [];
-        saveAutoSavedList();
-        renderAutoModal();
-      });
-    }
-
-    modalBody.querySelectorAll("[data-saved-idx]").forEach((row) => {
-      row.addEventListener("click", () => {
-        const idx = parseInt(row.dataset.savedIdx, 10);
-        const item = autoSavedDeals[idx];
-        if (!item || !item.dealCopy) return;
-        haptic();
-        autoDeal = Object.assign(getDefaultAutoDeal(), item.dealCopy);
-        saveAutoDeal();
-        renderAutoModal();
-      });
     });
 
     refreshAutoLiveDom();
