@@ -12,6 +12,16 @@
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>GR14A - Graminho</title>
+  <script>
+    window.__gr14aDeferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__gr14aDeferredPrompt = e;
+      try {
+        window.dispatchEvent(new Event("gr14a-bip"));
+      } catch (_) {}
+    });
+  </script>
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -452,8 +462,20 @@
         <p>Você abriu este link dentro de um aplicativo de mensagens. Toque no menu superior do canto da tela e selecione <strong>Abrir no Chrome</strong> (Android) ou <strong>Abrir no Safari</strong> (iPhone) para instalar.</p>
       </div>
 
-      <div id="pwaPromptActions" class="pwa-prompt-actions hidden">
-        <button id="pwaInstallBtn" class="auto-btn-primary pwa-install-btn" type="button">Instalar Aplicativo</button>
+      <div id="pwaPromptActions" class="pwa-prompt-actions">
+        <button id="pwaInstallBtn" class="auto-btn-primary pwa-install-btn" type="button">Instalar Aplicativo (PWA)</button>
+      </div>
+
+      <div id="pwaFallbackHint" class="pwa-steps-box hidden" style="margin-top: 12px;">
+        <strong>O instalador automático não abriu neste navegador</strong>
+        <ol class="pwa-steps-list">
+          <li>Se abriu por uma <strong>aba interna</strong> (WhatsApp, Instagram ou painel integrado), copie o link abaixo e abra no <strong>Google Chrome</strong>, <strong>Edge</strong> ou <strong>Safari</strong>.</li>
+          <li>Se já instalou o <strong>GR14A</strong> antes no Chrome/Edge, clique no ícone <strong>Abrir no aplicativo</strong> no canto direito da barra de endereços (ou desinstale o anterior para instalar novamente).</li>
+          <li>No menu superior do navegador, você também pode selecionar <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+        </ol>
+        <button id="pwaCopyUrlBtn" class="auto-btn-secondary" style="width: 100%; margin-top: 10px; padding: 9px 14px;" type="button">
+          Copiar link para abrir no Chrome / Safari
+        </button>
       </div>
 
       <div id="pwaIosSteps" class="pwa-steps-box hidden">

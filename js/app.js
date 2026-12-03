@@ -2500,7 +2500,8 @@
     const inAppWarn = document.getElementById("pwaInAppWarn");
     const promptBox = document.getElementById("pwaPromptActions");
     const installBtn = document.getElementById("pwaInstallBtn");
-    const alreadyBtn = document.getElementById("pwaAlreadyInstalledBtn");
+    const fallbackHint = document.getElementById("pwaFallbackHint");
+    const copyUrlBtn = document.getElementById("pwaCopyUrlBtn");
     const iosSteps = document.getElementById("pwaIosSteps");
     const genericSteps = document.getElementById("pwaGenericSteps");
     const installedMsg = document.getElementById("pwaInstalledMsg");
@@ -2511,7 +2512,14 @@
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isInApp = /FBAN|FBAV|Instagram|WhatsApp|Line|wv/i.test(ua);
 
-    let deferredPrompt = null;
+    let deferredPrompt = window.__gr14aDeferredPrompt || null;
+
+    function syncDeferredPrompt() {
+      if (window.__gr14aDeferredPrompt) {
+        deferredPrompt = window.__gr14aDeferredPrompt;
+      }
+      updateInstallUi();
+    }
 
     function updateInstallUi() {
       if (!forceInstallPreview && isRunningInstalledPwa()) {
@@ -2525,44 +2533,80 @@
         genericSteps.classList.add("hidden");
         return;
       }
-      if (deferredPrompt) {
-        promptBox.classList.remove("hidden");
-        iosSteps.classList.add("hidden");
-        genericSteps.classList.add("hidden");
-      } else if (isIos) {
-        iosSteps.classList.remove("hidden");
+      if (isIos && !deferredPrompt) {
         promptBox.classList.add("hidden");
+        iosSteps.classList.remove("hidden");
         genericSteps.classList.add("hidden");
-      } else {
-        genericSteps.classList.remove("hidden");
+        return;
+      }
+      promptBox.classList.remove("hidden");
+      iosSteps.classList.add("hidden");
+      if (deferredPrompt) {
+        genericSteps.classList.add("hidden");
+        if (fallbackHint) fallbackHint.classList.add("hidden");
       }
     }
 
+    window.addEventListener("gr14a-bip", syncDeferredPrompt);
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
+      window.__gr14aDeferredPrompt = e;
       deferredPrompt = e;
       updateInstallUi();
     });
 
     if (installBtn) {
       installBtn.addEventListener("click", async () => {
-        if (!deferredPrompt) return;
+        if (window.__gr14aDeferredPrompt) {
+          deferredPrompt = window.__gr14aDeferredPrompt;
+        }
+        if (!deferredPrompt) {
+          if (fallbackHint) fallbackHint.classList.remove("hidden");
+          if (genericSteps) genericSteps.classList.add("hidden");
+          return;
+        }
         deferredPrompt.prompt();
         try {
           const choice = await deferredPrompt.userChoice;
           if (choice && choice.outcome === "accepted") {
             promptBox.classList.add("hidden");
+            if (fallbackHint) fallbackHint.classList.add("hidden");
             genericSteps.classList.add("hidden");
             installedMsg.classList.remove("hidden");
           }
         } catch (_) {}
+        window.__gr14aDeferredPrompt = null;
         deferredPrompt = null;
       });
     }
 
+    if (copyUrlBtn) {
+      copyUrlBtn.addEventListener("click", async () => {
+        const cleanUrl = "https://warzonisoficial-gif.github.io/gr14a/";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(cleanUrl);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = cleanUrl;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          copyUrlBtn.textContent = "Link copiado — Cole no Chrome ou Safari";
+          setTimeout(() => {
+            copyUrlBtn.textContent = "Copiar link para abrir no Chrome / Safari";
+          }, 2600);
+        } catch (_) {}
+      });
+    }
+
     window.addEventListener("appinstalled", () => {
+      window.__gr14aDeferredPrompt = null;
       deferredPrompt = null;
       promptBox.classList.add("hidden");
+      if (fallbackHint) fallbackHint.classList.add("hidden");
       genericSteps.classList.add("hidden");
       installedMsg.classList.remove("hidden");
     });
