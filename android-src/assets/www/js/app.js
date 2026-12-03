@@ -2413,7 +2413,7 @@
       });
       window.addEventListener("load", () => {
         navigator.serviceWorker
-          .register("./sw.js")
+          .register("./sw.js", { updateViaCache: "none" })
           .then((reg) => {
             if (reg && typeof reg.update === "function") {
               reg.update().catch(() => {});
@@ -2433,22 +2433,20 @@
   // ===========================================================================
   const PWA_UNLOCK_KEY = "gr14a_pwa_unlocked_v1";
 
-  function unlockPwaLocally() {
-    try {
-      localStorage.setItem(PWA_UNLOCK_KEY, "1");
-    } catch (_) {}
-  }
-
   function isRunningInstalledPwa() {
+    try {
+      localStorage.removeItem(PWA_UNLOCK_KEY);
+    } catch (_) {}
     if (window.location.search.includes("pwa=1")) {
-      unlockPwaLocally();
+      try {
+        sessionStorage.setItem("gr14a_pwa_session", "1");
+      } catch (_) {}
       return true;
     }
     try {
-      if (localStorage.getItem(PWA_UNLOCK_KEY) === "1") return true;
+      if (sessionStorage.getItem("gr14a_pwa_session") === "1") return true;
     } catch (_) {}
     if (window.navigator.standalone === true) {
-      unlockPwaLocally();
       return true;
     }
     if (
@@ -2458,11 +2456,9 @@
         window.matchMedia("(display-mode: minimal-ui)").matches ||
         window.matchMedia("(display-mode: window-controls-overlay)").matches)
     ) {
-      unlockPwaLocally();
       return true;
     }
     if (document.referrer && document.referrer.startsWith("android-app://")) {
-      unlockPwaLocally();
       return true;
     }
     if (
@@ -2555,31 +2551,20 @@
         try {
           const choice = await deferredPrompt.userChoice;
           if (choice && choice.outcome === "accepted") {
-            unlockPwaLocally();
             promptBox.classList.add("hidden");
+            genericSteps.classList.add("hidden");
             installedMsg.classList.remove("hidden");
-            setTimeout(openCalculatorApp, 900);
           }
         } catch (_) {}
         deferredPrompt = null;
       });
     }
 
-    if (alreadyBtn) {
-      alreadyBtn.addEventListener("click", () => {
-        haptic();
-        unlockPwaLocally();
-        openCalculatorApp();
-      });
-    }
-
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
-      unlockPwaLocally();
       promptBox.classList.add("hidden");
       genericSteps.classList.add("hidden");
       installedMsg.classList.remove("hidden");
-      setTimeout(openCalculatorApp, 900);
     });
 
     if (window.matchMedia) {
