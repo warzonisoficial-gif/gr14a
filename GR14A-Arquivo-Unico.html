@@ -5086,7 +5086,6 @@ body {
           <div class="auto-topbar">
             <strong style="font-size:0.8rem; color:#f8fafc;">Tabelas Padrão da Loja (Salvo no aparelho)</strong>
             <div class="auto-top-actions">
-              <button id="autoCfgResetBtn" class="auto-btn-secondary" type="button">Restaurar Padrão</button>
               <button id="autoCfgBackBtn" class="auto-btn-secondary" type="button">Voltar à Mesa</button>
             </div>
           </div>
@@ -5183,13 +5182,6 @@ body {
       document.getElementById("autoCfgBackBtn").addEventListener("click", () => {
         haptic();
         autoConfigOpen = false;
-        renderAutoModal();
-      });
-
-      document.getElementById("autoCfgResetBtn").addEventListener("click", () => {
-        haptic();
-        autoConfig = getDefaultAutoConfig();
-        saveAutoConfig();
         renderAutoModal();
       });
       return;
