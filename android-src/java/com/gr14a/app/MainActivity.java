@@ -10,11 +10,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -214,7 +217,7 @@ public class MainActivity extends Activity {
                     if (remoteCacheTag.isEmpty()) return;
 
                     SharedPreferences prefs = getSharedPreferences("gr14a_ota", Context.MODE_PRIVATE);
-                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v45");
+                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v46");
                     if (remoteCacheTag.equals(savedTag) && prefs.getInt("apk_ver", 0) == localVer) {
                         return;
                     }
@@ -315,16 +318,32 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface
+        @SuppressWarnings("deprecation")
         public void vibrate(int ms) {
             try {
-                Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                Vibrator v = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    if (vm != null) {
+                        v = vm.getDefaultVibrator();
+                    }
+                }
+                if (v == null) {
+                    v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                }
                 if (v != null && v.hasVibrator()) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK));
+                    int dur = Math.max(38, Math.min(80, ms));
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        VibrationAttributes attrs = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA);
+                        v.vibrate(VibrationEffect.createOneShot(dur, 235), attrs);
                     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        v.vibrate(VibrationEffect.createOneShot(Math.max(15, ms), 190));
+                        AudioAttributes audioAttrs = new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_GAME)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build();
+                        v.vibrate(VibrationEffect.createOneShot(dur, 230), audioAttrs);
                     } else {
-                        v.vibrate(Math.max(15, ms));
+                        v.vibrate(dur);
                     }
                 }
             } catch (Exception ignored) {

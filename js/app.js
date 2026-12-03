@@ -179,11 +179,11 @@
     if (!hapticEnabled) return;
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
-        window.AndroidBridge.vibrate(18);
+        window.AndroidBridge.vibrate(45);
         return;
       }
       if (typeof navigator.vibrate === "function") {
-        navigator.vibrate(16);
+        navigator.vibrate(42);
         return;
       }
       if (iosHapticLabel) {
@@ -3010,7 +3010,7 @@
   const SUPABASE_RPC_BASE = "https://zczetgwgcmwdaiwvwnep.supabase.co/rest/v1/rpc/";
   const SUPABASE_PUB_KEY = "sb_publishable_FnoTfGLO75J652fLQUpYrQ_-tlzXnlD";
   const DEVICE_UUID_KEY = "gr14a_device_uuid_v1";
-  const APP_RELEASE_VERSION = "3.0.2";
+  const APP_RELEASE_VERSION = "3.0.3";
 
   let adminUnlockedPin = "";
   let adminStatsCache = null;
@@ -3709,7 +3709,7 @@
         </div>
         <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.65rem; color:#9ca3af;">
           <span style="flex:1 1 280px;">
-            <strong>GR14A — Graminho (v3.0.2)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+            <strong>GR14A — Graminho (v3.0.3)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
           </span>
           <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">Painel de Instalações</button>
         </div>
@@ -3793,7 +3793,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 20;
+  const LOCAL_APK_VERSION_CODE = 21;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {
