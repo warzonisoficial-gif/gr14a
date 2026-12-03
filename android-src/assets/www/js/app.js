@@ -371,11 +371,63 @@
     render();
   }
 
+  function getInpFmtMode(inp) {
+    if (!inp) return "dec";
+    if (inp.dataset.intonly === "1") return "int";
+    return inp.dataset.numfmt || "dec";
+  }
+
+  function formatPtBrLive(rawStr, mode) {
+    if (rawStr == null) return "";
+    const cleaned = String(rawStr).replace(/\./g, "").replace(/[^\d,]/g, "");
+    if (!cleaned) return "";
+    if (mode === "int") {
+      const digits = cleaned.replace(/,/g, "").replace(/^0+(?=\d)/, "");
+      return digits;
+    }
+    const commaIdx = cleaned.indexOf(",");
+    const hasComma = commaIdx >= 0;
+    let intPart = (hasComma ? cleaned.slice(0, commaIdx) : cleaned).replace(/^0+(?=\d)/, "");
+    let decPart = hasComma ? cleaned.slice(commaIdx + 1).replace(/,/g, "").slice(0, 2) : "";
+    if (!intPart && hasComma) intPart = "0";
+    const fmtInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return hasComma ? `${fmtInt},${decPart}` : fmtInt;
+  }
+
+  function formatPtBrCommit(rawStr, mode) {
+    const s = String(rawStr == null ? "" : rawStr).trim();
+    if (!s) {
+      if (mode === "int") return "1";
+      if (mode === "brl" || mode === "pct") return "0,00";
+      return "";
+    }
+    const v = parseNum(s);
+    if (!Number.isFinite(v)) {
+      if (mode === "int") return "1";
+      if (mode === "brl" || mode === "pct") return "0,00";
+      return "";
+    }
+    if (mode === "int") {
+      return String(Math.max(1, Math.round(v)));
+    }
+    if (mode === "brl" || mode === "pct") {
+      return engine.formatNumber(v, 2);
+    }
+    return formatPtBrLive(String(Math.round(v * 100) / 100).replace(".", ","), "dec");
+  }
+
   function setupInlineNumpad(inputs, padEl, onChange, onOk, opts) {
     const docked = Boolean(opts && opts.docked);
     const activeLabelEl = opts && opts.activeLabelEl ? opts.activeLabelEl : null;
     let currentIdx = 0;
     let replaceOnNextDigit = true;
+
+    inputs.forEach((inp) => {
+      const mode = getInpFmtMode(inp);
+      if (mode === "brl" || mode === "pct" || mode === "int") {
+        inp.value = formatPtBrCommit(inp.value, mode);
+      }
+    });
 
     const rows = docked
       ? [
@@ -440,7 +492,23 @@
       }
     }
 
+    function commitCurrentInput() {
+      const prev = inputs[currentIdx];
+      if (!prev) return;
+      const mode = getInpFmtMode(prev);
+      if (mode === "brl" || mode === "pct" || mode === "int") {
+        const formatted = formatPtBrCommit(prev.value, mode);
+        if (prev.value !== formatted) {
+          prev.value = formatted;
+          if (onChange) onChange();
+        }
+      }
+    }
+
     function activateInput(idx) {
+      if (idx !== currentIdx) {
+        commitCurrentInput();
+      }
       currentIdx = idx;
       replaceOnNextDigit = true;
       padEl.classList.remove("hidden");
@@ -450,6 +518,7 @@
     function press(k) {
       const inp = inputs[currentIdx];
       if (!inp) return;
+      const mode = getInpFmtMode(inp);
       haptic();
 
       if (k === "CLR") {
@@ -461,22 +530,25 @@
       if (k === "LCD") {
         engine.commitEntry();
         const val = Math.abs(engine.X || 0);
-        if (inp.dataset.intonly === "1") {
+        if (mode === "int") {
           inp.value = val >= 1 ? String(Math.round(val)) : "1";
         } else {
-          inp.value = val > 0 ? String(Math.round(val * 100) / 100).replace(".", ",") : "0";
+          inp.value = formatPtBrCommit(String(Math.round(val * 100) / 100).replace(".", ","), mode);
         }
         replaceOnNextDigit = true;
         if (onChange) onChange();
         return;
       }
       if (k === "BACK") {
-        inp.value = inp.value.slice(0, -1);
+        const rawNoDots = inp.value.replace(/\./g, "");
+        const shortened = rawNoDots.slice(0, -1);
+        inp.value = formatPtBrLive(shortened, mode);
         replaceOnNextDigit = false;
         if (onChange) onChange();
         return;
       }
       if (k === "NEXT") {
+        commitCurrentInput();
         if (currentIdx < inputs.length - 1) {
           activateInput(currentIdx + 1);
         } else if (docked) {
@@ -490,6 +562,7 @@
         return;
       }
       if (k === "OK") {
+        commitCurrentInput();
         if (!docked) {
           padEl.classList.add("hidden");
         }
@@ -499,19 +572,19 @@
       }
 
       // Digit or comma
-      const integerOnly = inp.dataset.intonly === "1";
+      const integerOnly = mode === "int";
       if (k === "," && integerOnly) return;
 
       if (replaceOnNextDigit) {
-        inp.value = k === "," ? "0," : k;
+        inp.value = k === "," ? "0," : formatPtBrLive(k, mode);
         replaceOnNextDigit = false;
       } else {
-        if (k === "," && (inp.value.includes(",") || inp.value.includes("."))) return;
-        if (inp.value === "0" && k !== ",") {
-          inp.value = k;
-        } else if (inp.value.length < 12) {
-          inp.value += k;
-        }
+        const rawNoDots = inp.value.replace(/\./g, "");
+        if (k === "," && rawNoDots.includes(",")) return;
+        const digitCount = rawNoDots.replace(/,/g, "").length;
+        if (k !== "," && digitCount >= 11) return;
+        const nextRaw = rawNoDots === "0" && k !== "," ? k : rawNoDots + k;
+        inp.value = formatPtBrLive(nextRaw, mode);
       }
       if (onChange) onChange();
     }
@@ -571,7 +644,7 @@
       }
     } else if (lastComma >= 0) {
       normalized = t.replace(",", ".");
-    } else if ((t.match(/\./g) || []).length > 1) {
+    } else if (/^-?\d{1,3}(\.\d{3})+$/.test(t) || (t.match(/\./g) || []).length > 1) {
       normalized = t.replace(/\./g, "");
     }
     const v = parseFloat(normalized);
@@ -1067,7 +1140,7 @@
           <div class="auto-cfg-row">
             <input class="auto-cfg-name" data-cfg-bname="${idx}" type="text" maxlength="16" value="${escapeHtml(b.name)}" />
             <span>Taxa padrão (%):</span>
-            <input class="auto-cfg-num" data-cfg-brate="${idx}" data-padlabel="Taxa ${escapeHtml(b.name)}" type="text" readonly inputmode="none" value="${engine.formatNumber(b.baseRate, 2)}" />
+            <input class="auto-cfg-num" data-cfg-brate="${idx}" data-numfmt="pct" data-padlabel="Taxa ${escapeHtml(b.name)}" type="text" readonly inputmode="none" value="${engine.formatNumber(b.baseRate, 2)}" />
           </div>
         `
         )
@@ -1089,15 +1162,15 @@
                   <div class="auto-group-head"><span>VD e Custos do Contrato</span></div>
                   <div class="auto-cfg-row">
                     <span>Comissão VD Padrão (%):</span>
-                    <input id="cfgVdComm" class="auto-cfg-num" data-padlabel="Comissão VD (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.vdCommPct, 2)}" />
+                    <input id="cfgVdComm" class="auto-cfg-num" data-numfmt="pct" data-padlabel="Comissão VD (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.vdCommPct, 2)}" />
                   </div>
                   <div class="auto-cfg-row">
                     <span>Tarifas / TAC (R$):</span>
-                    <input id="cfgTacVal" class="auto-cfg-num" data-padlabel="TAC / Registro (R$)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.tacValue, 0)}" />
+                    <input id="cfgTacVal" class="auto-cfg-num" data-numfmt="brl" data-padlabel="TAC / Registro (R$)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.tacValue, 2)}" />
                   </div>
                   <div class="auto-cfg-row">
                     <span>IOF Médio (%):</span>
-                    <input id="cfgIofPct" class="auto-cfg-num" data-padlabel="IOF Médio (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.iofPct, 2)}" />
+                    <input id="cfgIofPct" class="auto-cfg-num" data-numfmt="pct" data-padlabel="IOF Médio (%)" type="text" readonly inputmode="none" value="${engine.formatNumber(autoConfig.iofPct, 2)}" />
                   </div>
                   <div style="font-size:0.61rem; color:#64748b; line-height:1.3; margin-top:2px;">
                     TAC e IOF entram quando <strong>+ IOF / TAC</strong> estiver ativo.
@@ -1187,7 +1260,7 @@
                 (sd, idx) => `
                 <div class="auto-saved-item" data-saved-idx="${idx}">
                   <span><strong>${escapeHtml(sd.title)}</strong> • ${escapeHtml(sd.clientLine)}</span>
-                  <strong style="font-family:monospace; color:${sd.netProfit >= 0 ? "#4ade80" : "#f87171"};">Líq: R$ ${engine.formatNumber(sd.netProfit, 0)}</strong>
+                  <strong style="font-family:monospace; color:${sd.netProfit >= 0 ? "#4ade80" : "#f87171"};">Líq: R$ ${engine.formatNumber(sd.netProfit, 2)}</strong>
                 </div>
               `
               )
@@ -1251,14 +1324,14 @@
             <div class="auto-field-head">
               <label for="autoInpPrice">Preço Tabela (R$)</label>
             </div>
-            <input id="autoInpPrice" class="auto-input" data-padlabel="Preço Tabela" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tablePrice)}" />
+            <input id="autoInpPrice" class="auto-input" data-numfmt="brl" data-padlabel="Preço Tabela" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tablePrice)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
               <label for="autoInpCost">Custo do Carro (R$)</label>
             </div>
-            <input id="autoInpCost" class="auto-input" data-padlabel="Custo do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.cost0km)}" />
+            <input id="autoInpCost" class="auto-input" data-numfmt="brl" data-padlabel="Custo do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.cost0km)}" />
           </div>
 
           <div class="auto-field">
@@ -1269,14 +1342,14 @@
                 <button type="button" class="auto-unit-btn ${autoDeal.discountUnit === "PCT" ? "active" : ""}" data-disc0-unit="PCT">%</button>
               </div>
             </div>
-            <input id="autoInpDisc" class="auto-input" data-padlabel="Desconto Dado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.discount)}" />
+            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.discountUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto Dado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.discount)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
               <label for="autoInpDown">Entrada + Troca (R$)</label>
             </div>
-            <input id="autoInpDown" class="auto-input" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.down0km)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.down0km)}" />
           </div>
         </div>
       `;
@@ -1290,7 +1363,7 @@
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
             </div>
           </div>
-          <input id="autoInpBonus" class="auto-input" data-padlabel="Bônus Montadora" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+          <input id="autoInpBonus" class="auto-input" data-numfmt="${autoDeal.bonusUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Bônus Fábrica" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
         </div>
       `;
     } else if (seg === "VD") {
@@ -1300,7 +1373,7 @@
             <div class="auto-field-head">
               <label for="autoInpPrice">Preço Público Tabela (R$)</label>
             </div>
-            <input id="autoInpPrice" class="auto-input" data-padlabel="Preço Tabela" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdTablePrice)}" />
+            <input id="autoInpPrice" class="auto-input" data-numfmt="brl" data-padlabel="Preço Tabela" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdTablePrice)}" />
           </div>
 
           <div class="auto-field">
@@ -1311,7 +1384,7 @@
                 <button type="button" class="auto-unit-btn ${autoDeal.vdDiscUnit === "BRL" ? "active" : ""}" data-vddisc-unit="BRL">R$</button>
               </div>
             </div>
-            <input id="autoInpDisc" class="auto-input" data-padlabel="Desconto VD" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdDiscount)}" />
+            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.vdDiscUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto VD" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdDiscount)}" />
           </div>
 
           <div class="auto-field">
@@ -1322,14 +1395,14 @@
                 <button type="button" class="auto-unit-btn ${autoDeal.vdCommUnit === "BRL" ? "active" : ""}" data-vdcomm-unit="BRL">R$</button>
               </div>
             </div>
-            <input id="autoInpVdComm" class="auto-input" data-padlabel="Comissão VD" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdCommInput)}" />
+            <input id="autoInpVdComm" class="auto-input" data-numfmt="${autoDeal.vdCommUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Comissão VD" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdCommInput)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
               <label for="autoInpDown">Entrada + Troca (R$)</label>
             </div>
-            <input id="autoInpDown" class="auto-input" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.downVd)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.downVd)}" />
           </div>
         </div>
       `;
@@ -1343,7 +1416,7 @@
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
             </div>
           </div>
-          <input id="autoInpBonus" class="auto-input" data-padlabel="Bônus Montadora" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+          <input id="autoInpBonus" class="auto-input" data-numfmt="${autoDeal.bonusUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Bônus Fábrica" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
         </div>
       `;
     } else {
@@ -1353,14 +1426,14 @@
             <div class="auto-field-head">
               <label for="autoInpPrice">Preço Venda / Anúncio (R$)</label>
             </div>
-            <input id="autoInpPrice" class="auto-input" data-padlabel="Preço Venda" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedSale)}" />
+            <input id="autoInpPrice" class="auto-input" data-numfmt="brl" data-padlabel="Preço Venda" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedSale)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
               <label for="autoInpCost">Custo do Carro (R$)</label>
             </div>
-            <input id="autoInpCost" class="auto-input" data-padlabel="Custo do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedCost)}" />
+            <input id="autoInpCost" class="auto-input" data-numfmt="brl" data-padlabel="Custo do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedCost)}" />
           </div>
 
           <div class="auto-field">
@@ -1371,14 +1444,14 @@
                 <button type="button" class="auto-unit-btn ${autoDeal.usedDiscUnit === "PCT" ? "active" : ""}" data-useddisc-unit="PCT">%</button>
               </div>
             </div>
-            <input id="autoInpDisc" class="auto-input" data-padlabel="Desconto Dado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedDiscount)}" />
+            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.usedDiscUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto Dado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedDiscount)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
               <label for="autoInpDown">Entrada + Troca (R$)</label>
             </div>
-            <input id="autoInpDown" class="auto-input" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.downUsed)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.downUsed)}" />
           </div>
         </div>
       `;
@@ -1388,7 +1461,7 @@
           <div class="auto-field-head">
             <label for="autoInpBonus">Bônus Troca (R$)</label>
           </div>
-          <input id="autoInpBonus" class="auto-input" data-padlabel="Bônus Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+          <input id="autoInpBonus" class="auto-input" data-numfmt="brl" data-padlabel="Bônus Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
         </div>
       `;
     }
@@ -1431,7 +1504,7 @@
                 <div class="auto-field-head">
                   <label for="autoInpRate">Taxa (% a.m.)</label>
                 </div>
-                <input id="autoInpRate" class="auto-input" data-padlabel="Taxa (% a.m.)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
+                <input id="autoInpRate" class="auto-input" data-numfmt="pct" data-padlabel="Taxa (% a.m.)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
               </div>
 
               <div class="auto-field">
@@ -1442,7 +1515,7 @@
                     <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "PCT" ? "active" : ""}" data-ret-unit="PCT">%</button>
                   </div>
                 </div>
-                <input id="autoInpReturn" class="auto-input" data-padlabel="Retorno Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
+                <input id="autoInpReturn" class="auto-input" data-numfmt="${autoDeal.returnUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Retorno Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
               </div>
 
               ${bonusFieldHtml}
@@ -1451,7 +1524,7 @@
                 <div class="auto-field-head">
                   <label for="autoInpCourtesy">Cortesias (R$)</label>
                 </div>
-                <input id="autoInpCourtesy" class="auto-input" data-padlabel="Cortesias (R$)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
+                <input id="autoInpCourtesy" class="auto-input" data-numfmt="brl" data-padlabel="Cortesias (R$)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
               </div>
             </div>
 
@@ -1568,12 +1641,12 @@
       if (subMeta) {
         if (snap.seg === "0KM") {
           const grossPct = snap.salePrice > 0 ? (snap.frontMargin / snap.salePrice) * 100 : 0;
-          subMeta.innerHTML = `<span>Venda Final: <strong>R$ ${engine.formatNumber(snap.salePrice, 0)}</strong></span><span>Margem Carro: <strong>R$ ${engine.formatNumber(snap.frontMargin, 0)} (${engine.formatNumber(grossPct, 1)}%)</strong></span>`;
+          subMeta.innerHTML = `<span>Venda Final: <strong>R$ ${engine.formatNumber(snap.salePrice, 2)}</strong></span><span>Margem Carro: <strong>R$ ${engine.formatNumber(snap.frontMargin, 2)} (${engine.formatNumber(grossPct, 2)}%)</strong></span>`;
         } else if (snap.seg === "VD") {
-          subMeta.innerHTML = `<span>Faturado Fábrica: <strong>R$ ${engine.formatNumber(snap.salePrice, 0)}</strong></span><span>Ganho VD: <strong>R$ ${engine.formatNumber(snap.frontMargin, 0)}</strong></span>`;
+          subMeta.innerHTML = `<span>Faturado Fábrica: <strong>R$ ${engine.formatNumber(snap.salePrice, 2)}</strong></span><span>Ganho VD: <strong>R$ ${engine.formatNumber(snap.frontMargin, 2)}</strong></span>`;
         } else {
           const grossPct = snap.salePrice > 0 ? (snap.frontMargin / snap.salePrice) * 100 : 0;
-          subMeta.innerHTML = `<span>Venda Final: <strong>R$ ${engine.formatNumber(snap.salePrice, 0)}</strong></span><span>Margem Carro: <strong>R$ ${engine.formatNumber(snap.frontMargin, 0)} (${engine.formatNumber(grossPct, 1)}%)</strong></span>`;
+          subMeta.innerHTML = `<span>Venda Final: <strong>R$ ${engine.formatNumber(snap.salePrice, 2)}</strong></span><span>Margem Carro: <strong>R$ ${engine.formatNumber(snap.frontMargin, 2)} (${engine.formatNumber(grossPct, 2)}%)</strong></span>`;
         }
       }
 
@@ -1602,12 +1675,12 @@
       const clientBreak = document.getElementById("autoClientBreak");
       if (clientBreak) {
         const parts = [
-          `<span>Veículo: <strong>R$ ${engine.formatNumber(snap.salePrice, 0)}</strong></span>`,
-          `<span>Entrada: <strong>R$ ${engine.formatNumber(snap.downPayment, 0)}</strong></span>`,
-          `<span>Financiado: <strong>R$ ${engine.formatNumber(snap.financedPrincipal, 0)}</strong></span>`,
+          `<span>Veículo: <strong>R$ ${engine.formatNumber(snap.salePrice, 2)}</strong></span>`,
+          `<span>Entrada: <strong>R$ ${engine.formatNumber(snap.downPayment, 2)}</strong></span>`,
+          `<span>Financiado: <strong>R$ ${engine.formatNumber(snap.financedPrincipal, 2)}</strong></span>`,
         ];
         if (snap.balloonValue > 0) {
-          parts.push(`<span>Balão Final: <strong>R$ ${engine.formatNumber(snap.balloonValue, 0)}</strong></span>`);
+          parts.push(`<span>Balão Final: <strong>R$ ${engine.formatNumber(snap.balloonValue, 2)}</strong></span>`);
         }
         clientBreak.innerHTML = parts.join("");
       }
@@ -1627,10 +1700,10 @@
       const mgrBreak = document.getElementById("autoMgrBreak");
       if (mgrBreak) {
         mgrBreak.innerHTML = [
-          `<span>${snap.frontLabel}: <strong>${snap.frontMargin >= 0 ? "+" : ""}${engine.formatNumber(snap.frontMargin, 0)}</strong></span>`,
-          `<span>Bônus: <strong>+${engine.formatNumber(snap.bonusValue, 0)}</strong></span>`,
-          `<span>Retorno: <strong>+${engine.formatNumber(snap.bankReturnValue, 0)}</strong></span>`,
-          `<span>Cortesias: <strong>-${engine.formatNumber(snap.courtesiesCost, 0)}</strong></span>`,
+          `<span>${snap.frontLabel}: <strong>${snap.frontMargin >= 0 ? "+" : ""}${engine.formatNumber(snap.frontMargin, 2)}</strong></span>`,
+          `<span>Bônus: <strong>+${engine.formatNumber(snap.bonusValue, 2)}</strong></span>`,
+          `<span>Retorno: <strong>+${engine.formatNumber(snap.bankReturnValue, 2)}</strong></span>`,
+          `<span>Cortesias: <strong>-${engine.formatNumber(snap.courtesiesCost, 2)}</strong></span>`,
         ].join("");
       }
     };
@@ -1677,7 +1750,8 @@
         const u = btn.dataset.disc0Unit;
         if (autoDeal.discountUnit === u) return;
         autoDeal.discountUnit = u;
-        autoDeal.discount = u === "PCT" ? "2,0" : "2000";
+        inpDisc.dataset.numfmt = u === "PCT" ? "pct" : "brl";
+        autoDeal.discount = u === "PCT" ? "2,00" : "2.000,00";
         inpDisc.value = autoDeal.discount;
         saveAutoDeal();
         modalBody.querySelectorAll("[data-disc0-unit]").forEach((b) =>
@@ -1693,7 +1767,8 @@
         const u = btn.dataset.useddiscUnit;
         if (autoDeal.usedDiscUnit === u) return;
         autoDeal.usedDiscUnit = u;
-        autoDeal.usedDiscount = u === "PCT" ? "2,0" : "1000";
+        inpDisc.dataset.numfmt = u === "PCT" ? "pct" : "brl";
+        autoDeal.usedDiscount = u === "PCT" ? "2,00" : "1.000,00";
         inpDisc.value = autoDeal.usedDiscount;
         saveAutoDeal();
         modalBody.querySelectorAll("[data-useddisc-unit]").forEach((b) =>
@@ -1709,7 +1784,8 @@
         const u = btn.dataset.vddiscUnit;
         if (autoDeal.vdDiscUnit === u) return;
         autoDeal.vdDiscUnit = u;
-        autoDeal.vdDiscount = u === "PCT" ? "10,0" : "12000";
+        inpDisc.dataset.numfmt = u === "PCT" ? "pct" : "brl";
+        autoDeal.vdDiscount = u === "PCT" ? "10,00" : "12.000,00";
         inpDisc.value = autoDeal.vdDiscount;
         saveAutoDeal();
         modalBody.querySelectorAll("[data-vddisc-unit]").forEach((b) =>
@@ -1725,7 +1801,8 @@
         const u = btn.dataset.vdcommUnit;
         if (autoDeal.vdCommUnit === u) return;
         autoDeal.vdCommUnit = u;
-        autoDeal.vdCommInput = u === "PCT" ? engine.formatNumber(autoConfig.vdCommPct, 1) : "4500";
+        if (inpVdComm) inpVdComm.dataset.numfmt = u === "PCT" ? "pct" : "brl";
+        autoDeal.vdCommInput = u === "PCT" ? engine.formatNumber(autoConfig.vdCommPct, 2) : "4.500,00";
         if (inpVdComm) inpVdComm.value = autoDeal.vdCommInput;
         saveAutoDeal();
         modalBody.querySelectorAll("[data-vdcomm-unit]").forEach((b) =>
@@ -1741,7 +1818,8 @@
         const u = btn.dataset.bonusUnit;
         if (autoDeal.bonusUnit === u) return;
         autoDeal.bonusUnit = u;
-        autoDeal.bonusInput = u === "PCT" ? "2,0" : "3000";
+        inpBonus.dataset.numfmt = u === "PCT" ? "pct" : "brl";
+        autoDeal.bonusInput = u === "PCT" ? "2,00" : "3.000,00";
         inpBonus.value = autoDeal.bonusInput;
         saveAutoDeal();
         modalBody.querySelectorAll("[data-bonus-unit]").forEach((b) =>
@@ -1757,7 +1835,8 @@
         const newUnit = btn.dataset.retUnit;
         if (autoDeal.returnUnit === newUnit) return;
         autoDeal.returnUnit = newUnit;
-        autoDeal.returnInput = newUnit === "PCT" ? "2,4" : "2000";
+        inpReturn.dataset.numfmt = newUnit === "PCT" ? "pct" : "brl";
+        autoDeal.returnInput = newUnit === "PCT" ? "2,40" : "2.000,00";
         inpReturn.value = autoDeal.returnInput;
         saveAutoDeal();
         modalBody.querySelectorAll("[data-ret-unit]").forEach((b) =>
@@ -1840,11 +1919,11 @@
       haptic();
       const segLabel =
         snap.seg === "0KM" ? "0km Varejo" : snap.seg === "VD" ? "Venda Direta" : "Seminovo";
-      const title = `${segLabel} R$ ${engine.formatNumber(snap.salePrice, 0)}`;
+      const title = `${segLabel} R$ ${engine.formatNumber(snap.salePrice, 2)}`;
       const clientLine =
         snap.financedPrincipal > 0
-          ? `Ent. ${engine.formatNumber(snap.downPayment, 0)} + ${snap.term}x R$ ${engine.formatNumber(snap.pmt, 2)} (${snap.bankName})`
-          : `À Vista R$ ${engine.formatNumber(snap.salePrice, 0)}`;
+          ? `Ent. ${engine.formatNumber(snap.downPayment, 2)} + ${snap.term}x R$ ${engine.formatNumber(snap.pmt, 2)} (${snap.bankName})`
+          : `À Vista R$ ${engine.formatNumber(snap.salePrice, 2)}`;
 
       autoSavedDeals.unshift({
         title,
