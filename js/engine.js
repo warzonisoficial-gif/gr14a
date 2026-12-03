@@ -21,7 +21,6 @@
   "use strict";
 
   const STORAGE_KEY = "gr14a_classic_state_v2";
-  const ALG_MIGRATION_KEY = "gr14a_alg_default_v1";
 
   function isFiniteNum(v) {
     return typeof v === "number" && Number.isFinite(v);
@@ -43,7 +42,7 @@
     }
 
     resetAll() {
-      this.mode = "ALG"; // 'ALG' (standard calculator default) | 'RPN' (classic HP 12C)
+      this.mode = "RPN"; // Pure HP 12C RPN mode
       this.X = 0;
       this.Y = 0;
       this.Z = 0;
@@ -95,11 +94,6 @@
     }
 
     finishAlgStandalone() {
-      if (this.mode === "ALG") {
-        this.algOp = null;
-        this.algLeft = null;
-        this.algWaitingRight = true;
-      }
       this.stackLift = true;
     }
 
@@ -205,7 +199,7 @@
         if (!jsonStr) return false;
         const d = JSON.parse(jsonStr);
         if (!d || typeof d !== "object") return false;
-        this.mode = d.mode === "RPN" ? "RPN" : "ALG";
+        this.mode = "RPN";
         this.X = isFiniteNum(d.X) ? d.X : 0;
         this.Y = isFiniteNum(d.Y) ? d.Y : 0;
         this.Z = isFiniteNum(d.Z) ? d.Z : 0;
@@ -260,14 +254,7 @@
       try {
         if (typeof localStorage !== "undefined") {
           const ok = this.restore(localStorage.getItem(STORAGE_KEY));
-          if (localStorage.getItem(ALG_MIGRATION_KEY) !== "1") {
-            this.mode = "ALG";
-            this.algLeft = null;
-            this.algOp = null;
-            this.algWaitingRight = false;
-            localStorage.setItem(ALG_MIGRATION_KEY, "1");
-            this.saveToLocalStorage();
-          }
+          this.mode = "RPN";
           return ok;
         }
       } catch (_) {}
@@ -368,17 +355,6 @@
     toggleDecimalStyle() {
       this.commaDecimal = !this.commaDecimal;
       this.clearPrefixes();
-    }
-
-    toggleMode() {
-      this.commitEntry();
-      this.error = null;
-      this.clearPrefixes();
-      this.mode = this.mode === "RPN" ? "ALG" : "RPN";
-      this.algLeft = null;
-      this.algOp = null;
-      this.algWaitingRight = false;
-      this.stackLift = true;
     }
 
     // =========================================================================
@@ -573,22 +549,13 @@
           this.X = 0;
           this.stackLift = false;
           this.tvmJustUsed = false;
-          if (this.mode === "ALG") {
-            this.algLeft = null;
-            this.algOp = null;
-            this.algWaitingRight = false;
-          }
           break;
 
         case "ENTER":
           this.tvmJustUsed = false;
-          if (this.mode === "RPN") {
-            this.commitEntry();
-            this.liftStack();
-            this.stackLift = false;
-          } else {
-            this.handleAlgEquals();
-          }
+          this.commitEntry();
+          this.liftStack();
+          this.stackLift = false;
           break;
 
         case "ADD":
@@ -598,11 +565,7 @@
         case "POW": {
           const opMap = { ADD: "+", SUB: "-", MUL: "*", DIV: "/", POW: "POW" };
           this.tvmJustUsed = false;
-          if (this.mode === "RPN") {
-            this.handleRpnBinary(opMap[keyId]);
-          } else {
-            this.handleAlgOperator(opMap[keyId]);
-          }
+          this.handleRpnBinary(opMap[keyId]);
           break;
         }
 
@@ -675,8 +638,9 @@
           break;
 
         case "RS":
-          // Toggle RPN / ALG mode cleanly for user convenience!
-          this.toggleMode();
+          // Pure HP 12C RPN mode (no-op outside PRGM)
+          this.commitEntry();
+          this.stackLift = true;
           break;
 
         case "SST":
@@ -1108,101 +1072,10 @@
       this.stackLift = true;
     }
 
-    handleAlgOperator(op) {
-      this.commitEntry();
-      if (this.algOp !== null && !this.algWaitingRight) {
-        const left = this.algLeft;
-        const right = this.X;
-        const res = this.computeBinary(left, right, this.algOp);
-        if (!isFiniteNum(res)) {
-          this.error = "Error 0";
-          this.algOp = null;
-          this.algLeft = null;
-          this.algWaitingRight = false;
-          return;
-        }
-        const sym = { "+": "+", "-": "−", "*": "×", "/": "÷", POW: "^" }[this.algOp] || this.algOp;
-        this.lastX = right;
-        this.X = cleanZero(res);
-        this.addHistory(`${this.formatNumber(left)} ${sym} ${this.formatNumber(right)}`, this.X, "ALG");
-      }
-      this.algLeft = this.X;
-      this.algOp = op;
-      this.algWaitingRight = true;
-    }
-
-    handleAlgEquals() {
-      this.commitEntry();
-      if (this.algOp === null || this.algLeft === null) {
-        this.Y = this.X;
-        this.algWaitingRight = true;
-        this.stackLift = true;
-        return;
-      }
-      const left = this.algLeft;
-      const right = this.X;
-      const op = this.algOp;
-      const res = this.computeBinary(left, right, op);
-      if (!isFiniteNum(res)) {
-        this.error = "Error 0";
-        this.algOp = null;
-        this.algLeft = null;
-        this.algWaitingRight = false;
-        return;
-      }
-      const sym = { "+": "+", "-": "−", "*": "×", "/": "÷", POW: "^" }[op] || op;
-      this.lastX = right;
-      this.X = cleanZero(res);
-      this.Y = left;
-      this.addHistory(`${this.formatNumber(left)} ${sym} ${this.formatNumber(right)}`, this.X, "ALG");
-      this.algOp = null;
-      this.algLeft = null;
-      this.algWaitingRight = true;
-      this.stackLift = true;
-    }
-
     handlePercentage(keyId) {
       this.commitEntry();
-      if (this.mode === "ALG" && keyId === "PCT") {
-        const rate = this.X;
-        this.lastX = rate;
-        if (this.algOp === "+" || this.algOp === "-") {
-          this.X = cleanZero((this.algLeft * rate) / 100);
-          this.addHistory(`${this.formatNumber(rate)}% de ${this.formatNumber(this.algLeft)}`, this.X, "%");
-          this.algWaitingRight = false;
-        } else if (this.algOp === "*" && this.algLeft !== null) {
-          this.X = cleanZero((this.algLeft * rate) / 100);
-          this.addHistory(`${this.formatNumber(rate)}% de ${this.formatNumber(this.algLeft)}`, this.X, "%");
-          this.algOp = null;
-          this.algLeft = null;
-          this.algWaitingRight = true;
-          this.stackLift = true;
-        } else if (this.algOp === "/" && this.algLeft !== null) {
-          if (rate === 0) {
-            this.error = "Error 0";
-            this.algOp = null;
-            this.algLeft = null;
-            this.algWaitingRight = false;
-            return;
-          }
-          this.X = cleanZero(this.algLeft / (rate / 100));
-          this.addHistory(`${this.formatNumber(this.algLeft)} ÷ ${this.formatNumber(rate)}%`, this.X, "%");
-          this.algOp = null;
-          this.algLeft = null;
-          this.algWaitingRight = true;
-          this.stackLift = true;
-        } else {
-          this.X = cleanZero(rate / 100);
-          this.addHistory(`${this.formatNumber(rate)}%`, this.X, "%");
-          this.algWaitingRight = true;
-          this.stackLift = true;
-        }
-        return;
-      }
-
-      // Classic RPN %, Δ%, %T (in ALG, Δ% and %T use algLeft when active or Y)
-      const baseY =
-        this.mode === "ALG" && this.algLeft !== null ? this.algLeft : this.Y;
+      // Classic HP 12C RPN %, Δ%, %T (keeps Y intact!)
+      const baseY = this.Y;
       const rateX = this.X;
       let res;
       let label;
@@ -1231,11 +1104,6 @@
       this.lastX = rateX;
       this.X = cleanZero(res);
       this.addHistory(label, this.X, "%");
-      if (this.mode === "ALG") {
-        this.algOp = null;
-        this.algLeft = null;
-        this.algWaitingRight = true;
-      }
       this.stackLift = true;
     }
 

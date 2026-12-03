@@ -12,7 +12,6 @@
 
   const lcdGlass = document.getElementById("lcdGlass");
   const lcdDigitsArea = document.getElementById("lcdDigitsArea");
-  const annAlg = document.getElementById("annAlg");
   const annF = document.getElementById("annF");
   const annG = document.getElementById("annG");
   const annBegin = document.getElementById("annBegin");
@@ -194,7 +193,6 @@
     renderSevenSegment(engine.getDisplayText());
 
     // LCD Annunciators
-    annAlg.classList.toggle("on", engine.mode === "ALG");
     annF.classList.toggle("on", engine.shift === "f");
     annG.classList.toggle("on", engine.shift === "g");
     annBegin.classList.toggle("on", engine.beginMode);
@@ -1631,17 +1629,16 @@
         </div>
         <div class="m-row" style="margin-bottom:10px; gap:6px;">
           <button id="mToggleHaptic" type="button" class="m-btn">${hapticEnabled ? "Retorno Tátil: Ativado" : "Retorno Tátil: Desativado"}</button>
-          <button id="mToggleMode" type="button" class="m-tab">Modo: ${engine.mode === "ALG" ? "Padrão (ALG)" : "HP 12C (RPN)"}</button>
           <button id="mToggleSep" type="button" class="m-tab">Separador: ${engine.commaDecimal ? "Brasil (1.000,00)" : "EUA (1,000.00)"}</button>
         </div>
         <div style="font-size:0.74rem; line-height:1.45; color:#d1d5db;">
+          • <strong>Lógica RPN (padrão HP):</strong> digite o 1º valor → <code>ENTER</code> → 2º valor → operação (ex.: <code>100</code> <code>ENTER</code> <code>5</code> <code>÷</code> = <code>20,00</code>).<br/>
           • <strong>Casas decimais:</strong> toque <strong style="color:#c084fc">f</strong> + número (<code>0</code> a <code>9</code>). Ex: <code>f</code> <code>2</code> = 2 casas.<br/>
-          • <strong>Limpar Financeiro / Tudo:</strong> <strong style="color:#c084fc">f</strong> + <code>FIN</code> (em x⇄y) ou <strong style="color:#c084fc">f</strong> + <code>REG</code> (em CLx).<br/>
-          • <strong>Alternar RPN / Algébrico:</strong> tecla <code>R/S</code> • <strong>Personalizar nome:</strong> toque no nome gravado no rodapé da calculadora.
+          • <strong>Limpar Financeiro / Tudo:</strong> <strong style="color:#c084fc">f</strong> + <code>FIN</code> (em x⇄y) ou <strong style="color:#c084fc">f</strong> + <code>REG</code> (em CLx).
         </div>
         <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.65rem; color:#9ca3af;">
           <span style="flex:1 1 280px;">
-            <strong>GR14A — Graminho (v3.1.2)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+            <strong>GR14A — Graminho (v3.1.3)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
           </span>
           <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">Painel de Instalações</button>
         </div>
@@ -1695,12 +1692,6 @@
         renderModalContent();
       });
 
-      document.getElementById("mToggleMode").addEventListener("click", () => {
-        haptic();
-        engine.toggleMode();
-        render();
-        renderModalContent();
-      });
       document.getElementById("mToggleSep").addEventListener("click", () => {
         haptic();
         engine.toggleDecimalStyle();
@@ -1725,7 +1716,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 24;
+  const LOCAL_APK_VERSION_CODE = 25;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {
