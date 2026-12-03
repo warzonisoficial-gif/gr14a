@@ -1608,10 +1608,10 @@
 
     const buildDeskNavHtml = () => `
       <div class="auto-desk-nav">
-        <button type="button" class="auto-desk-tab ${deskTab === "MAIN" ? "active" : ""}" data-desk-tab="MAIN">Mesa</button>
-        <button type="button" class="auto-desk-tab ${deskTab === "TRADE" ? "active" : ""}" data-desk-tab="TRADE">🚗 Troca${autoDeal.tradeActive ? " ●" : ""}</button>
-        <button type="button" class="auto-desk-tab ${deskTab === "TARGET" ? "active" : ""}" data-desk-tab="TARGET">🎯 Meta Parcela</button>
-        <button type="button" class="auto-desk-tab ${deskTab === "DUEL" ? "active" : ""}" data-desk-tab="DUEL">⚖️ 0% vs Banco</button>
+        <button type="button" class="auto-desk-tab ${deskTab === "MAIN" ? "active" : ""}" data-desk-tab="MAIN">Simulador</button>
+        <button type="button" class="auto-desk-tab ${deskTab === "TRADE" ? "active" : ""}" data-desk-tab="TRADE">Usado na Troca${autoDeal.tradeActive ? " (Ativo)" : ""}</button>
+        <button type="button" class="auto-desk-tab ${deskTab === "TARGET" ? "active" : ""}" data-desk-tab="TARGET">Chegar na Parcela</button>
+        <button type="button" class="auto-desk-tab ${deskTab === "DUEL" ? "active" : ""}" data-desk-tab="DUEL">Comparar Taxas</button>
       </div>
     `;
 
@@ -1643,79 +1643,59 @@
     };
 
     // =========================================================================
-    // SUB-DESK 2: TROCA COM USADO (Avaliação Real, Valor Pago, Quitação e Teto)
+    // ABA 2: USADO NA TROCA (Linguagem simples, apenas 4 campos diretos)
     // =========================================================================
     if (deskTab === "TRADE") {
       modalBody.innerHTML = `
         <div class="auto-desk">
           <div class="auto-topbar">
             ${buildDeskNavHtml()}
-            <div id="trdTopMeta" class="auto-submeta"></div>
             <div class="auto-top-actions">
-              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
-              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas</button>
+              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Salvos (${autoSavedDeals.length})</button>
+              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Configurar</button>
             </div>
           </div>
 
           <div class="auto-lower-split">
             <div class="auto-left-stack">
-              <div class="auto-inputs-grid-4">
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="trdInpAppraisal">Avaliação Real / Estoque</label>
-                  </div>
-                  <input id="trdInpAppraisal" class="auto-input" data-numfmt="brl" data-padlabel="Avaliação Real" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeAppraisal)}" />
-                </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="trdInpAllowance">Pago na Proposta (R$)</label>
-                  </div>
-                  <input id="trdInpAllowance" class="auto-input" data-numfmt="brl" data-padlabel="Valor Pago Cliente" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeAllowance)}" />
-                </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="trdInpPayoff">Quitação / Débitos (R$)</label>
-                  </div>
-                  <input id="trdInpPayoff" class="auto-input" data-numfmt="brl" data-padlabel="Quitação Usado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradePayoff)}" />
-                </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="trdInpCash">Volta Dinheiro / PIX</label>
-                  </div>
-                  <input id="trdInpCash" class="auto-input" data-numfmt="brl" data-padlabel="Volta em Dinheiro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeCashDown)}" />
-                </div>
+              <div class="auto-helper-banner">
+                Quando o cliente entrega um carro usado como parte do pagamento, preencha abaixo para ver a entrada real e se a troca reduz ou aumenta seu lucro.
               </div>
 
-              <div class="auto-inputs-grid">
+              <div class="auto-inputs-grid-2x2">
                 <div class="auto-field">
                   <div class="auto-field-head">
-                    <label for="trdInpBonus">Bônus Fábrica / Trade-In</label>
+                    <label for="trdInpAppraisal">Quanto o usado vale p/ revenda (R$)</label>
                   </div>
-                  <input id="trdInpBonus" class="auto-input" data-numfmt="${seg !== "SEMINOVO" && autoDeal.bonusUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Bônus Fábrica" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+                  <input id="trdInpAppraisal" class="auto-input" data-numfmt="brl" data-padlabel="Valor Real do Usado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeAppraisal)}" />
                 </div>
 
                 <div class="auto-field">
                   <div class="auto-field-head">
-                    <label for="trdInpCourtesy">Cortesias (R$)</label>
+                    <label for="trdInpAllowance">Quanto vai pagar ao cliente (R$)</label>
                   </div>
-                  <input id="trdInpCourtesy" class="auto-input" data-numfmt="brl" data-padlabel="Cortesias" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
+                  <input id="trdInpAllowance" class="auto-input" data-numfmt="brl" data-padlabel="Valor Pago ao Cliente" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeAllowance)}" />
                 </div>
 
                 <div class="auto-field">
                   <div class="auto-field-head">
-                    <label for="trdInpFloor">Piso Mínimo Loja (R$)</label>
+                    <label for="trdInpPayoff">Dívidas ou quitação do usado (R$)</label>
                   </div>
-                  <input id="trdInpFloor" class="auto-input" data-numfmt="brl" data-padlabel="Piso Lucro Loja" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.minProfitFloor)}" />
+                  <input id="trdInpPayoff" class="auto-input" data-numfmt="brl" data-padlabel="Dívidas do Usado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradePayoff)}" />
+                </div>
+
+                <div class="auto-field">
+                  <div class="auto-field-head">
+                    <label for="trdInpCash">Dinheiro que o cliente completa (R$)</label>
+                  </div>
+                  <input id="trdInpCash" class="auto-input" data-numfmt="brl" data-padlabel="Dinheiro de Volta" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tradeCashDown)}" />
                 </div>
               </div>
 
               <div class="auto-summary-grid">
                 <div class="auto-card-client">
                   <div class="auto-card-label">
-                    <span>Entrada Gerada na Ficha</span>
+                    <span>Entrada Total Gerada</span>
                     <span id="trdStatusBadge"></span>
                   </div>
                   <div id="trdEntryMain" class="auto-main-val"></div>
@@ -1724,7 +1704,7 @@
 
                 <div class="auto-card-manager">
                   <div class="auto-card-label">
-                    <span>Impacto da Troca & Teto no Usado</span>
+                    <span>Seu Lucro Final com a Troca</span>
                     <span id="trdSpreadBadge"></span>
                   </div>
                   <div id="trdProfitMain" class="auto-main-val"></div>
@@ -1734,15 +1714,15 @@
 
               <div class="auto-actions-bar">
                 <div class="auto-actions-left">
-                  <button id="trdToggleActiveBtn" type="button" class="auto-btn-secondary"></button>
+                  ${autoDeal.tradeActive ? `<button id="trdRemoveBtn" type="button" class="auto-btn-secondary">Remover Troca</button>` : ""}
                 </div>
-                <button id="trdConfirmGoMainBtn" type="button" class="auto-btn-primary">✓ Aplicar Troca na Mesa Principal</button>
+                <button id="trdConfirmGoMainBtn" type="button" class="auto-btn-primary">Usar esta Troca no Simulador</button>
               </div>
             </div>
 
             <div class="auto-pad-dock">
               <div class="auto-pad-head">
-                <span>Campo:</span>
+                <span>Editando:</span>
                 <strong id="trdActiveFieldLabel"></strong>
               </div>
               <div id="trdInlinePad" class="inline-numpad docked-pad"></div>
@@ -1757,33 +1737,24 @@
       const inpAllowance = document.getElementById("trdInpAllowance");
       const inpPayoff = document.getElementById("trdInpPayoff");
       const inpCash = document.getElementById("trdInpCash");
-      const inpBonus = document.getElementById("trdInpBonus");
-      const inpCourtesy = document.getElementById("trdInpCourtesy");
-      const inpFloor = document.getElementById("trdInpFloor");
-      const toggleBtn = document.getElementById("trdToggleActiveBtn");
+      const removeBtn = document.getElementById("trdRemoveBtn");
 
       const refreshTradeDom = () => {
-        // Always preview live impact as if trade is active so manager sees exact numbers immediately
         const prevFlag = autoDeal.tradeActive;
         autoDeal.tradeActive = true;
         const sim = computeAutoDealSnapshot();
         autoDeal.tradeActive = prevFlag;
 
-        const topMeta = document.getElementById("trdTopMeta");
-        if (topMeta) {
-          topMeta.innerHTML = `<span>Carro Novo: <strong>R$ ${engine.formatNumber(sim.salePrice, 2)}</strong></span><span>Gordura 0km: <strong>R$ ${engine.formatNumber(sim.profitBeforeTrade, 2)}</strong></span>`;
-        }
-
         const statusBadge = document.getElementById("trdStatusBadge");
         if (statusBadge) {
-          statusBadge.textContent = autoDeal.tradeActive ? "● ATIVA NA FICHA" : "PRÉVIA";
-          statusBadge.style.color = autoDeal.tradeActive ? "#4ade80" : "#fbbf24";
+          statusBadge.textContent = autoDeal.tradeActive ? "INCLUSA" : "SIMULAÇÃO";
+          statusBadge.style.color = autoDeal.tradeActive ? "#cbd5e1" : "#94a3b8";
         }
 
         const entryMain = document.getElementById("trdEntryMain");
         if (entryMain) {
           if (sim.negativeEquityExtra > 0) {
-            entryMain.textContent = `Deságio +R$ ${engine.formatNumber(sim.negativeEquityExtra, 2)}`;
+            entryMain.textContent = `Falta R$ ${engine.formatNumber(sim.negativeEquityExtra, 2)}`;
             entryMain.classList.add("neg");
           } else {
             entryMain.textContent = `R$ ${engine.formatNumber(sim.downPayment, 2)}`;
@@ -1794,47 +1765,38 @@
         const entryBreak = document.getElementById("trdEntryBreak");
         if (entryBreak) {
           entryBreak.innerHTML = [
-            `<span>Líq. Usado: <strong>R$ ${engine.formatNumber(sim.tradeNetCredit, 2)}</strong></span>`,
-            `<span>Volta PIX: <strong>R$ ${engine.formatNumber(sim.tradeCashDown, 2)}</strong></span>`,
+            `<span>Usado livre: <strong>R$ ${engine.formatNumber(sim.tradeNetCredit, 2)}</strong></span>`,
+            `<span>Dinheiro: <strong>R$ ${engine.formatNumber(sim.tradeCashDown, 2)}</strong></span>`,
             sim.financedPrincipal > 0
-              ? `<span>Nova Parc.: <strong>${sim.term}x R$ ${engine.formatNumber(sim.pmt, 2)}</strong></span>`
-              : `<span>Troco Cliente: <strong>R$ ${engine.formatNumber(sim.changeBack, 2)}</strong></span>`,
+              ? `<span>Parcela: <strong>${sim.term}x R$ ${engine.formatNumber(sim.pmt, 2)}</strong></span>`
+              : `<span>Troco ao cliente: <strong>R$ ${engine.formatNumber(sim.changeBack, 2)}</strong></span>`,
           ].join("");
         }
 
         const spreadBadge = document.getElementById("trdSpreadBadge");
         if (spreadBadge) {
           if (sim.tradeSpread < 0) {
-            spreadBadge.textContent = `Estouro: -R$ ${engine.formatNumber(Math.abs(sim.tradeSpread), 2)}`;
+            spreadBadge.textContent = `Pagou +R$ ${engine.formatNumber(Math.abs(sim.tradeSpread), 2)} acima`;
             spreadBadge.style.color = "#f87171";
           } else if (sim.tradeSpread > 0) {
-            spreadBadge.textContent = `Ganho Usado: +R$ ${engine.formatNumber(sim.tradeSpread, 2)}`;
+            spreadBadge.textContent = `Ganhou +R$ ${engine.formatNumber(sim.tradeSpread, 2)} no usado`;
             spreadBadge.style.color = "#4ade80";
           } else {
-            spreadBadge.textContent = "Na Avaliação (0 a 0)";
+            spreadBadge.textContent = "Pelo valor real";
             spreadBadge.style.color = "#94a3b8";
           }
         }
 
         const profitMain = document.getElementById("trdProfitMain");
         if (profitMain) {
-          profitMain.textContent = `Lucro Final: R$ ${engine.formatNumber(sim.netProfit, 2)}`;
-          profitMain.classList.toggle("pos", sim.netProfit >= sim.minFloorVal && sim.netProfit > 0);
+          profitMain.textContent = `R$ ${engine.formatNumber(sim.netProfit, 2)}`;
+          profitMain.classList.toggle("pos", sim.netProfit > 0);
           profitMain.classList.toggle("neg", sim.netProfit < 0);
         }
 
         const profitBreak = document.getElementById("trdProfitBreak");
         if (profitBreak) {
-          profitBreak.innerHTML = [
-            `<span>Teto Usado (0x0): <strong style="color:#f8fafc;">R$ ${engine.formatNumber(sim.maxTradeBreakEven, 2)}</strong></span>`,
-            `<span>Teto c/ Piso: <strong style="color:#c084fc;">R$ ${engine.formatNumber(sim.maxTradeWithFloor, 2)}</strong></span>`,
-          ].join("");
-        }
-
-        if (toggleBtn) {
-          toggleBtn.textContent = autoDeal.tradeActive
-            ? "✕ Desativar Troca da Ficha"
-            : "○ Ativar Troca sem Sair";
+          profitBreak.innerHTML = `<span>Máximo que pode pagar no usado sem ter prejuízo: <strong style="color:#f8fafc;">R$ ${engine.formatNumber(sim.maxTradeBreakEven, 2)}</strong></span>`;
         }
       };
 
@@ -1843,18 +1805,15 @@
         autoDeal.tradeAllowance = inpAllowance.value;
         autoDeal.tradePayoff = inpPayoff.value;
         autoDeal.tradeCashDown = inpCash.value;
-        autoDeal.bonusInput = inpBonus.value;
-        autoDeal.courtesyInput = inpCourtesy.value;
-        autoDeal.minProfitFloor = inpFloor.value;
         autoDeal.tradeActive = true;
         saveAutoDeal();
         const tabBtn = modalBody.querySelector('[data-desk-tab="TRADE"]');
-        if (tabBtn) tabBtn.textContent = "🚗 Troca ●";
+        if (tabBtn) tabBtn.textContent = "Usado na Troca (Ativo)";
         refreshTradeDom();
       };
 
       setupInlineNumpad(
-        [inpAppraisal, inpAllowance, inpPayoff, inpCash, inpBonus, inpCourtesy, inpFloor],
+        [inpAppraisal, inpAllowance, inpPayoff, inpCash],
         document.getElementById("trdInlinePad"),
         syncTradeInputs,
         null,
@@ -1864,12 +1823,14 @@
         }
       );
 
-      toggleBtn.addEventListener("click", () => {
-        haptic();
-        autoDeal.tradeActive = !autoDeal.tradeActive;
-        saveAutoDeal();
-        renderAutoModal();
-      });
+      if (removeBtn) {
+        removeBtn.addEventListener("click", () => {
+          haptic();
+          autoDeal.tradeActive = false;
+          saveAutoDeal();
+          renderAutoModal();
+        });
+      }
 
       document.getElementById("trdConfirmGoMainBtn").addEventListener("click", () => {
         haptic();
@@ -1885,7 +1846,7 @@
     }
 
     // =========================================================================
-    // SUB-DESK 3: META DE PARCELA (Conta Reversa em 3 Caminhos p/ Fechamento)
+    // ABA 3: CHEGAR NA PARCELA (Apenas 2 campos simples e 3 soluções diretas)
     // =========================================================================
     if (deskTab === "TARGET") {
       modalBody.innerHTML = `
@@ -1894,56 +1855,39 @@
             ${buildDeskNavHtml()}
             <div id="tgtTopMeta" class="auto-submeta"></div>
             <div class="auto-top-actions">
-              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
-              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas</button>
+              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Salvos (${autoSavedDeals.length})</button>
+              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Configurar</button>
             </div>
           </div>
 
           <div class="auto-lower-split">
             <div class="auto-left-stack">
-              <div class="auto-inputs-grid-4">
+              <div class="auto-inputs-grid-2">
                 <div class="auto-field">
                   <div class="auto-field-head">
-                    <label for="tgtInpPmt">Parcela Alvo Cliente (R$)</label>
+                    <label for="tgtInpPmt">Qual parcela mensal o cliente quer pagar? (R$)</label>
                   </div>
-                  <input id="tgtInpPmt" class="auto-input" data-numfmt="brl" data-padlabel="Parcela Alvo" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.targetPmtInput)}" />
+                  <input id="tgtInpPmt" class="auto-input" data-numfmt="brl" data-padlabel="Parcela Desejada" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.targetPmtInput)}" />
                 </div>
 
                 <div class="auto-field">
                   <div class="auto-field-head">
-                    <label for="tgtInpTerm">Prazo (x)</label>
+                    <label for="tgtInpTerm">Em quantas vezes? (meses)</label>
+                    <div style="display:flex; gap:3px;">
+                      ${[24, 36, 48, 60]
+                        .map(
+                          (n) =>
+                            `<button type="button" class="auto-unit-btn ${parseInt(autoDeal.term, 10) === n ? "active" : ""}" data-tgt-term="${n}">${n}x</button>`
+                        )
+                        .join("")}
+                    </div>
                   </div>
-                  <input id="tgtInpTerm" class="auto-input" data-intonly="1" data-padlabel="Prazo (x)" type="text" readonly inputmode="none" value="${escapeHtml(String(autoDeal.term))}" />
-                </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="tgtInpRate">Taxa Base (% a.m.)</label>
-                  </div>
-                  <input id="tgtInpRate" class="auto-input" data-numfmt="pct" data-padlabel="Taxa Base (%)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
-                </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="tgtInpFloor">Piso Lucro Loja (R$)</label>
-                  </div>
-                  <input id="tgtInpFloor" class="auto-input" data-numfmt="brl" data-padlabel="Piso Lucro Loja" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.minProfitFloor)}" />
+                  <input id="tgtInpTerm" class="auto-input" data-intonly="1" data-padlabel="Quantidade de Meses" type="text" readonly inputmode="none" value="${escapeHtml(String(autoDeal.term))}" />
                 </div>
               </div>
 
-              <div class="auto-group">
-                <div class="auto-chip-row" style="justify-content:space-between; align-items:center;">
-                  <div style="display:flex; gap:4px; align-items:center;">
-                    <span style="font-size:0.62rem; color:#94a3b8; font-weight:700; margin-right:2px;">PRAZO RÁPIDO:</span>
-                    ${[24, 36, 48, 60]
-                      .map(
-                        (n) =>
-                          `<button type="button" class="auto-chip ${parseInt(autoDeal.term, 10) === n ? "active" : ""}" data-tgt-term="${n}">${n}x</button>`
-                      )
-                      .join("")}
-                  </div>
-                  <button id="tgtPullCurrentPmtBtn" type="button" class="auto-chip" title="Puxar parcela atual menos R$ 100">Usar Atual − R$ 100</button>
-                </div>
+              <div class="auto-helper-banner">
+                Veja abaixo as <strong>3 formas</strong> de chegar nessa parcela (escolha qualquer uma para aplicar na hora):
               </div>
 
               <div id="tgtCardsGrid" class="auto-target-grid"></div>
@@ -1951,7 +1895,7 @@
 
             <div class="auto-pad-dock">
               <div class="auto-pad-head">
-                <span>Campo:</span>
+                <span>Editando:</span>
                 <strong id="tgtActiveFieldLabel"></strong>
               </div>
               <div id="tgtInlinePad" class="inline-numpad docked-pad"></div>
@@ -1964,8 +1908,6 @@
 
       const inpTarget = document.getElementById("tgtInpPmt");
       const inpTerm = document.getElementById("tgtInpTerm");
-      const inpRate = document.getElementById("tgtInpRate");
-      const inpFloor = document.getElementById("tgtInpFloor");
       const cardsGrid = document.getElementById("tgtCardsGrid");
 
       const refreshTargetDom = () => {
@@ -1974,77 +1916,77 @@
 
         const topMeta = document.getElementById("tgtTopMeta");
         if (topMeta) {
-          topMeta.innerHTML = `<span>Hoje: <strong>${snap.term}x R$ ${engine.formatNumber(snap.pmt, 2)}</strong></span><span>Lucro Hoje: <strong>R$ ${engine.formatNumber(snap.netProfit, 2)}</strong></span>`;
+          topMeta.innerHTML = `<span>Parcela atual: <strong>${snap.term}x de R$ ${engine.formatNumber(snap.pmt, 2)}</strong></span>`;
         }
 
-        // Card 1: By Discount
+        // Option 1: By Discount
         let c1Body = "";
         if (!solved.pathDisc.feasible) {
-          c1Body = `<div class="auto-tcard-na">Inviável apenas no desconto para este prazo/entrada.</div>`;
+          c1Body = `<div class="auto-tcard-na">Não é possível chegar nesse valor apenas com desconto.</div>`;
         } else {
           const d = solved.pathDisc;
-          const cls = d.netProfit < 0 ? "neg" : d.meetsFloor ? "pos" : "warn";
-          const extraTxt =
+          const cls = d.netProfit < 0 ? "neg" : "pos";
+          const descExplain =
             d.extraDiscount > 0
-              ? `+R$ ${engine.formatNumber(d.extraDiscount, 2)} desc. extra`
-              : `Já cabe s/ desc. extra`;
+              ? `Baixar o carro para R$ ${engine.formatNumber(d.newSalePrice, 2)}`
+              : `Já cabe sem precisar dar mais desconto`;
           c1Body = `
-            <div class="auto-tcard-main">Desc. R$ ${engine.formatNumber(d.reqDiscount, 2)}</div>
-            <div class="auto-tcard-sub">${extraTxt} • Venda R$ ${engine.formatNumber(d.newSalePrice, 2)}</div>
-            <div class="auto-tcard-profit ${cls}">Lucro Loja: R$ ${engine.formatNumber(d.netProfit, 2)}</div>
-            <button type="button" class="auto-tcard-btn" data-apply-path="DISC" data-val="${d.reqDiscount.toFixed(2)}">Aplicar no Preço</button>
+            <div class="auto-tcard-main">Desconto R$ ${engine.formatNumber(d.reqDiscount, 2)}</div>
+            <div class="auto-tcard-sub">${descExplain}</div>
+            <div class="auto-tcard-profit ${cls}">Seu lucro fica: R$ ${engine.formatNumber(d.netProfit, 2)}</div>
+            <button type="button" class="auto-tcard-btn" data-apply-path="DISC" data-val="${d.reqDiscount.toFixed(2)}">Usar este desconto</button>
           `;
         }
 
-        // Card 2: By Down Payment
+        // Option 2: By Down Payment
         let c2Body = "";
         if (!solved.pathDown.feasible) {
-          c2Body = `<div class="auto-tcard-na">Inviável pela entrada.</div>`;
+          c2Body = `<div class="auto-tcard-na">Não é possível chegar apenas mudando a entrada.</div>`;
         } else {
           const dw = solved.pathDown;
-          const cls = dw.netProfit < 0 ? "neg" : dw.meetsFloor ? "pos" : "warn";
+          const cls = dw.netProfit < 0 ? "neg" : "pos";
           const diffTxt =
             dw.extraDown > 0
               ? `Pedir +R$ ${engine.formatNumber(dw.extraDown, 2)}`
-              : `Pode reduzir R$ ${engine.formatNumber(Math.abs(dw.extraDown), 2)}`;
+              : `Entrada de R$ ${engine.formatNumber(dw.reqDown, 2)}`;
           c2Body = `
             <div class="auto-tcard-main">${diffTxt}</div>
-            <div class="auto-tcard-sub">Entrada Total: R$ ${engine.formatNumber(dw.reqDown, 2)}</div>
-            <div class="auto-tcard-profit ${cls}">Lucro Loja: R$ ${engine.formatNumber(dw.netProfit, 2)}</div>
-            <button type="button" class="auto-tcard-btn" data-apply-path="DOWN" data-val="${dw.reqDown.toFixed(2)}">Aplicar Entrada</button>
+            <div class="auto-tcard-sub">Entrada total passa a R$ ${engine.formatNumber(dw.reqDown, 2)}</div>
+            <div class="auto-tcard-profit ${cls}">Seu lucro fica: R$ ${engine.formatNumber(dw.netProfit, 2)}</div>
+            <button type="button" class="auto-tcard-btn" data-apply-path="DOWN" data-val="${dw.reqDown.toFixed(2)}">Usar esta entrada</button>
           `;
         }
 
-        // Card 3: By Rate / Bank Table
+        // Option 3: By Rate
         let c3Body = "";
         if (!solved.pathRate.feasible) {
           c3Body = `
-            <div class="auto-tcard-main" style="color:#fbbf24;">Mín. R$ ${engine.formatNumber(solved.pathRate.minPossiblePmt, 2)}</div>
-            <div class="auto-tcard-sub">Mesmo c/ <strong>Taxa 0,00%</strong> em ${snap.term}x não chega em R$ ${engine.formatNumber(solved.targetPmt, 2)}.</div>
-            <div class="auto-tcard-profit">Combine +Entrada ou Desconto</div>
+            <div class="auto-tcard-main" style="color:#fbbf24;">Mínimo R$ ${engine.formatNumber(solved.pathRate.minPossiblePmt, 2)}</div>
+            <div class="auto-tcard-sub">Mesmo sem juros (0%) em ${snap.term}x não chega em R$ ${engine.formatNumber(solved.targetPmt, 2)}.</div>
+            <div class="auto-tcard-profit">Aumente a entrada ou os meses</div>
           `;
         } else {
           const rt = solved.pathRate;
-          const cls = rt.netProfitNoRet < 0 ? "neg" : rt.netProfitNoRet >= solved.floor ? "pos" : "warn";
+          const cls = rt.netProfitWithRet < 0 ? "neg" : "pos";
           c3Body = `
-            <div class="auto-tcard-main">Taxa ${engine.formatNumber(rt.reqRate, 2)}% a.m.</div>
-            <div class="auto-tcard-sub">c/ Retorno: R$ ${engine.formatNumber(rt.netProfitWithRet, 2)}</div>
-            <div class="auto-tcard-profit ${cls}">s/ Retorno (R0): R$ ${engine.formatNumber(rt.netProfitNoRet, 2)}</div>
-            <button type="button" class="auto-tcard-btn" data-apply-path="RATE" data-val="${rt.reqRate.toFixed(2)}">Aplicar Taxa</button>
+            <div class="auto-tcard-main">${engine.formatNumber(rt.reqRate, 2)}% ao mês</div>
+            <div class="auto-tcard-sub">Mantendo o preço e a entrada atuais</div>
+            <div class="auto-tcard-profit ${cls}">Seu lucro fica: R$ ${engine.formatNumber(rt.netProfitWithRet, 2)}</div>
+            <button type="button" class="auto-tcard-btn" data-apply-path="RATE" data-val="${rt.reqRate.toFixed(2)}">Usar estes juros</button>
           `;
         }
 
         cardsGrid.innerHTML = `
           <div class="auto-tcard">
-            <div class="auto-tcard-title">1. PELO DESCONTO</div>
+            <div class="auto-tcard-title">1 · DAR DESCONTO NO PREÇO</div>
             ${c1Body}
           </div>
           <div class="auto-tcard">
-            <div class="auto-tcard-title">2. PELA ENTRADA</div>
+            <div class="auto-tcard-title">2 · PEDIR MAIS ENTRADA</div>
             ${c2Body}
           </div>
           <div class="auto-tcard">
-            <div class="auto-tcard-title">3. PELA TAXA / BANCO</div>
+            <div class="auto-tcard-title">3 · REDUZIR OS JUROS</div>
             ${c3Body}
           </div>
         `;
@@ -2092,8 +2034,6 @@
       const syncTargetInputs = () => {
         autoDeal.targetPmtInput = inpTarget.value;
         autoDeal.term = inpTerm.value;
-        autoDeal.ratePct = inpRate.value;
-        autoDeal.minProfitFloor = inpFloor.value;
         saveAutoDeal();
         modalBody.querySelectorAll("[data-tgt-term]").forEach((b) =>
           b.classList.toggle("active", parseInt(b.dataset.tgtTerm, 10) === parseInt(autoDeal.term, 10))
@@ -2102,7 +2042,7 @@
       };
 
       setupInlineNumpad(
-        [inpTarget, inpTerm, inpRate, inpFloor],
+        [inpTarget, inpTerm],
         document.getElementById("tgtInlinePad"),
         syncTargetInputs,
         null,
@@ -2120,81 +2060,57 @@
         });
       });
 
-      document.getElementById("tgtPullCurrentPmtBtn").addEventListener("click", () => {
-        haptic();
-        const snap = computeAutoDealSnapshot();
-        const suggested = Math.max(100, Math.floor((snap.pmt - 100) / 10) * 10);
-        inpTarget.value = engine.formatNumber(suggested, 2);
-        syncTargetInputs();
-      });
-
       refreshTargetDom();
       return;
     }
 
     // =========================================================================
-    // SUB-DESK 4: DUELO TAXA 0% MONTADORA vs. BANCO C/ BÔNUS & RETORNO
+    // ABA 4: COMPARAR TAXAS (Ex.: Promoção Taxa Zero vs. Simulação Atual)
     // =========================================================================
     if (deskTab === "DUEL") {
       modalBody.innerHTML = `
         <div class="auto-desk">
           <div class="auto-topbar">
             ${buildDeskNavHtml()}
-            <div id="duelTopMeta" class="auto-submeta"></div>
             <div class="auto-top-actions">
-              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
-              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas</button>
+              <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Salvos (${autoSavedDeals.length})</button>
+              <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Configurar</button>
             </div>
           </div>
 
           <div class="auto-lower-split">
             <div class="auto-left-stack">
-              <div class="auto-inputs-grid-5">
+              <div class="auto-inputs-grid">
                 <div class="auto-field">
                   <div class="auto-field-head">
-                    <label for="duelInpRateA">Taxa Campanha (%)</label>
+                    <label for="duelInpRateA">Juros da Promoção (% mês)</label>
                   </div>
-                  <input id="duelInpRateA" class="auto-input" data-numfmt="pct" data-padlabel="Taxa Montadora" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelRateA)}" />
+                  <input id="duelInpRateA" class="auto-input" data-numfmt="pct" data-padlabel="Juros Promoção" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelRateA)}" />
                 </div>
 
                 <div class="auto-field">
                   <div class="auto-field-head">
-                    <label for="duelInpTermA">Prazo Camp. (x)</label>
+                    <label for="duelInpTermA">Parcelas da Promoção</label>
                   </div>
-                  <input id="duelInpTermA" class="auto-input" data-intonly="1" data-padlabel="Prazo Montadora" type="text" readonly inputmode="none" value="${escapeHtml(String(autoDeal.duelTermA))}" />
+                  <input id="duelInpTermA" class="auto-input" data-intonly="1" data-padlabel="Parcelas Promoção" type="text" readonly inputmode="none" value="${escapeHtml(String(autoDeal.duelTermA))}" />
                 </div>
 
                 <div class="auto-field">
                   <div class="auto-field-head">
-                    <label for="duelInpDiscA">Desc. Cliente A (R$)</label>
+                    <label for="duelInpSubA">Custo da Promoção p/ Loja (R$)</label>
                   </div>
-                  <input id="duelInpDiscA" class="auto-input" data-numfmt="brl" data-padlabel="Desconto em A" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelDiscA)}" />
-                </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="duelInpSubA">Subsídio Loja (R$)</label>
-                  </div>
-                  <input id="duelInpSubA" class="auto-input" data-numfmt="brl" data-padlabel="Subsídio Taxa Loja" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelSubsidyA)}" />
-                </div>
-
-                <div class="auto-field">
-                  <div class="auto-field-head">
-                    <label for="duelInpBonusA">Bônus em A (R$)</label>
-                  </div>
-                  <input id="duelInpBonusA" class="auto-input" data-numfmt="brl" data-padlabel="Bônus Campanha A" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelBonusA)}" />
+                  <input id="duelInpSubA" class="auto-input" data-numfmt="brl" data-padlabel="Custo p/ Loja" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.duelSubsidyA)}" />
                 </div>
               </div>
 
               <div class="auto-group">
                 <div class="auto-chip-row" style="justify-content:space-between; align-items:center;">
                   <div style="display:flex; gap:4px; align-items:center;">
-                    <span style="font-size:0.62rem; color:#94a3b8; font-weight:700; margin-right:2px;">CAMPANHA RÁPIDA:</span>
-                    <button type="button" class="auto-chip" data-duel-preset="0,00|18">0% em 18x</button>
-                    <button type="button" class="auto-chip" data-duel-preset="0,00|24">0% em 24x</button>
-                    <button type="button" class="auto-chip" data-duel-preset="0,00|36">0% em 36x</button>
+                    <span style="font-size:0.62rem; color:#94a3b8; font-weight:700; margin-right:2px;">PREENCHER RÁPIDO:</span>
+                    <button type="button" class="auto-chip" data-duel-preset="0,00|18">Taxa 0% em 18x</button>
+                    <button type="button" class="auto-chip" data-duel-preset="0,00|24">Taxa 0% em 24x</button>
+                    <button type="button" class="auto-chip" data-duel-preset="0,00|36">Taxa 0% em 36x</button>
                     <button type="button" class="auto-chip" data-duel-preset="0,99|36">0,99% em 36x</button>
-                    <button type="button" class="auto-chip" data-duel-preset="0,99|48">0,99% em 48x</button>
                   </div>
                 </div>
               </div>
@@ -2206,15 +2122,15 @@
 
               <div class="auto-actions-bar">
                 <div class="auto-actions-left">
-                  <button id="duelUseABtn" type="button" class="auto-btn-secondary">Levar Opção A p/ Mesa</button>
+                  <button id="duelUseABtn" type="button" class="auto-btn-secondary">Usar Plano 1 no Simulador</button>
                 </div>
-                <button id="duelShareBothBtn" type="button" class="auto-btn-primary">Enviar As 2 Opções p/ Cliente</button>
+                <button id="duelShareBothBtn" type="button" class="auto-btn-primary">Enviar as 2 Opções no WhatsApp</button>
               </div>
             </div>
 
             <div class="auto-pad-dock">
               <div class="auto-pad-head">
-                <span>Campo:</span>
+                <span>Editando:</span>
                 <strong id="duelActiveFieldLabel"></strong>
               </div>
               <div id="duelInlinePad" class="inline-numpad docked-pad"></div>
@@ -2227,44 +2143,37 @@
 
       const inpRateA = document.getElementById("duelInpRateA");
       const inpTermA = document.getElementById("duelInpTermA");
-      const inpDiscA = document.getElementById("duelInpDiscA");
       const inpSubA = document.getElementById("duelInpSubA");
-      const inpBonusA = document.getElementById("duelInpBonusA");
 
       const refreshDuelDom = () => {
+        autoDeal.duelDiscA = "0";
+        autoDeal.duelBonusA = "0";
         const snap = computeAutoDealSnapshot();
         const cmp = computeAutoDuelComparison(snap);
         const aWins = cmp.optA.profit > cmp.optB.profit;
         const diffAbs = Math.abs(cmp.storeDiffBMinusA);
 
-        const topMeta = document.getElementById("duelTopMeta");
-        if (topMeta) {
-          topMeta.innerHTML = `<span>Entrada Comum: <strong>R$ ${engine.formatNumber(snap.downPayment, 2)}</strong></span>`;
-        }
-
         document.getElementById("duelCardA").innerHTML = `
           <div class="auto-card-label">
-            <span>OPÇÃO A • TAXA MONTADORA (${engine.formatNumber(cmp.optA.rate, 2)}%)</span>
-            ${aWins && diffAbs > 1 ? `<span class="auto-win-pill">★ +R$ ${engine.formatNumber(diffAbs, 0)} LOJA</span>` : ""}
+            <span>PLANO 1 · PROMOÇÃO (${engine.formatNumber(cmp.optA.rate, 2)}% MÊS)</span>
+            ${aWins && diffAbs > 1 ? `<span class="auto-win-pill">MAIOR LUCRO</span>` : ""}
           </div>
           <div class="auto-main-val">${cmp.optA.fin > 0 ? `${cmp.optA.term}x de R$ ${engine.formatNumber(cmp.optA.pmt, 2)}` : "À Vista"}</div>
           <div class="auto-breakdown">
-            <span>Venda: <strong>R$ ${engine.formatNumber(cmp.optA.sale, 2)}</strong></span>
-            <span>Subsídio: <strong>-R$ ${engine.formatNumber(cmp.optA.subsidy, 2)}</strong></span>
-            <span>Lucro Loja: <strong style="color:${cmp.optA.profit >= 0 ? "#4ade80" : "#f87171"};">R$ ${engine.formatNumber(cmp.optA.profit, 2)}</strong></span>
+            <span>Preço s/ desc.: <strong>R$ ${engine.formatNumber(cmp.optA.sale, 2)}</strong></span>
+            <span>Seu lucro: <strong style="color:${cmp.optA.profit >= 0 ? "#4ade80" : "#f87171"};">R$ ${engine.formatNumber(cmp.optA.profit, 2)}</strong></span>
           </div>
         `;
 
         document.getElementById("duelCardB").innerHTML = `
           <div class="auto-card-label">
-            <span>OPÇÃO B • ${escapeHtml(cmp.optB.bankName.toUpperCase())} (${engine.formatNumber(cmp.optB.rate, 2)}%)</span>
-            ${!aWins && diffAbs > 1 ? `<span class="auto-win-pill">★ +R$ ${engine.formatNumber(diffAbs, 0)} LOJA</span>` : ""}
+            <span>PLANO 2 · SIMULAÇÃO ATUAL (${engine.formatNumber(cmp.optB.rate, 2)}% MÊS)</span>
+            ${!aWins && diffAbs > 1 ? `<span class="auto-win-pill">MAIOR LUCRO</span>` : ""}
           </div>
           <div class="auto-main-val">${cmp.optB.fin > 0 ? `${cmp.optB.term}x de R$ ${engine.formatNumber(cmp.optB.pmt, 2)}` : "À Vista"}</div>
           <div class="auto-breakdown">
-            <span>Venda: <strong>R$ ${engine.formatNumber(cmp.optB.sale, 2)}</strong></span>
-            <span>Ret.+Bônus: <strong>+R$ ${engine.formatNumber(cmp.optB.bonus + cmp.optB.ret, 2)}</strong></span>
-            <span>Lucro Loja: <strong style="color:${cmp.optB.profit >= 0 ? "#4ade80" : "#f87171"};">R$ ${engine.formatNumber(cmp.optB.profit, 2)}</strong></span>
+            <span>Preço c/ desc.: <strong>R$ ${engine.formatNumber(cmp.optB.sale, 2)}</strong></span>
+            <span>Seu lucro: <strong style="color:${cmp.optB.profit >= 0 ? "#4ade80" : "#f87171"};">R$ ${engine.formatNumber(cmp.optB.profit, 2)}</strong></span>
           </div>
         `;
       };
@@ -2272,15 +2181,13 @@
       const syncDuelInputs = () => {
         autoDeal.duelRateA = inpRateA.value;
         autoDeal.duelTermA = inpTermA.value;
-        autoDeal.duelDiscA = inpDiscA.value;
         autoDeal.duelSubsidyA = inpSubA.value;
-        autoDeal.duelBonusA = inpBonusA.value;
         saveAutoDeal();
         refreshDuelDom();
       };
 
       setupInlineNumpad(
-        [inpRateA, inpTermA, inpDiscA, inpSubA, inpBonusA],
+        [inpRateA, inpTermA, inpSubA],
         document.getElementById("duelInlinePad"),
         syncDuelInputs,
         null,
@@ -2302,23 +2209,20 @@
 
       document.getElementById("duelUseABtn").addEventListener("click", () => {
         haptic();
-        const discVal = Math.max(0, parseNum(inpDiscA.value) || 0);
         if (autoDeal.segment === "0KM") {
           autoDeal.discountUnit = "BRL";
-          autoDeal.discount = engine.formatNumber(discVal, 2);
+          autoDeal.discount = "0,00";
         } else if (autoDeal.segment === "VD") {
           autoDeal.vdDiscUnit = "BRL";
-          autoDeal.vdDiscount = engine.formatNumber(discVal, 2);
+          autoDeal.vdDiscount = "0,00";
         } else {
           autoDeal.usedDiscUnit = "BRL";
-          autoDeal.usedDiscount = engine.formatNumber(discVal, 2);
+          autoDeal.usedDiscount = "0,00";
         }
         autoDeal.ratePct = inpRateA.value;
         autoDeal.term = inpTermA.value;
         autoDeal.returnUnit = "BRL";
         autoDeal.returnInput = "0,00";
-        autoDeal.bonusUnit = "BRL";
-        autoDeal.bonusInput = inpBonusA.value;
         autoDeal.bankIdx = 0;
         autoDeal.deskTab = "MAIN";
         saveAutoDeal();
@@ -2330,16 +2234,16 @@
         const snap = computeAutoDealSnapshot();
         const cmp = computeAutoDuelComparison(snap);
         const lines = [
-          `*Comparativo de Condições — Veículo 0km*`,
-          `• Entrada / Troca: R$ ${engine.formatNumber(snap.downPayment, 2)}`,
+          `*Opções de Pagamento — Veículo*`,
+          `• Entrada: R$ ${engine.formatNumber(snap.downPayment, 2)}`,
           ``,
-          `*Opção 1 — Campanha Taxa ${engine.formatNumber(cmp.optA.rate, 2)}% a.m.*`,
+          `*Opção 1 — Taxa ${engine.formatNumber(cmp.optA.rate, 2)}% ao mês*`,
           `• Valor do Veículo: R$ ${engine.formatNumber(cmp.optA.sale, 2)}`,
-          `• Financiamento: *${cmp.optA.term}x de R$ ${engine.formatNumber(cmp.optA.pmt, 2)}*`,
+          `• Parcelamento: *${cmp.optA.term}x de R$ ${engine.formatNumber(cmp.optA.pmt, 2)}*`,
           ``,
-          `*Opção 2 — Condição Especial c/ Desconto*`,
+          `*Opção 2 — Condição com Desconto*`,
           `• Valor com Desconto: R$ ${engine.formatNumber(cmp.optB.sale, 2)}`,
-          `• Financiamento: *${cmp.optB.term}x de R$ ${engine.formatNumber(cmp.optB.pmt, 2)}*`,
+          `• Parcelamento: *${cmp.optB.term}x de R$ ${engine.formatNumber(cmp.optB.pmt, 2)}*`,
           ``,
           `_Simulação sujeita à aprovação de crédito._`,
         ];
@@ -2351,12 +2255,12 @@
     }
 
     // =========================================================================
-    // SUB-DESK 1: MESA PRINCIPAL (0km Varejo, Venda Direta e Seminovo)
+    // ABA 1: SIMULADOR PRINCIPAL (Linguagem clara e visual sóbrio)
     // =========================================================================
     const initSnap = computeAutoDealSnapshot();
     const downFieldLabel = autoDeal.tradeActive
-      ? `<label for="autoInpDown">Entrada + Troca</label><button type="button" class="auto-trade-pill" id="autoJumpTradeBtn">🚗 Troca ●</button>`
-      : `<label for="autoInpDown">Entrada + Troca (R$)</label><button type="button" class="auto-trade-link" id="autoJumpTradeBtn">+ Usado</button>`;
+      ? `<label for="autoInpDown">Entrada Total</label><button type="button" class="auto-trade-pill" id="autoJumpTradeBtn">Editar Troca</button>`
+      : `<label for="autoInpDown">Entrada Total (R$)</label><button type="button" class="auto-trade-link" id="autoJumpTradeBtn">Incluir Troca</button>`;
     const downFieldDisplayVal = autoDeal.tradeActive
       ? engine.formatNumber(initSnap.downPayment, 2)
       : seg === "0KM"
@@ -2373,34 +2277,34 @@
         <div class="auto-inputs-grid-4">
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpPrice">Preço Tabela (R$)</label>
+              <label for="autoInpPrice">Preço do Carro (R$)</label>
             </div>
-            <input id="autoInpPrice" class="auto-input" data-numfmt="brl" data-padlabel="Preço Tabela" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tablePrice)}" />
+            <input id="autoInpPrice" class="auto-input" data-numfmt="brl" data-padlabel="Preço do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.tablePrice)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpCost">Custo do Carro (R$)</label>
+              <label for="autoInpCost">Quanto Custou (R$)</label>
             </div>
             <input id="autoInpCost" class="auto-input" data-numfmt="brl" data-padlabel="Custo do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.cost0km)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpDisc">Desconto Dado</label>
+              <label for="autoInpDisc">Desconto</label>
               <div class="auto-unit-switch">
                 <button type="button" class="auto-unit-btn ${autoDeal.discountUnit === "BRL" ? "active" : ""}" data-disc0-unit="BRL">R$</button>
                 <button type="button" class="auto-unit-btn ${autoDeal.discountUnit === "PCT" ? "active" : ""}" data-disc0-unit="PCT">%</button>
               </div>
             </div>
-            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.discountUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto Dado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.discount)}" />
+            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.discountUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.discount)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
               ${downFieldLabel}
             </div>
-            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada Total" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
           </div>
         </div>
       `;
@@ -2422,38 +2326,38 @@
         <div class="auto-inputs-grid-4">
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpPrice">Preço Público Tabela (R$)</label>
+              <label for="autoInpPrice">Preço de Tabela (R$)</label>
             </div>
             <input id="autoInpPrice" class="auto-input" data-numfmt="brl" data-padlabel="Preço Tabela" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdTablePrice)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpDisc">Desconto Fábrica VD</label>
+              <label for="autoInpDisc">Desconto Fábrica</label>
               <div class="auto-unit-switch">
                 <button type="button" class="auto-unit-btn ${autoDeal.vdDiscUnit === "PCT" ? "active" : ""}" data-vddisc-unit="PCT">%</button>
                 <button type="button" class="auto-unit-btn ${autoDeal.vdDiscUnit === "BRL" ? "active" : ""}" data-vddisc-unit="BRL">R$</button>
               </div>
             </div>
-            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.vdDiscUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto VD" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdDiscount)}" />
+            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.vdDiscUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto Fábrica" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdDiscount)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpVdComm">Comissão VD</label>
+              <label for="autoInpVdComm">Sua Comissão</label>
               <div class="auto-unit-switch">
                 <button type="button" class="auto-unit-btn ${autoDeal.vdCommUnit === "PCT" ? "active" : ""}" data-vdcomm-unit="PCT">%</button>
                 <button type="button" class="auto-unit-btn ${autoDeal.vdCommUnit === "BRL" ? "active" : ""}" data-vdcomm-unit="BRL">R$</button>
               </div>
             </div>
-            <input id="autoInpVdComm" class="auto-input" data-numfmt="${autoDeal.vdCommUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Comissão VD" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdCommInput)}" />
+            <input id="autoInpVdComm" class="auto-input" data-numfmt="${autoDeal.vdCommUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Sua Comissão" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.vdCommInput)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
               ${downFieldLabel}
             </div>
-            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada Total" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
           </div>
         </div>
       `;
@@ -2461,13 +2365,13 @@
       bonusFieldHtml = `
         <div class="auto-field">
           <div class="auto-field-head">
-            <label for="autoInpBonus">Bônus Fábrica</label>
+            <label for="autoInpBonus">Bônus Extra</label>
             <div class="auto-unit-switch">
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "BRL" ? "active" : ""}" data-bonus-unit="BRL">R$</button>
               <button type="button" class="auto-unit-btn ${autoDeal.bonusUnit === "PCT" ? "active" : ""}" data-bonus-unit="PCT">%</button>
             </div>
           </div>
-          <input id="autoInpBonus" class="auto-input" data-numfmt="${autoDeal.bonusUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Bônus Fábrica" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+          <input id="autoInpBonus" class="auto-input" data-numfmt="${autoDeal.bonusUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Bônus Extra" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
         </div>
       `;
     } else {
@@ -2475,34 +2379,34 @@
         <div class="auto-inputs-grid-4">
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpPrice">Preço Venda / Anúncio (R$)</label>
+              <label for="autoInpPrice">Preço de Venda (R$)</label>
             </div>
-            <input id="autoInpPrice" class="auto-input" data-numfmt="brl" data-padlabel="Preço Venda" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedSale)}" />
+            <input id="autoInpPrice" class="auto-input" data-numfmt="brl" data-padlabel="Preço de Venda" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedSale)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpCost">Custo do Carro (R$)</label>
+              <label for="autoInpCost">Quanto Custou (R$)</label>
             </div>
             <input id="autoInpCost" class="auto-input" data-numfmt="brl" data-padlabel="Custo do Carro" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedCost)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
-              <label for="autoInpDisc">Desconto Dado</label>
+              <label for="autoInpDisc">Desconto</label>
               <div class="auto-unit-switch">
                 <button type="button" class="auto-unit-btn ${autoDeal.usedDiscUnit === "BRL" ? "active" : ""}" data-useddisc-unit="BRL">R$</button>
                 <button type="button" class="auto-unit-btn ${autoDeal.usedDiscUnit === "PCT" ? "active" : ""}" data-useddisc-unit="PCT">%</button>
               </div>
             </div>
-            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.usedDiscUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto Dado" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedDiscount)}" />
+            <input id="autoInpDisc" class="auto-input" data-numfmt="${autoDeal.usedDiscUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Desconto" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.usedDiscount)}" />
           </div>
 
           <div class="auto-field">
             <div class="auto-field-head">
               ${downFieldLabel}
             </div>
-            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada + Troca" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
+            <input id="autoInpDown" class="auto-input" data-numfmt="brl" data-padlabel="Entrada Total" type="text" readonly inputmode="none" value="${escapeHtml(downFieldDisplayVal)}" />
           </div>
         </div>
       `;
@@ -2510,9 +2414,9 @@
       bonusFieldHtml = `
         <div class="auto-field">
           <div class="auto-field-head">
-            <label for="autoInpBonus">Bônus Troca (R$)</label>
+            <label for="autoInpBonus">Bônus Extra (R$)</label>
           </div>
-          <input id="autoInpBonus" class="auto-input" data-numfmt="brl" data-padlabel="Bônus Troca" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
+          <input id="autoInpBonus" class="auto-input" data-numfmt="brl" data-padlabel="Bônus Extra" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.bonusInput)}" />
         </div>
       `;
     }
@@ -2530,12 +2434,12 @@
           ${buildDeskNavHtml()}
           <div class="auto-seg-switch">
             <button type="button" class="auto-seg-btn ${seg === "0KM" ? "active" : ""}" data-auto-seg="0KM">0km</button>
-            <button type="button" class="auto-seg-btn ${seg === "VD" ? "active" : ""}" data-auto-seg="VD">VD</button>
+            <button type="button" class="auto-seg-btn ${seg === "VD" ? "active" : ""}" data-auto-seg="VD">Venda Direta</button>
             <button type="button" class="auto-seg-btn ${seg === "SEMINOVO" ? "active" : ""}" data-auto-seg="SEMINOVO">Seminovo</button>
           </div>
           <div class="auto-top-actions">
-            <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Fichas (${autoSavedDeals.length})</button>
-            <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Tabelas</button>
+            <button id="autoOpenSavedBtn" type="button" class="auto-btn-secondary">Salvos (${autoSavedDeals.length})</button>
+            <button id="autoOpenCfgBtn" type="button" class="auto-btn-secondary">Configurar</button>
           </div>
         </div>
 
@@ -2546,42 +2450,42 @@
             <div class="auto-inputs-grid-5">
               <div class="auto-field">
                 <div class="auto-field-head">
-                  <label for="autoInpTerm">Prazo (x)</label>
+                  <label for="autoInpTerm">Parcelas (meses)</label>
                 </div>
-                <input id="autoInpTerm" class="auto-input" data-padlabel="Prazo (x)" type="text" readonly inputmode="none" data-intonly="1" value="${escapeHtml(String(autoDeal.term))}" />
+                <input id="autoInpTerm" class="auto-input" data-padlabel="Parcelas (meses)" type="text" readonly inputmode="none" data-intonly="1" value="${escapeHtml(String(autoDeal.term))}" />
               </div>
 
               <div class="auto-field">
                 <div class="auto-field-head">
-                  <label for="autoInpRate">Taxa (% a.m.)</label>
+                  <label for="autoInpRate">Juros (% mês)</label>
                 </div>
-                <input id="autoInpRate" class="auto-input" data-numfmt="pct" data-padlabel="Taxa (% a.m.)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
+                <input id="autoInpRate" class="auto-input" data-numfmt="pct" data-padlabel="Juros (% mês)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.ratePct)}" />
               </div>
 
               <div class="auto-field">
                 <div class="auto-field-head">
-                  <label for="autoInpReturn">Retorno Banco</label>
+                  <label for="autoInpReturn">Comissão Banco</label>
                   <div class="auto-unit-switch">
                     <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "BRL" ? "active" : ""}" data-ret-unit="BRL">R$</button>
                     <button type="button" class="auto-unit-btn ${autoDeal.returnUnit === "PCT" ? "active" : ""}" data-ret-unit="PCT">%</button>
                   </div>
                 </div>
-                <input id="autoInpReturn" class="auto-input" data-numfmt="${autoDeal.returnUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Retorno Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
+                <input id="autoInpReturn" class="auto-input" data-numfmt="${autoDeal.returnUnit === "PCT" ? "pct" : "brl"}" data-padlabel="Comissão Banco" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.returnInput)}" />
               </div>
 
               ${bonusFieldHtml}
 
               <div class="auto-field">
                 <div class="auto-field-head">
-                  <label for="autoInpCourtesy">Cortesias (R$)</label>
+                  <label for="autoInpCourtesy">Brindes / Custos</label>
                 </div>
-                <input id="autoInpCourtesy" class="auto-input" data-numfmt="brl" data-padlabel="Cortesias (R$)" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
+                <input id="autoInpCourtesy" class="auto-input" data-numfmt="brl" data-padlabel="Brindes / Custos" type="text" readonly inputmode="none" value="${escapeHtml(autoDeal.courtesyInput)}" />
               </div>
             </div>
 
             <div class="auto-group">
               <div class="auto-group-head">
-                <span>Atalho de Bancos e Opções do Contrato</span>
+                <span>Taxas Salvas e Opções de Contrato</span>
                 <span id="autoRateMeta" class="auto-group-meta"></span>
               </div>
               <div class="auto-chip-row" style="justify-content:space-between;">
@@ -2589,8 +2493,8 @@
                   ${banksHtml}
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:4px;">
-                  <button id="autoBalloonBtn" type="button" class="auto-chip ${autoDeal.balloonOn ? "toggle-on" : ""}">Balão ${autoDeal.balloonPct}%</button>
-                  <button id="autoFeesBtn" type="button" class="auto-chip ${autoDeal.includeFees ? "toggle-on" : ""}">+ IOF / TAC</button>
+                  <button id="autoBalloonBtn" type="button" class="auto-chip ${autoDeal.balloonOn ? "toggle-on" : ""}">Parcela Final ${autoDeal.balloonPct}%</button>
+                  <button id="autoFeesBtn" type="button" class="auto-chip ${autoDeal.includeFees ? "toggle-on" : ""}">Incluir IOF / Taxas</button>
                 </div>
               </div>
             </div>
@@ -2598,7 +2502,7 @@
             <div class="auto-summary-grid">
               <div class="auto-card-client">
                 <div class="auto-card-label">
-                  <span>Condição Cliente</span>
+                  <span>Proposta do Cliente</span>
                   <span id="autoClientSubLabel"></span>
                 </div>
                 <div id="autoClientMain" class="auto-main-val"></div>
@@ -2607,7 +2511,7 @@
 
               <div class="auto-card-manager">
                 <div class="auto-card-label">
-                  <span>Resultado Líquido (Gerente)</span>
+                  <span>Seu Lucro Líquido</span>
                   <span id="autoMgrPctLabel"></span>
                 </div>
                 <div id="autoMgrMain" class="auto-main-val"></div>
@@ -2617,16 +2521,16 @@
 
             <div class="auto-actions-bar">
               <div class="auto-actions-left">
-                <button id="autoSaveDealBtn" type="button" class="auto-btn-secondary">Salvar Ficha</button>
-                <button id="autoToLcdBtn" type="button" class="auto-btn-secondary">Parcela no Visor</button>
+                <button id="autoSaveDealBtn" type="button" class="auto-btn-secondary">Salvar Simulação</button>
+                <button id="autoToLcdBtn" type="button" class="auto-btn-secondary">Jogar no Visor</button>
               </div>
-              <button id="autoShareClientBtn" type="button" class="auto-btn-primary">Enviar Proposta ao Cliente</button>
+              <button id="autoShareClientBtn" type="button" class="auto-btn-primary">Enviar Proposta no WhatsApp</button>
             </div>
           </div>
 
           <div class="auto-pad-dock">
             <div class="auto-pad-head">
-              <span>Campo:</span>
+              <span>Editando:</span>
               <strong id="autoActiveFieldLabel"></strong>
             </div>
             <div id="autoInlinePad" class="inline-numpad docked-pad"></div>
@@ -2780,9 +2684,9 @@
       const mgrBreak = document.getElementById("autoMgrBreak");
       if (mgrBreak) {
         const mParts = [
-          `<span>${snap.frontLabel}: <strong>${snap.frontMargin >= 0 ? "+" : ""}${engine.formatNumber(snap.frontMargin, 2)}</strong></span>`,
+          `<span>Carro: <strong>${snap.frontMargin >= 0 ? "+" : ""}${engine.formatNumber(snap.frontMargin, 2)}</strong></span>`,
           `<span>Bônus: <strong>+${engine.formatNumber(snap.bonusValue, 2)}</strong></span>`,
-          `<span>Retorno: <strong>+${engine.formatNumber(snap.bankReturnValue, 2)}</strong></span>`,
+          `<span>Comissão: <strong>+${engine.formatNumber(snap.bankReturnValue, 2)}</strong></span>`,
         ];
         if (snap.tradeActive && Math.abs(snap.tradeSpread) > 0.005) {
           const sign = snap.tradeSpread >= 0 ? "+" : "";
@@ -2791,7 +2695,7 @@
             `<span>Troca: <strong style="color:${col};">${sign}${engine.formatNumber(snap.tradeSpread, 2)}</strong></span>`
           );
         }
-        mParts.push(`<span>Cortesias: <strong>-${engine.formatNumber(snap.courtesiesCost, 2)}</strong></span>`);
+        mParts.push(`<span>Custos: <strong>-${engine.formatNumber(snap.courtesiesCost, 2)}</strong></span>`);
         mgrBreak.innerHTML = mParts.join("");
       }
     };
@@ -3063,7 +2967,7 @@
   const SUPABASE_RPC_BASE = "https://zczetgwgcmwdaiwvwnep.supabase.co/rest/v1/rpc/";
   const SUPABASE_PUB_KEY = "sb_publishable_FnoTfGLO75J652fLQUpYrQ_-tlzXnlD";
   const DEVICE_UUID_KEY = "gr14a_device_uuid_v1";
-  const APP_RELEASE_VERSION = "3.0.0";
+  const APP_RELEASE_VERSION = "3.0.1";
 
   let adminUnlockedPin = "";
   let adminStatsCache = null;
@@ -3265,11 +3169,11 @@
     if (!adminUnlockedPin || !adminStatsCache) {
       modalBody.innerHTML = `
         <div class="admin-top-row">
-          <button id="adminBackBtn" type="button" class="m-tab">← Voltar</button>
-          <span style="font-size:0.72rem; color:#a78bfa;">Acesso exclusivo do proprietário</span>
+          <button id="adminBackBtn" type="button" class="m-tab">Voltar</button>
+          <span style="font-size:0.72rem; color:#94a3b8;">Acesso exclusivo do proprietário</span>
         </div>
         <div class="admin-pin-box">
-          <div class="admin-pin-title">🔒 Digite o PIN Administrativo</div>
+          <div class="admin-pin-title">Digite seu PIN Administrativo</div>
           <div class="m-row" style="justify-content:center; margin-bottom:6px;">
             <input id="adminPinInput" class="m-input admin-pin-inp" type="text" readonly inputmode="none" data-numfmt="pin" placeholder="PIN" value="" />
             <button id="adminUnlockBtn" type="button" class="m-btn">${adminLoading ? "Consultando..." : "Entrar"}</button>
@@ -3349,10 +3253,10 @@
 
     modalBody.innerHTML = `
       <div class="admin-top-row">
-        <button id="adminBackBtn" type="button" class="m-tab">← Voltar</button>
+        <button id="adminBackBtn" type="button" class="m-tab">Voltar</button>
         <div style="display:flex; gap:6px; align-items:center;">
-          <button id="adminToggleChangePinBtn" type="button" class="m-tab">${adminPinChangeOpen ? "✕ Fechar PIN" : "🔑 Alterar PIN"}</button>
-          <button id="adminRefreshBtn" type="button" class="m-btn">${adminLoading ? "Atualizando..." : "↻ Atualizar"}</button>
+          <button id="adminToggleChangePinBtn" type="button" class="m-tab">${adminPinChangeOpen ? "Cancelar" : "Alterar PIN"}</button>
+          <button id="adminRefreshBtn" type="button" class="m-btn">${adminLoading ? "Atualizando..." : "Atualizar"}</button>
         </div>
       </div>
 
@@ -3522,7 +3426,7 @@
           </div>
           <div class="hist-list">${listHtml}</div>
           <div class="m-row" style="justify-content:space-between; margin-bottom:0;">
-            <button id="mClearHist" class="m-tab" type="button">🗑 Limpar Histórico</button>
+            <button id="mClearHist" class="m-tab" type="button">Limpar Histórico</button>
             <button id="mWaHist" class="m-btn wa" type="button">Enviar Histórico no WhatsApp</button>
           </div>
         `;
@@ -3532,19 +3436,24 @@
         <div class="market-strip">
           <div id="mktUsdCard" class="market-pill" title="Toque para enviar o valor do Dólar para o visor">
             <div class="market-pill-left">
-              <span class="market-pill-title">💵 DÓLAR HOJE</span>
+              <span class="market-pill-title">DÓLAR COMERCIAL</span>
               <span id="mktUsdMeta" class="market-pill-meta">Banco Central</span>
             </div>
             <div id="mktUsdVal" class="market-pill-val">—</div>
           </div>
           <div id="mktIpcaCard" class="market-pill" title="Toque para enviar o IPCA 12m para o visor">
             <div class="market-pill-left">
-              <span class="market-pill-title">📈 INFLAÇÃO IPCA (12M)</span>
+              <span class="market-pill-title">INFLAÇÃO IPCA (12M)</span>
               <span id="mktIpcaMeta" class="market-pill-meta">Banco Central</span>
             </div>
             <div id="mktIpcaVal" class="market-pill-val">—</div>
           </div>
-          <button id="mktRefreshBtn" class="market-refresh-btn" type="button" title="Atualizar Dólar e IPCA agora">↻</button>
+          <button id="mktRefreshBtn" class="market-refresh-btn" type="button" title="Atualizar Dólar e IPCA agora" aria-label="Atualizar">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+          </button>
         </div>
         ${listSectionHtml}
       `;
@@ -3752,9 +3661,9 @@
         </div>
         <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.66rem; color:#9ca3af;">
           <span style="flex:1 1 280px;">
-            <strong>GR14A — Graminho (v3.0.0)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+            <strong>GR14A — Graminho (v3.0.1)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
           </span>
-          <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">📊 Painel Admin</button>
+          <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">Painel de Instalações</button>
         </div>
       `;
 
@@ -3786,7 +3695,7 @@
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 18;
+  const LOCAL_APK_VERSION_CODE = 19;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {
@@ -3908,7 +3817,7 @@
       gateMsg.textContent = ctrl.updateMessage || "Baixe a nova versão para continuar utilizando a GR14A.";
       gateLicBox.classList.add("hidden");
       gateErr.classList.add("hidden");
-      gatePrimaryBtn.textContent = "⬇ Baixar Nova Versão (APK)";
+      gatePrimaryBtn.textContent = "Baixar Nova Versão (APK)";
       gatePrimaryBtn.onclick = () => openExternalLink(apkUrl);
       gateOverlay.classList.remove("hidden");
       return;
@@ -3916,7 +3825,7 @@
 
     // 2. Check optional APK update banner
     if (isNativeApk && remoteVer > localVer && updatePill) {
-      updatePill.textContent = `⬆ Atualização GR14A ${ctrl.versionName || ""} disponível — Baixar`;
+      updatePill.textContent = `Atualização GR14A ${ctrl.versionName || ""} disponível — Baixar`;
       updatePill.classList.remove("hidden");
       updatePill.onclick = () => openExternalLink(apkUrl);
     } else if (updatePill) {

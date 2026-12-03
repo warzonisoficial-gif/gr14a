@@ -420,7 +420,11 @@
           <button class="m-tab" data-tab="CF" type="button">Fluxo</button>
           <button class="m-tab" data-tab="INFO" type="button">Modos</button>
         </div>
-        <button id="modalCloseBtn" class="modal-close" type="button">✕</button>
+        <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
       </div>
       <div id="modalBody" class="modal-body"></div>
     </div>
@@ -447,7 +451,7 @@
 
   <!-- Optional Update Toast Pill -->
   <button id="updateToastBtn" class="update-toast-pill hidden" type="button">
-    ⬆ Nova versão disponível — Atualizar
+    Nova versão disponível — Atualizar
   </button>
 
   <!-- PWA Exclusive Install Screen (Shown when link is opened in browser instead of installed PWA) -->
