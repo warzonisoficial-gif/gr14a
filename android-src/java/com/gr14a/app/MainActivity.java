@@ -214,7 +214,7 @@ public class MainActivity extends Activity {
                     if (remoteCacheTag.isEmpty()) return;
 
                     SharedPreferences prefs = getSharedPreferences("gr14a_ota", Context.MODE_PRIVATE);
-                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v44");
+                    String savedTag = prefs.getString("cache_tag", "gr14a-pwa-v45");
                     if (remoteCacheTag.equals(savedTag) && prefs.getInt("apk_ver", 0) == localVer) {
                         return;
                     }
@@ -319,10 +319,12 @@ public class MainActivity extends Activity {
             try {
                 Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
                 if (v != null && v.hasVibrator()) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        v.vibrate(VibrationEffect.createOneShot(Math.max(5, ms), VibrationEffect.DEFAULT_AMPLITUDE));
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK));
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        v.vibrate(VibrationEffect.createOneShot(Math.max(15, ms), 190));
                     } else {
-                        v.vibrate(Math.max(5, ms));
+                        v.vibrate(Math.max(15, ms));
                     }
                 }
             } catch (Exception ignored) {

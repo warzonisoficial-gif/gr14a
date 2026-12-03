@@ -529,6 +529,16 @@ body {
   white-space: nowrap;
   padding-left: 0.34em;
   cursor: pointer;
+  max-width: 78%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-name-input {
+  width: 215px !important;
+  text-align: left !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 
 /* ==========================================================================

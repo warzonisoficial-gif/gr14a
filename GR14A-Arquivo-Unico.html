@@ -553,6 +553,16 @@ body {
   white-space: nowrap;
   padding-left: 0.34em;
   cursor: pointer;
+  max-width: 78%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-name-input {
+  width: 215px !important;
+  text-align: left !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 
 /* ==========================================================================
@@ -4530,15 +4540,57 @@ body {
   }
 
   // ===========================================================================
-  // Haptics & Render Loop
+  // Haptics, Custom Bottom Nameplate & Render Loop
   // ===========================================================================
+  const HAPTIC_PREF_KEY = "gr14a_haptic_on_v1";
+  const CUSTOM_NAME_KEY = "gr14a_custom_nameplate_v1";
+  const DEFAULT_NAMEPLATE = "GR14A - GRAMINHO";
+
+  let hapticEnabled = true;
+  let customNameplate = "";
+  try {
+    if (localStorage.getItem(HAPTIC_PREF_KEY) === "0") {
+      hapticEnabled = false;
+    }
+    customNameplate = String(localStorage.getItem(CUSTOM_NAME_KEY) || "").trim();
+  } catch (_) {}
+
+  // Offscreen iOS 17.4+/18+ Safari Taptic Engine switch trigger
+  let iosHapticLabel = null;
+  try {
+    const lbl = document.createElement("label");
+    lbl.setAttribute("aria-hidden", "true");
+    lbl.style.cssText =
+      "position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;";
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.setAttribute("switch", "");
+    lbl.appendChild(chk);
+    document.body.appendChild(lbl);
+    iosHapticLabel = lbl;
+  } catch (_) {}
+
+  function applyBottomNameplate() {
+    if (!bottomBrandBtn) return;
+    const clean = String(customNameplate || "").trim().toUpperCase().slice(0, 28);
+    bottomBrandBtn.textContent = clean || DEFAULT_NAMEPLATE;
+  }
+  applyBottomNameplate();
+
   function haptic() {
+    if (!hapticEnabled) return;
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
-        window.AndroidBridge.vibrate(11);
+        window.AndroidBridge.vibrate(18);
         return;
       }
-      if (navigator.vibrate) navigator.vibrate(10);
+      if (typeof navigator.vibrate === "function") {
+        navigator.vibrate(16);
+        return;
+      }
+      if (iosHapticLabel) {
+        iosHapticLabel.click();
+      }
     } catch (_) {}
   }
 
@@ -4718,7 +4770,7 @@ body {
   });
   bottomBrandBtn.addEventListener("click", () => {
     haptic();
-    openModal("HIST");
+    openModal("INFO");
   });
   modalCloseBtn.addEventListener("click", closeModal);
   modalBackdrop.addEventListener("click", (e) => {
@@ -4727,6 +4779,7 @@ body {
 
   document.querySelectorAll(".m-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
+      haptic();
       activeModalTab = tab.dataset.tab;
       updateModalTabs();
       renderModalContent();
@@ -7359,7 +7412,7 @@ body {
   const SUPABASE_RPC_BASE = "https://zczetgwgcmwdaiwvwnep.supabase.co/rest/v1/rpc/";
   const SUPABASE_PUB_KEY = "sb_publishable_FnoTfGLO75J652fLQUpYrQ_-tlzXnlD";
   const DEVICE_UUID_KEY = "gr14a_device_uuid_v1";
-  const APP_RELEASE_VERSION = "3.0.1";
+  const APP_RELEASE_VERSION = "3.0.2";
 
   let adminUnlockedPin = "";
   let adminStatsCache = null;
@@ -8040,31 +8093,86 @@ body {
       });
     } else {
       modalBody.innerHTML = `
-        <div class="m-row" style="margin-bottom:10px;">
-          <button id="mToggleMode" class="m-btn">Modo Atual: ${engine.mode} (Toque p/ alternar RPN/ALG)</button>
-          <button id="mToggleSep" class="m-btn">Separador: ${engine.commaDecimal ? "Brasil (1.000,00)" : "EUA (1,000.00)"}</button>
+        <div class="m-row" style="margin-bottom:8px; gap:6px;">
+          <span style="font-size:0.74rem; color:#d1d5db; font-weight:600;">Nome na base:</span>
+          <input id="mCustomNameInp" class="m-input m-name-input" type="text" maxlength="26" placeholder="Padrão: GR14A - GRAMINHO" value="${escHtml(customNameplate)}" autocomplete="off" />
+          <button id="mSaveNameBtn" type="button" class="m-btn">Salvar Nome</button>
+          ${customNameplate ? `<button id="mResetNameBtn" type="button" class="m-tab">Padrão</button>` : ""}
         </div>
-        <div style="font-size:0.76rem; line-height:1.5; color:#d1d5db;">
+        <div class="m-row" style="margin-bottom:10px; gap:6px;">
+          <button id="mToggleHaptic" type="button" class="m-btn">${hapticEnabled ? "Retorno Tátil: Ativado" : "Retorno Tátil: Desativado"}</button>
+          <button id="mToggleMode" type="button" class="m-tab">Modo: ${engine.mode} (RPN/ALG)</button>
+          <button id="mToggleSep" type="button" class="m-tab">Separador: ${engine.commaDecimal ? "Brasil (1.000,00)" : "EUA (1,000.00)"}</button>
+        </div>
+        <div style="font-size:0.74rem; line-height:1.45; color:#d1d5db;">
           • <strong>Casas decimais:</strong> toque <strong style="color:#c084fc">f</strong> + número (<code>0</code> a <code>9</code>). Ex: <code>f</code> <code>2</code> = 2 casas.<br/>
           • <strong>Limpar Financeiro / Tudo:</strong> <strong style="color:#c084fc">f</strong> + <code>FIN</code> (em x⇄y) ou <strong style="color:#c084fc">f</strong> + <code>REG</code> (em CLx).<br/>
-          • <strong>Alternar RPN / Algébrico:</strong> tecla <code>R/S</code>.<br/>
-          • <strong>Alternar Vírgula / Ponto:</strong> tecla <code>ON</code> seguida de <code>•</code>.<br/>
-          • <strong>Abrir este painel rápido:</strong> toque no ícone de histórico ou no brasão <strong>GR 14A</strong>.
+          • <strong>Alternar RPN / Algébrico:</strong> tecla <code>R/S</code> • <strong>Personalizar nome:</strong> toque no nome gravado no rodapé da calculadora.
         </div>
-        <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.66rem; color:#9ca3af;">
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(168,85,247,0.2); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.65rem; color:#9ca3af;">
           <span style="flex:1 1 280px;">
-            <strong>GR14A — Graminho (v3.0.1)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
+            <strong>GR14A — Graminho (v3.0.2)</strong> • Software financeiro independente com marca, identidade visual e código-fonte próprios desenvolvidos por Graminho, sem qualquer vínculo, afiliação ou endosso de terceiros. Seus cálculos ficam salvos exclusivamente no seu aparelho.
           </span>
           <button id="mOpenAdminBtn" type="button" class="m-tab admin-entry-btn" title="Painel exclusivo do proprietário">Painel de Instalações</button>
         </div>
       `;
 
+      const nameInp = document.getElementById("mCustomNameInp");
+      const saveCustomName = () => {
+        haptic();
+        customNameplate = String(nameInp.value || "").trim().slice(0, 26);
+        try {
+          if (customNameplate) {
+            localStorage.setItem(CUSTOM_NAME_KEY, customNameplate);
+          } else {
+            localStorage.removeItem(CUSTOM_NAME_KEY);
+          }
+        } catch (_) {}
+        nameInp.blur();
+        applyBottomNameplate();
+        renderModalContent();
+      };
+
+      document.getElementById("mSaveNameBtn").addEventListener("click", saveCustomName);
+      nameInp.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          saveCustomName();
+        }
+      });
+
+      const resetNameBtn = document.getElementById("mResetNameBtn");
+      if (resetNameBtn) {
+        resetNameBtn.addEventListener("click", () => {
+          haptic();
+          customNameplate = "";
+          try {
+            localStorage.removeItem(CUSTOM_NAME_KEY);
+          } catch (_) {}
+          applyBottomNameplate();
+          renderModalContent();
+        });
+      }
+
+      document.getElementById("mToggleHaptic").addEventListener("click", () => {
+        hapticEnabled = !hapticEnabled;
+        try {
+          localStorage.setItem(HAPTIC_PREF_KEY, hapticEnabled ? "1" : "0");
+        } catch (_) {}
+        if (hapticEnabled) {
+          haptic();
+        }
+        renderModalContent();
+      });
+
       document.getElementById("mToggleMode").addEventListener("click", () => {
+        haptic();
         engine.toggleMode();
         render();
         renderModalContent();
       });
       document.getElementById("mToggleSep").addEventListener("click", () => {
+        haptic();
         engine.toggleDecimalStyle();
         render();
         renderModalContent();
@@ -8087,7 +8195,7 @@ body {
   // ===========================================================================
   const CTRL_CACHE_KEY = "gr14a_remote_ctrl_v1";
   const SAVED_LICENSE_KEY = "gr14a_saved_license_hash_v1";
-  const LOCAL_APK_VERSION_CODE = 19;
+  const LOCAL_APK_VERSION_CODE = 20;
 
   // Pure-JS SHA-256 (works identically in file:// Android WebView & HTTPS browsers)
   function sha256Hex(ascii) {
